@@ -19,8 +19,9 @@ def main():
         json.dump(ctx, f, ensure_ascii=False, indent=1)
     os.chmod(tmp, 0o644)
     os.replace(tmp, SORTIE / "contexte.json")
-    nb = sum(len(v) for b in ctx["exemples"].values() for v in b.values())
-    print(f"contexte {ctx['hash']} : {len(ctx['sources'])} textes, {ctx['caracteres']} caractères (~{ctx['tokens_estimes']} tokens), {nb} exemples de ton")
+    print(f"contexte {ctx['hash']}, budget {ctx['budget_tokens']} tokens, complet {ctx['complet']['tokens']} tokens")
+    for nom, t in ctx["taches"].items():
+        print(f"  {nom:<20} {t['tokens']:>5} tokens  {len(t['sources'])} textes  {len(t['ecartes'])} écartés")
 
 
 if __name__ == "__main__":

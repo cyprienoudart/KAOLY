@@ -1,10 +1,14 @@
-"""The brain's context: system prompt, tone examples by mailbox and type, customer history by key.
+"""The brain's context, assembled per task under a token budget.
 
-cerveau.md is the only source of the system prompt; the company documents and interviews are appended
-whole, in French. Every input is read through data/recette/charge.py.
+cerveau.md is the only source of the role and the rules. For each task, the playbook table
+(data/moteur/playbook.json, key "cerveau") names the documents that matter, in order, and the mailbox
+and type of the tone examples. Documents are added while the budget allows; a budget of None gives the
+complete context. Interviews go only to the tasks that allow them. Every input is read through
+data/recette/charge.py; selection is by key, never by similarity.
 """
 import hashlib
 import json
+import math
 import re
 import sys
 from collections import defaultdict
@@ -15,7 +19,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recette"))
 import charge as C  # noqa: E402
 
 CERVEAU = Path(__file__).resolve().with_name("cerveau.md")
-DOSSIERS = {"documents": "DOCUMENTS DE L'ENTREPRISE", "entretiens": "ENTRETIENS DES SALARIÉS"}
+PLAYBOOK = C.RACINE / "data" / "moteur" / "playbook.json"
+TITRES = {"documents": "DOCUMENTS DE L'ENTREPRISE", "entretiens": "ENTRETIENS DES SALARIÉS"}
 EXEMPLES_PAR_TYPE = 3
 CARACTERES_PAR_TOKEN = 3.0
 TYPES_SORTANTS = [
@@ -29,17 +34,13 @@ TYPES_SORTANTS = [
 ]
 
 
-def sources():
-    return {d: C.textes(d) for d in DOSSIERS}
+def tokens(texte):
+    return math.ceil(len(texte) / CARACTERES_PAR_TOKEN)
 
 
-def prompt_systeme(textes=None):
-    textes = textes or sources()
-    parties = [CERVEAU.read_text(encoding="utf-8").rstrip()]
-    for dossier, titre in DOSSIERS.items():
-        parties.append(f"## {titre}")
-        parties += [f"### {t['nom']}\n\n{t['texte'].strip()}" for t in textes[dossier]]
-    return "\n\n".join(parties) + "\n"
+def table():
+    with open(PLAYBOOK, encoding="utf-8") as f:
+        return json.load(f)["cerveau"]
 
 
 def type_sortant(m):
@@ -65,15 +66,75 @@ def exemples(courriels=None):
     return out
 
 
+class Cerveau:
+    def __init__(self, taches=None, textes=None, ex=None):
+        t = taches or table()
+        self.budget = t["budget_tokens"]
+        self.reserve = t["reserve_dossier_tokens"]
+        self.taches = t["taches"]
+        self.textes = textes or {d: {x["nom"]: x for x in C.textes(d)} for d in TITRES}
+        self.exemples = ex if ex is not None else exemples()
+        self.cerveau = CERVEAU.read_text(encoding="utf-8").rstrip()
+
+    def candidats(self, tache, complet):
+        spec = self.taches[tache]
+        docs = [f"{n}.md" for n in spec["documents"]]
+        if complet:
+            docs += [n for n in self.textes["documents"] if n not in docs]
+        out = [("documents", n) for n in docs]
+        if spec.get("entretiens"):
+            out += [("entretiens", n) for n in self.textes["entretiens"]]
+        return out
+
+    def bloc_exemples(self, tache):
+        cle = self.taches[tache].get("exemples")
+        if not cle:
+            return "", []
+        mails = self.exemples[cle[0]][cle[1]]
+        texte = "## EXEMPLES\n\n" + "\n\n".join(f"### {m['id']} · {m['objet']}\n\n{m['corps'].strip()}" for m in mails)
+        return texte, [m["id"] for m in mails]
+
+    def systeme(self, tache, budget, reserve=0):
+        """System prompt of a task: cerveau.md, its documents within budget - reserve, its tone examples."""
+        bloc, ids = self.bloc_exemples(tache)
+        parties, retenus, ecartes = [self.cerveau], [], []
+        pris = tokens(self.cerveau) + tokens(bloc) + reserve
+        dossier_courant = None
+        for dossier, nom in self.candidats(tache, budget is None):
+            x = self.textes[dossier][nom]
+            partie = f"### {nom}\n\n{x['texte'].strip()}"
+            entete = f"## {TITRES[dossier]}" if dossier != dossier_courant else None
+            cout = tokens(partie) + (tokens(entete) if entete else 0)
+            if budget is not None and pris + cout > budget:
+                ecartes.append(x["fichier"])
+                continue
+            if entete:
+                parties.append(entete)
+                dossier_courant = dossier
+            parties.append(partie)
+            retenus.append(x["fichier"])
+            pris += cout
+        if bloc:
+            parties.append(bloc)
+        texte = "\n\n".join(parties) + "\n"
+        return dict(tache=tache, texte=texte, tokens=tokens(texte), sources=retenus, ecartes=ecartes, exemples=ids)
+
+    def assembler(self, tache, consigne, dossier, budget):
+        """System prompt and user message of one call; one code path for the batch and the live engine."""
+        entree = (f"TÂCHE : {consigne}\n\nDOSSIER (seule source des chiffres) :\n"
+                  f"{json.dumps(dossier, ensure_ascii=False, indent=1, default=C.iso)}\n")
+        s = self.systeme(tache, budget, reserve=tokens(entree))
+        return dict(s, entree=entree, tokens=s["tokens"] + tokens(entree))
+
+
 def construire():
-    textes = sources()
-    prompt = prompt_systeme(textes)
-    ex = exemples()
-    empreinte = hashlib.sha256(json.dumps([prompt, ex], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
-    return dict(
-        commande="python3 data/cerveau/build.py", hash=empreinte[:16],
-        sources=[dict(nom=t["nom"], fichier=t["fichier"]) for d in DOSSIERS for t in textes[d]],
-        caracteres=len(prompt), tokens_estimes=round(len(prompt) / CARACTERES_PAR_TOKEN), prompt_systeme=prompt, exemples=ex)
+    cv = Cerveau()
+    systemes = {t: cv.systeme(t, cv.budget, cv.reserve) for t in cv.taches}
+    complet = cv.systeme("synthese_direction", None)
+    corps = dict(budget_tokens=cv.budget, reserve_dossier_tokens=cv.reserve, taches=systemes,
+                 complet=dict(tokens=complet["tokens"], sources=complet["sources"]))
+    empreinte = hashlib.sha256(json.dumps(corps, ensure_ascii=False, sort_keys=True).encode()).hexdigest()[:16]
+    return dict(commande="python3 data/cerveau/build.py", hash=empreinte, **corps)
 
 
 def sans_brut(r):
