@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recette"))
 import charge as C  # noqa: E402
 
 CERVEAU = Path(__file__).resolve().with_name("cerveau.md")
-DOSSIERS = {"documents": "Documents de l'entreprise", "entretiens": "Entretiens des salariés"}
+DOSSIERS = {"documents": "DOCUMENTS DE L'ENTREPRISE", "entretiens": "ENTRETIENS DES SALARIÉS"}
 EXEMPLES_PAR_TYPE = 3
 CARACTERES_PAR_TOKEN = 3.0
 TYPES_SORTANTS = [
