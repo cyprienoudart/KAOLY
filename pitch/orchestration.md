@@ -19,7 +19,8 @@ flowchart LR
         RAP["rappels.py → rappels.json<br/>dated 'you forgot' reminders<br/>(no page reads it yet)"]
     end
 
-    subgraph ENG["Catch-up engine (data/moteur)"]
+    subgraph ENG["Catch-up engine (data/cerveau, data/moteur)"]
+        CERV["cerveau: role and rules (cerveau.md)<br/>+ documents picked per task by key,<br/>under a token budget → system prompt"]
         STOCK["build.py: mail / Teams / call ingestion,<br/>rule-based type and job, linked facts,<br/>euros at stake → rattrapage.json + playbook.json"]
         LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply<br/>(in progress: not run on the stock yet)"]
         VERIF["verificateur.py<br/>every number, id, date, time and job<br/>in the draft must exist in the facts"]
@@ -31,7 +32,8 @@ flowchart LR
         DIC["/api/dictee: LLM (lib/llm.ts) only splits<br/>the dictation into client / parts / duration;<br/>amount priced by code"]
         LIVE["/rattrapage: the stock, each event<br/>with its job and euros at stake<br/>/api/moteur: one event or a pasted mail,<br/>LLM + same check, in TypeScript"]
         EXP["/api/export<br/>Sage / EBP import file"]
-        RD["CEO briefing, reminder pop-ups<br/>(in progress)"]
+        BD["/bras-droit: the brief's decisions<br/>with proof links, team cards<br/>opening the filtered queue"]
+        RD["Spoken CEO briefing,<br/>reminder pop-ups in the replay<br/>(in progress)"]
     end
 
     HUM["Human decision<br/>Valider / Écarter with reason"]
@@ -46,9 +48,12 @@ flowchart LR
     HIST --> UI
     TER --> DIC --> HUM
     UI --> EXP --> LOG
+    CERV --> STOCK
     LOAD --> STOCK --> LIVE --> HUM
     STOCK -.-> LOT -.-> VERIF
     LIVE --> VERIF
+    BRIEF --> BD --> HUM
+    BD --> UI
     BRIEF -.-> RD
     RAP -.-> RD
     RD -.-> HUM
