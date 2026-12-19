@@ -4,6 +4,7 @@ import { BarreEtats } from "@/components/BarreEtats";
 import { Courbe } from "@/components/Courbe";
 import { Gestes } from "@/components/Gestes";
 import { BlocRejeu } from "@/components/BlocRejeu";
+import { BriefingVocal } from "@/components/BriefingVocal";
 import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
 import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
 import { construireTitre } from "@/lib/titre";
@@ -82,6 +83,8 @@ export default async function Accueil() {
         <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 h · Marion, présidente · état des données à cette date</p>
         <Titre actions={actions} />
       </section>
+
+      <BriefingVocal />
 
       <BarreEtats
         actions={actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
