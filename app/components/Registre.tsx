@@ -173,7 +173,7 @@ export function BandeauJournal() {
   if (statut === "connecte" || statut === "chargement") return null;
   return (
     <div role="status" className="border-b border-vermillon bg-[#fbe9e5] px-4 py-2 text-sm text-encre">
-      <strong className="font-titre uppercase tracking-wide text-vermillon">Journal non connecté</strong>
+      <strong className="font-titre uppercase tracking-wide text-vermillon">Mode local</strong>
       {" · "}
       {message} Les décisions restent dans ce navigateur seulement.
     </div>

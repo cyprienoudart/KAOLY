@@ -204,7 +204,7 @@ function Ligne({ action: a }: { action: ActionLegere }) {
       <td className="py-2 pr-2 align-top">{a.site}</td>
       <td className="chiffre py-2 pr-2 align-top">
         {a.jours_restants !== null ? <span className={a.jours_restants <= 7 ? "font-bold text-vermillon" : ""}>J-{a.jours_restants}</span> : "—"}
-        <div className="text-xs text-gris">{dateFr(a.date_limite)}</div>
+        {a.date_limite && <div className="text-xs text-gris">{dateFr(a.date_limite)}</div>}
       </td>
       <td className="chiffre whitespace-nowrap py-2 pr-2 align-top md:text-right">
         {euros(a.montant)} <span className="text-xs">{a.montant_base}</span>
