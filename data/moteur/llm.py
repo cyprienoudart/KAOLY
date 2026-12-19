@@ -10,7 +10,7 @@ import urllib.request
 CHAMPS = {"type": str, "urgence": int, "equipement": str, "demande": str, "brouillon": str, "action_preparee": str}
 URGENCES = (1, 2, 3)
 FAITS_ENVOYES = ("id", "source", "date", "site", "fil", "client_id", "client_nom", "texte", "ids_cites",
-                 "type_regle", "poste", "equipe", "dossier")
+                 "type_regle", "poste", "equipe", "euros_en_jeu", "dossier")
 TOURS_QUOTA = 5
 
 
@@ -73,12 +73,15 @@ def _poster(url, corps, entetes):
             detail = e.read().decode("utf-8", "replace")
             if e.code != 429:
                 raise ErreurFournisseur(f"HTTP {e.code} : {detail[:300]}") from e
-            time.sleep(_delai_quota(detail))
+            time.sleep(_delai_quota(e.headers.get("Retry-After"), detail))
     raise ErreurFournisseur(f"quota toujours dépassé après {TOURS_QUOTA} attentes")
 
 
-def _delai_quota(detail):
-    for d in json.loads(detail).get("error", {}).get("details", []):
+def _delai_quota(retry_after, detail):
+    if retry_after:
+        return float(retry_after)
+    erreur = json.loads(detail) if detail.lstrip().startswith("{") else {}
+    for d in (erreur.get("error") or {}).get("details", []):
         if d.get("@type", "").endswith("RetryInfo"):
             return float(d["retryDelay"].rstrip("s"))
     raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
@@ -116,7 +119,44 @@ def claude_cli(modele, systeme, texte, types):
     return json.dumps(reponse["structured_output"], ensure_ascii=False)
 
 
-FOURNISSEURS = {"gemini": (gemini, "gemini-2.5-flash"), "claude-cli": (claude_cli, "claude-haiku-5-5")}
+def _variable(nom):
+    valeur = os.environ.get(nom)
+    if not valeur:
+        raise ErreurFournisseur(f"{nom} absente")
+    return valeur
+
+
+def openai(modele, systeme, texte, types):
+    cle = os.environ.get("MOTEUR_CLE")
+    reponse = _poster(
+        _variable("MOTEUR_BASE_URL").rstrip("/") + "/chat/completions",
+        {"model": modele, "temperature": 0.2,
+         "messages": [{"role": "system", "content": systeme}, {"role": "user", "content": texte}],
+         "response_format": {"type": "json_schema",
+                             "json_schema": {"name": "sortie", "strict": True, "schema": schema(types)}}},
+        {"Authorization": f"Bearer {cle}"} if cle else {})
+    try:
+        return reponse["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise SortieInvalide(f"réponse chat/completions sans contenu : {json.dumps(reponse)[:300]}") from e
+
+
+def anthropic(modele, systeme, texte, types):
+    reponse = _poster(
+        os.environ.get("MOTEUR_BASE_URL", "https://api.anthropic.com").rstrip("/") + "/v1/messages",
+        {"model": modele, "max_tokens": 4096, "system": systeme, "temperature": 0.2,
+         "messages": [{"role": "user", "content": texte}],
+         "tools": [{"name": "sortie", "description": "Sortie du moteur", "input_schema": schema(types)}],
+         "tool_choice": {"type": "tool", "name": "sortie"}},
+        {"x-api-key": _variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01"})
+    for bloc in reponse.get("content", []):
+        if bloc.get("type") == "tool_use":
+            return json.dumps(bloc["input"], ensure_ascii=False)
+    raise SortieInvalide(f"réponse Anthropic sans sortie structurée : {json.dumps(reponse)[:300]}")
+
+
+FOURNISSEURS = {"gemini": (gemini, "gemini-2.5-flash"), "claude-cli": (claude_cli, "claude-haiku-5-5"),
+                "openai": (openai, None), "anthropic": (anthropic, "claude-haiku-5-5")}
 
 
 def fournisseur():
@@ -125,6 +165,8 @@ def fournisseur():
         raise ErreurFournisseur(f"MOTEUR_LLM={nom} inconnu ; connus : {', '.join(FOURNISSEURS)}")
     appel, defaut = FOURNISSEURS[nom]
     modele = os.environ.get("MOTEUR_MODELE", defaut)
+    if not modele:
+        raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
     return f"{nom}/{modele}", lambda systeme, texte, types: appel(modele, systeme, texte, types)
 
 

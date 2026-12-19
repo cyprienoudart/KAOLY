@@ -34,8 +34,8 @@ def extraire(evenement, playbook, appel):
         return None, f"sortie LLM invalide : {e}"
 
 
-def appliquer(evenement, sortie, erreur, postes):
-    evenement["llm"] = sortie
+def appliquer(evenement, sortie, erreur, postes, modele):
+    evenement["llm"] = {**sortie, "modele": modele} if sortie else None
     evenement["verification"] = V.verifier(evenement, sortie, postes) if sortie else {"ok": False, "rejets": [erreur]}
     evenement["pre_calcule"] = True
 
@@ -70,7 +70,7 @@ def executer(dossier, modele, appel, postes, limite=None, tout=False, parallele=
         futurs = {pool.submit(extraire, e, playbook, appel): e for e in a_faire}
         try:
             for i, futur in enumerate(as_completed(futurs), 1):
-                appliquer(futurs[futur], *futur.result(), postes)
+                appliquer(futurs[futur], *futur.result(), postes, modele)
                 if i % ECRIRE_TOUS == 0:
                     ecrire(chemin, stock)
                     print(f"{i}/{len(a_faire)}", file=sys.stderr)

@@ -1,5 +1,7 @@
 import copy
 import json
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 import sys
 from pathlib import Path
 
@@ -160,7 +162,7 @@ def test_lot_remplit_llm_et_verification(stock):
     assert out["modele"] == "factice/v1" and out["prompt_hash"] == L.hash_prompt(PLAYBOOK["prompt_systeme"])
     assert [a[0] for a in appels] == [PLAYBOOK["prompt_systeme"]] * 2
     e1, e2 = out["evenements"]
-    assert e1["llm"]["brouillon"] == sortie()["brouillon"] and e1["verification"]["ok"]
+    assert e1["llm"] == {**sortie(), "modele": "factice/v1"} and e1["verification"]["ok"]
     assert e2["verification"] == {"ok": False, "rejets": ["brouillon : nombre 450 absent du dossier"]}
     assert "accord type LLM/règle 2/2" in resume and "rejetés 1" in resume
 
@@ -190,3 +192,79 @@ def test_lot_refuse_un_playbook_aux_champs_differents(stock):
     with pytest.raises(ValueError, match="sortie"):
         lot.executer(stock, "factice/v1", appel, {POSTE})
     assert appels == []
+
+
+def test_euros_en_jeu_est_un_fait():
+    ev = {**EVENEMENT, "euros_en_jeu": 2280.0}
+    assert V.verifier(ev, sortie(brouillon="Montant en jeu : 2 280 €"), {POSTE})["ok"]
+
+
+@pytest.fixture
+def serveur():
+    recu = {"requetes": [], "reponses": []}
+
+    class Gestion(BaseHTTPRequestHandler):
+        def do_POST(self):
+            corps = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            recu["requetes"].append((self.path, self.headers, corps))
+            code, entetes, reponse = recu["reponses"].pop(0)
+            self.send_response(code)
+            for k, v in entetes.items():
+                self.send_header(k, v)
+            self.end_headers()
+            self.wfile.write(json.dumps(reponse).encode())
+
+        def log_message(self, *args):
+            pass
+
+    http = HTTPServer(("127.0.0.1", 0), Gestion)
+    threading.Thread(target=http.serve_forever, daemon=True).start()
+    recu["url"] = f"http://127.0.0.1:{http.server_port}"
+    yield recu
+    http.shutdown()
+
+
+def test_fournisseur_openai_generique(serveur, monkeypatch):
+    monkeypatch.setenv("MOTEUR_LLM", "openai")
+    monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"] + "/v1/")
+    monkeypatch.setenv("MOTEUR_CLE", "cle-test")
+    monkeypatch.setenv("MOTEUR_MODELE", "mistral-small-latest")
+    serveur["reponses"] += [(429, {"Retry-After": "0"}, {}),
+                            (200, {}, {"choices": [{"message": {"content": json.dumps(sortie())}}]})]
+    modele, appel = L.fournisseur()
+    assert modele == "openai/mistral-small-latest"
+    assert L.extraire(PLAYBOOK, EVENEMENT, appel) == sortie()
+    chemin, entetes, corps = serveur["requetes"][-1]
+    assert chemin == "/v1/chat/completions" and entetes["Authorization"] == "Bearer cle-test"
+    assert corps["model"] == "mistral-small-latest"
+    assert corps["messages"][0] == {"role": "system", "content": PLAYBOOK["prompt_systeme"]}
+    assert corps["response_format"]["json_schema"]["schema"] == L.schema(L.types_du(PLAYBOOK))
+
+
+def test_fournisseur_openai_exige_un_modele(monkeypatch):
+    monkeypatch.setenv("MOTEUR_LLM", "openai")
+    monkeypatch.delenv("MOTEUR_MODELE", raising=False)
+    with pytest.raises(L.ErreurFournisseur, match="MOTEUR_MODELE"):
+        L.fournisseur()
+
+
+def test_fournisseur_anthropic_natif(serveur, monkeypatch):
+    monkeypatch.setenv("MOTEUR_LLM", "anthropic")
+    monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"])
+    monkeypatch.setenv("MOTEUR_CLE", "cle-test")
+    monkeypatch.delenv("MOTEUR_MODELE", raising=False)
+    serveur["reponses"].append((200, {}, {"content": [{"type": "text", "text": "ok"},
+                                                      {"type": "tool_use", "name": "sortie", "input": sortie()}]}))
+    modele, appel = L.fournisseur()
+    assert modele == "anthropic/claude-haiku-5-5"
+    assert L.extraire(PLAYBOOK, EVENEMENT, appel) == sortie()
+    chemin, entetes, corps = serveur["requetes"][-1]
+    assert chemin == "/v1/messages" and entetes["x-api-key"] == "cle-test"
+    assert corps["system"] == PLAYBOOK["prompt_systeme"] and corps["tool_choice"]["name"] == "sortie"
+
+
+def test_erreur_http_du_fournisseur_remontee(serveur, monkeypatch):
+    monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"])
+    serveur["reponses"].append((402, {}, {"error": {"message": "credits depleted"}}))
+    with pytest.raises(L.ErreurFournisseur, match="HTTP 402"):
+        L.openai("m", "s", "t", ["panne"])

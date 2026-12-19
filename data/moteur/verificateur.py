@@ -19,7 +19,7 @@ HEURE = re.compile(r"\b(\d{1,2})\s?[h:]\s?(\d{2})\b")
 NOMBRE = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 
 CHAMPS_TEXTE = ("equipement", "demande", "brouillon", "action_preparee")
-FAITS = ("date", "fil", "client_id", "client_nom", "texte", "ids_cites", "dossier")
+FAITS = ("date", "fil", "client_id", "client_nom", "texte", "ids_cites", "euros_en_jeu", "dossier")
 
 
 def _annee(texte):
