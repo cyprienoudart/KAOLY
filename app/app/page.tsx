@@ -2,14 +2,13 @@ import type React from "react";
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { EtapeSuivante } from "@/components/EtapeSuivante";
-import { Courbe } from "@/components/Courbe";
-import { BlocRejeu } from "@/components/BlocRejeu";
-import { lireActions, lireEquipes, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
+import { Estime } from "@/components/Estime";
+import { lireActions, lireEquipes, lireMeta } from "@/lib/data";
 import { aRecuperer } from "@/lib/file";
-import { euros, eurosRonds, jourFr, nombre } from "@/lib/format";
+import { eurosRonds, jourFr, nombre } from "@/lib/format";
 import { construireTitre } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
-import { type Action, type Constat, type Equipe, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
+import { type Action, type Equipe, type Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -31,21 +30,29 @@ const Base = ({ children }: { children: React.ReactNode }) => (
   <i className="font-texte text-base font-semibold not-italic text-gris" style={{ fontStretch: "100%" }}>{children}</i>
 );
 
+const ESTIME = "Montant attendu, pas encaissé : taux mesurés sur l’historique (détail dans Preuves).";
+
+// Up to ten, a count reads better in words and never leaves a lone digit at the end of a title line.
+const LETTRES = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
+function enLettres(n: number): string {
+  return LETTRES[n] ?? nombre(n);
+}
+
 /** The CEO's opening, as decided in the v7 mock-up: a greeting, one sentence, four figures. */
 function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; lot: Action[]; actions: Action[] }) {
   const { du, ventes } = construireTitre(actions);
   const signatures = top.length + (lot.length > 0 ? 1 : 0);
-  const releve: { libelle: string; valeur: React.ReactNode; signal?: boolean; vert?: boolean }[] = [
+  const releve: { libelle: string; valeur: React.ReactNode; signal?: boolean; vert?: boolean; estime?: string }[] = [
     { libelle: "À signer", valeur: nombre(signatures), signal: true },
     { libelle: "En jeu ce matin", valeur: totalParBase([...top, ...lot]) },
-    { libelle: "Argent dû récupérable", valeur: <>{eurosRonds(du.euros)} <Base>{du.base}</Base></>, vert: true },
-    { libelle: "Ventes probables", valeur: <>{eurosRonds(ventes.euros)} <Base>{ventes.base}</Base></> },
+    { libelle: "Argent dû récupérable", valeur: <>{eurosRonds(du.euros)} <Base>{du.base}</Base></>, vert: true, estime: ESTIME },
+    { libelle: "Ventes probables", valeur: <>{eurosRonds(ventes.euros)} <Base>{ventes.base}</Base></>, estime: ESTIME },
   ];
   return (
     <section>
       <p className="font-semibold text-gris">{date}</p>
       <h1 className="font-titre mt-3 max-w-[15ch] text-[2.1rem] font-extrabold leading-[1.04] sm:text-[3.9rem]">
-        Bonjour Marion. {signatures > 1 ? `${nombre(signatures)} signatures` : "Une signature"} ce matin.
+        Bonjour Marion. {signatures > 1 ? `${enLettres(signatures)} signatures` : "Une signature"} ce matin.
       </h1>
       <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-gris sm:text-xl">
         Tout est rédigé. Le reste est réparti entre vos équipes, un peu chaque jour.
@@ -56,13 +63,16 @@ function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; l
             <dt className="flex items-center gap-2 text-[0.9rem] font-semibold text-gris">
               {c.signal && <span className="inline-block size-2.5 rounded-full bg-[#f2a900]" />}
               {c.libelle}
+              {c.estime && <Estime explication={c.estime} />}
             </dt>
             <dd className={`font-titre mt-1 text-[1.7rem] font-extrabold sm:text-[2.3rem] ${c.vert ? "text-billet" : ""}`}>{c.valeur}</dd>
           </div>
         ))}
       </dl>
-      <p className="mt-3 text-xs text-gris">
-        <span className="tampon text-vermillon">Estimation</span> montants attendus, pas encaissés : taux mesurés sur l’historique (voir Hypothèses).
+      <p className="mt-4">
+        <Link href="/preuves" className="font-semibold text-froid underline decoration-filet underline-offset-4 hover:text-encre">
+          Comment on sait ? →
+        </Link>
       </p>
     </section>
   );
@@ -141,50 +151,20 @@ function Equipes({ equipes }: { equipes: Equipe[] }) {
   );
 }
 
-function valeurConstat(c: Constat): string {
-  if (c.unite === "€ HT" || c.unite === "€ TTC") return `${euros(c.chiffre)} ${c.unite.slice(2)}`;
-  if (c.unite === "%") return `${nombre(c.chiffre)} %`;
-  return `${nombre(c.chiffre)} ${c.unite}`;
-}
-
-const VERDICT: Record<string, string> = { vrai: "text-billet", faux: "text-vermillon", "à moitié": "text-froid" };
-
 export default async function Accueil() {
   let actions: Action[];
   let meta: Meta;
-  let grille: Grille;
-  let fuites: Fuites | null = null;
-  let tresorerie: Tresorerie | null = null;
-  let erreurFuites: unknown = null;
-  let erreurTreso: unknown = null;
-  let rejeu: Rejeu | null = null;
-  let erreurRejeu: unknown = null;
   let equipes: Equipe[] | null = null;
   let erreurEquipes: unknown = null;
   try {
-    [actions, meta, grille] = await Promise.all([lireActions(), lireMeta(), lireGrille()]);
+    [actions, meta] = await Promise.all([lireActions(), lireMeta()]);
   } catch (e) {
     return <Absent erreur={e} />;
-  }
-  try {
-    fuites = await lireFuites();
-  } catch (e) {
-    erreurFuites = e;
-  }
-  try {
-    tresorerie = await lireTresorerie();
-  } catch (e) {
-    erreurTreso = e;
   }
   try {
     equipes = await lireEquipes();
   } catch (e) {
     erreurEquipes = e;
-  }
-  try {
-    rejeu = await lireRejeu();
-  } catch (e) {
-    erreurRejeu = e;
   }
   const recuperation = aRecuperer(actions);
   const triees = trierFile(recuperation);
@@ -196,106 +176,7 @@ export default async function Accueil() {
       <Ouverture date={jourFr(meta.date_reference)} top={top} lot={lot} actions={actions} />
       <PourVous top={top} lot={lot} />
       {equipes ? <Equipes equipes={equipes} /> : <Absent erreur={erreurEquipes} />}
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <section>
-          <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Ce que vos données prouvent</h2>
-          {fuites ? (
-            <>
-              <p className="mt-1 text-xs text-gris">{fuites.avertissement ?? "Historique mesuré, non actionnable."}</p>
-              <Lecons constats={fuites.constats} />
-              <ul className="divide-y divide-filet">
-                {fuites.constats.map((c) => (
-                  <li key={c.id} className="py-2">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="font-bold">{c.titre}</span>
-                      <span className="chiffre whitespace-nowrap font-semibold">{valeurConstat(c)}</span>
-                    </div>
-                    <p className="text-sm text-gris">{c.definition}</p>
-                    <details className="text-xs">
-                      <summary className="cursor-pointer text-froid">Reproduire ce chiffre</summary>
-                      <code className="chiffre block break-all bg-white p-2">{c.commande}</code>
-                      {c.exemples.length > 0 && <p className="chiffre mt-1">Exemples : {c.exemples.join(", ")}</p>}
-                    </details>
-                  </li>
-                ))}
-              </ul>
-              <h3 className="font-titre mt-4 text-sm font-bold uppercase">Ce qu’on nous a dit, vérifié</h3>
-              <ul className="divide-y divide-filet">
-                {fuites.entretiens.map((e, i) => (
-                  <li key={i} className="grid grid-cols-[auto_1fr] gap-3 py-2 text-sm">
-                    <span className={`tampon ${VERDICT[e.verdict] ?? ""}`}>{e.verdict}</span>
-                    <div>
-                      <p>
-                        <span className="font-bold">{e.qui}</span> : « {e.affirmation} »
-                      </p>
-                      <p className="text-xs text-gris">{e.preuve}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <Absent erreur={erreurFuites} />
-          )}
-        </section>
-
-        <section>
-          <div className="flex items-baseline justify-between border-b border-encre pb-1">
-            <h2 className="font-titre text-lg font-bold uppercase">Encaissements attendus de la file</h2>
-            <span className="tampon text-vermillon">Estimation</span>
-          </div>
-          {tresorerie ? (
-            <>
-              <Courbe tresorerie={tresorerie} />
-              <h3 className="font-titre mt-3 text-sm font-bold uppercase">Hypothèses</h3>
-              <ul className="text-sm">
-                {tresorerie.hypotheses.map((h, i) => (
-                  <li key={i} className="border-b border-filet py-1">
-                    <span className="font-bold">{h.levier}</span> :{" "}
-                    <span className="chiffre">{nombre(h.taux * 100)} %</span> — {h.justification}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <Absent erreur={erreurTreso} />
-          )}
-        </section>
-      </div>
-      {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} clotureJours={grille.regles_contrat.cloture_jours} /> : <Absent erreur={erreurRejeu} />}
       <EtapeSuivante depuis="/" />
     </div>
-  );
-}
-
-// The two lessons the history teaches, read from the measured constats (no figure typed here).
-const PAIRES: { a: string; b: string; texte: (a: string, b: string) => string }[] = [
-  {
-    a: "paiement_30j_relancees",
-    b: "paiement_30j_non_relancees",
-    texte: (a, b) => `Relancer seul ne change rien : ${a} des factures relancées payées sous 6 mois, contre ${b} sans relance.`,
-  },
-  {
-    a: "contrats_perdus_sans_proposition",
-    b: "contrats_perdus_avec_proposition",
-    texte: (a, b) => `Un contrat sans proposition de renouvellement est perdu à ${a}, contre ${b} avec proposition.`,
-  },
-];
-
-function Lecons({ constats }: { constats: Constat[] }) {
-  const par = new Map(constats.map((c) => [c.id, c]));
-  const lecons = PAIRES.flatMap((p) => {
-    const a = par.get(p.a);
-    const b = par.get(p.b);
-    return a && b ? [{ cle: p.a, texte: p.texte(valeurConstat(a), valeurConstat(b)) }] : [];
-  });
-  if (lecons.length === 0) return null;
-  return (
-    <ul className="mt-2 space-y-2">
-      {lecons.map((l) => (
-        <li key={l.cle} className="border-l-4 border-vermillon bg-white px-3 py-2 font-bold">{l.texte}</li>
-      ))}
-    </ul>
   );
 }

@@ -1,33 +1,26 @@
 # How AI built Recette, and how AI runs it
 
-<img src="pitch/agent.png" alt="Top: how AI built the project around T3 Code. Bottom: how AI runs the app, from Brévane's exports and customer messages to a human decision" width="900">
-
-Blue: data, code and tools. Purple: AI. Green: a person.
+Blue: data, code and tools. Purple: AI. Green: a person. Both charts in one picture: [`pitch/agent.png`](pitch/agent.png).
 
 ## 1 · Built by AI
 
-- **T3 Code is the orchestrator.** It runs on several machines and a server, and is connected to every account: three Claude accounts, Antigravity (Gemini) and Groq. The pilot drives it; ClickUp holds the tasks and the journal.
+<img src="pitch/agent-built.png" alt="T3 Code orchestrates the AI accounts; every pull request goes to GitHub, back to T3 when changes are needed, live on Vercel when green" width="760">
+
+- **T3 Code is the orchestrator.** It runs on several machines and a server, and is connected to every account: two Claude Max, one Claude Ultra, Antigravity (Gemini) and Groq. The pilot drives it; ClickUp holds the tasks and the journal.
 - **Everything goes to GitHub.** Each piece of work becomes a pull request with automatic checks (verifier agent, CI, `garde.sh`).
 - **Changes needed?** The pull request goes back to T3 Code to be fixed.
 - **Green?** It is merged and live on Vercel.
 
-## 2 · Powered by AI
-
-- **What comes in.** Brévane's Paris and Lyon exports, and the messages customers send.
-- **Code.** Cleans the data, applies the business rules and computes every euro.
-- **AI brain.** Claude and Groq draft a reply or a contract from the customer's file; a verifier checks that no figure is invented.
-- **People.** The card reaches the right desk; a person validates or dismisses it, and only then is it sent. Every dismissal teaches the brain.
-
-<details><summary>Same charts in Mermaid</summary>
+<details><summary>Same chart in Mermaid</summary>
 
 ```mermaid
 flowchart LR
     P["The pilot"] --> T3["T3 Code<br/>the orchestrator<br/>machines + a server"]
     CU["ClickUp<br/>tasks, journal"] <--> T3
     subgraph SUBS["Connected accounts"]
-        CL1["Claude 1"]
-        CL2["Claude 2"]
-        CL3["Claude 3"]
+        CL1["Claude Max"]
+        CL2["Claude Max"]
+        CL3["Claude Ultra"]
         AG["Antigravity<br/>Gemini"]
         GQ["Groq"]
     end
@@ -43,6 +36,19 @@ flowchart LR
     class P human
     style SUBS fill:#f8fafc,stroke:#6d28d9
 ```
+
+</details>
+
+## 2 · Powered by AI
+
+<img src="pitch/agent-run.png" alt="Exports and customer messages go through code, then the AI brain and its verifier, then to a person who validates before anything is sent" width="900">
+
+- **What comes in.** Brévane's Paris and Lyon exports, and the messages customers send.
+- **Code.** Cleans the data, applies the business rules and computes every euro.
+- **AI brain.** Claude and Groq draft a reply or a contract from the customer's file; a verifier checks that no figure is invented.
+- **People.** The card reaches the right desk; a person validates or dismisses it, and only then is it sent. Every dismissal teaches the brain.
+
+<details><summary>Same chart in Mermaid</summary>
 
 ```mermaid
 flowchart LR
