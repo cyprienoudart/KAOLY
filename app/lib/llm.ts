@@ -22,6 +22,13 @@ function variable(nom: string): string {
   return v;
 }
 
+// Free tiers only: a 429 is never retried on another model, it is said with the wait the provider gives.
+export function quotaAtteint(retryAfter: string | null): string {
+  const secondes = Number(retryAfter);
+  const attente = retryAfter !== null && secondes > 0 ? `dans ${Math.ceil(secondes / 60)} min` : "plus tard";
+  return `quota gratuit atteint, réessayer ${attente} (HTTP 429)`;
+}
+
 async function poster(url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
   const r = await fetch(url, {
     method: "POST",
@@ -29,7 +36,7 @@ async function poster(url: string, entetes: Record<string, string>, corps: objec
     body: JSON.stringify(corps),
   });
   const brut = await r.text();
-  if (r.status === 429) throw new ErreurLlm(`quota atteint (HTTP 429), réessayer plus tard : ${brut.slice(0, 200)}`);
+  if (r.status === 429) throw new ErreurLlm(quotaAtteint(r.headers.get("retry-after")));
   if (!r.ok) throw new ErreurLlm(`HTTP ${r.status} : ${brut.slice(0, 300)}`);
   return JSON.parse(brut);
 }

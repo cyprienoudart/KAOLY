@@ -129,7 +129,12 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
           </button>
         )}
         {evenement.pre_calcule && <Gestes action={{ id: e.id, type: "evenement", montant: e.euros_en_jeu }} compact />}
-        {erreur && <span className="text-sm text-vermillon">{erreur}</span>}
+        {erreur && (
+          <span className="text-sm text-vermillon">
+            {erreur}
+            {evenement.llm && " Le résultat pré-calculé reste affiché."}
+          </span>
+        )}
       </footer>
     </article>
   );
