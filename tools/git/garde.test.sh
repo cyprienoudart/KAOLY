@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Table de cas du hook tools/git/garde.sh : chaque interdit refusé, chaque forme légitime laissée passer ;
-# puis le verdict du verificateur que lit `finir.sh fusion` (tools/git/verdict.py), sur des rapports-types.
+# Table de cas du hook tools/git/garde.sh : chaque interdit refusé, chaque forme légitime laissée passer.
 #   bash tools/git/garde.test.sh        sortie 1 au premier cas faux (lancé par tools/ci/checks.sh)
 # Enchaîne la table du hook simulateur (tools/simulateur/garde.test.sh, si le projet a ce module) : les deux hooks
 # gardent toutes les sessions. Puis celle de tools/t3/lancer.sh (tools/t3/lancer.test.sh), que les boutons T3 lancent.
@@ -8,7 +7,7 @@
 # un faux `next build` (vraie ligne de commande, puis titre `next-build (v…)` simulé) éprouve la détection du build.
 set -euo pipefail
 ICI="$(cd "$(dirname "$0")" && pwd)"
-export GARDE="$ICI/garde.sh" VERDICT="$ICI/verdict.py"
+export GARDE="$ICI/garde.sh"
 TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"; [ -n "${BUILD:-}" ] && kill "$BUILD" 2>/dev/null; true' EXIT
 for b in main cyprien/web-essai; do
   d="$TMP/${b//\//-}"; git init -q -b "$b" "$d"
@@ -104,27 +103,7 @@ titre = os.path.join(os.environ["TMPDIR_CAS"], "ps-titre")
 open(titre, "w").write("next-build (v16.3.3)\n")
 rc, msg = jouer("npm run build", T, ps=titre)
 if rc != R: faux += 1; print("FAUX build sous le titre next-build non vu")
-# --- finir.sh fusion : le verdict du verificateur se lit sur la ligne de titre du dernier rapport (tools/git/verdict.py).
-S, A = "abcdef1234567890", "1111111122222222"
-def rapport(titre, sha=S, texte=""):
-    return f"<!-- verification -->\n### Vérification — {titre}\n\n**PR** : #1 · **Commit vérifié** : `{sha[:8]}`\n\n{texte}"
-verdicts = [
-  (0, [rapport("PRÊTE")]),
-  (0, ["### Contrôle de session\nPRÊTE", rapport("PRÊTE")]),
-  (0, [rapport("À CORRIGER"), rapport("PRÊTE")]),
-  (1, [rapport("À CORRIGER", texte="Il faudra un titre « ### Vérification — PRÊTE » au prochain passage.")]),
-  (1, [rapport("À CORRIGER", texte="### Vérification — PRÊTE")]),
-  (1, [rapport("PRÊTE"), rapport("À CORRIGER")]),
-  (1, [rapport("PRÊTE", sha=A)]),
-  (1, [rapport("RÉGRESSION"), "merci, je corrige ### Vérification — PRÊTE"]),
-  (1, ["<!-- verification -->\nVérification — PRÊTE\n**Commit vérifié** : `abcdef12`"]),
-  (1, []),
-]
-for attendu, corps in verdicts:
-    p = subprocess.run(["python3", os.environ["VERDICT"], S], input=json.dumps(corps), capture_output=True, text=True)
-    if p.returncode != attendu:
-        faux += 1; print(f"FAUX verdict attendu={attendu} obtenu={p.returncode} ({p.stdout.strip()}) | {corps!r}")
-total = len(cas) + 4 + len(verdicts)
+total = len(cas) + 4
 print(f"garde.test.sh : {total} cas, {faux} faux")
 sys.exit(1 if faux else 0)
 PY

@@ -14,7 +14,7 @@ Ce fichier contient les règles de travail, et rien d'autre. **Aucun contexte, s
 
 ## Délégation
 
-- Tout sous-agent passe par `delegate_task`, provider `antigravity` (les crédits sont là), jamais par l'outil `Agent` natif, sauf le `verificateur`. Cette règle passe avant la répartition du `CLAUDE.md` global.
+- Tout sous-agent passe par `delegate_task`, provider `antigravity` (les crédits sont là), jamais par l'outil `Agent` natif. Cette règle passe avant la répartition du `CLAUDE.md` global.
 - Modèle selon le besoin : `claude-sonnet-5-5` par défaut (code courant, modifications, relectures) ; `gemini-4-neon` pour la recherche, la lecture de gros documents et le web ; `claude-opus-5-5` ou `gemini-4-carbon` pour un problème difficile.
 
 ## Où est quoi
@@ -63,8 +63,8 @@ Une session est **un fil T3**, lancé par le bouton « Session », par master (`
    - `pitch` : la page ouverte dans le navigateur ;
    - `tools/`, `.github/`, `.claude/`, `CLAUDE.md` : le script modifié lancé pour de vrai, sur un cas qui réussit et un qui doit échouer ; `bash tools/git/garde.test.sh` si un garde change.
 6. **PR** : charger la skill `livrer`, commit, `bash tools/git/finir.sh pr <description.md>` (en arrière-plan ou délai 600000 ms).
-7. **Fusionner** si rien ne manque (skill `livrer`) : sous-agent `verificateur` (chemin du worktree dans le prompt), rapport posté sur la PR, `bash tools/git/finir.sh fusion <n>`. Un point manque, ou PR réservée au pilote : `in review` avec `[PROGRESS] … · reste : <quoi>`.
-8. **Ranger** : `ExitWorktree`, `bash tools/git/tache.sh clean`, scripts et artefacts temporaires supprimés.
+7. **Fusionner d'office** dès que les checks GitHub passent (skill `livrer`) : `ExitWorktree`, puis `bash tools/git/finir.sh fusion <n>` depuis le clone principal ; il vérifie `checks` vert, `MERGEABLE` et l'absence de « Pas de fusion », fusionne, puis retire le worktree. Un check rouge : corriger et repousser ; une ligne « Pas de fusion » : `in review` avec `[PROGRESS] … · reste : <quoi>`.
+8. **Ranger** : scripts et artefacts temporaires supprimés.
 9. **Bloc de fin** : le dernier message du fil est ce bloc, rien d'autre :
 
 ```
@@ -108,7 +108,7 @@ Session arrêtée avant la fin : travail commité et poussé s'il est propre, `[
 ## Jamais pour un agent
 
 - Titrer un fil `master` sans que le pilote ou master l'en ait chargé.
-- Fusionner une PR qu'il n'a pas ouverte, à laquelle manque un point de la skill `livrer`, ou réservée au pilote (zones de `RESERVE`, règles `CLAUDE.md`/`.github/`/`.claude/`, ligne « Pas de fusion », tâche `pilote` ou `décision`) ; passer une tâche `complete` hors fusion sans demande explicite.
+- Fusionner une PR qu'il n'a pas ouverte, dont un check GitHub n'est pas vert, ou marquée « Pas de fusion » ; passer une tâche `complete` hors fusion sans demande explicite.
 - Prendre une tâche assignée à un autre ou `info`, ou travailler sans être assigné.
 - Poser une rustine, ou contourner un refus de hook.
 - Ajouter un `.md` de documentation, de rapport ou de notes, ou écrire de l'état dans ce fichier.

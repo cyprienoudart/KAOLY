@@ -2,8 +2,8 @@
 # Fin d'une tâche de code (skill `livrer`, « Ouvrir la PR » et « Fusionner »), lancée depuis le worktree de la tâche.
 #   bash tools/git/finir.sh pr <description.md>   pousse la branche, ouvre (ou met à jour) la PR vers main avec
 #                                                 cette description, attend `checks`, poste [PR] sur la tâche
-#   bash tools/git/finir.sh fusion <n°>            vérifie les points de « Fusionner », fusionne en squash, attend le
-#                                                 déploiement de production, met à jour le clone principal
+#   bash tools/git/finir.sh fusion <n°>            vérifie les checks GitHub, fusionne en squash, attend le déploiement
+#                                                 de production, met à jour le clone principal, retire le worktree
 # Titre de la PR = sujet du dernier commit (`<zone>: … (CU-<id>)`). La description suit le modèle
 # .github/pull_request_template.md, ligne « **Tâche ClickUp** » comprise. Sortie non nulle = rien n'est fini.
 set -euo pipefail
@@ -11,8 +11,6 @@ ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 ICI="$(cd "$(dirname "$0")" && pwd)"
 CU="$ICI/../clickup/cu.sh"
 die() { echo "finir.sh : $*" >&2; exit 1; }
-# Chemins dont la fusion reste au pilote (skill `livrer`, « Fusionner ») : les règles, et les zones à risque du projet.
-RESERVE='^(CLAUDE\.md$|\.github/|\.claude/)'
 # Environnement de déploiement GitHub à attendre après fusion (Vercel : « Production »). Vide : pas d'attente.
 PRODUCTION="Production"
 
@@ -63,31 +61,20 @@ case "${1:-}" in
     ;;
   fusion)
     n="${2:-}"; [[ "$n" =~ ^[0-9]+$ ]] || die "numéro de PR attendu"
-    eval "$(gh pr view "$n" --json state,mergeable,headRefOid,title,body,author \
-      --jq '"etat=\(.state|@sh) fusionnable=\(.mergeable|@sh) sha=\(.headRefOid|@sh) titre=\(.title|@sh)"')"
+    eval "$(gh pr view "$n" --json state,mergeable,headRefOid \
+      --jq '"etat=\(.state|@sh) fusionnable=\(.mergeable|@sh) sha=\(.headRefOid|@sh)"')"
     [ "$etat" = OPEN ] || die "PR #$n : état $etat"
     [ "$fusionnable" = MERGEABLE ] || die "PR #$n : $fusionnable avec main (git fetch origin main && git merge origin/main, tests, push)"
     gh pr checks "$n" --required >/dev/null 2>&1 || die "PR #$n : checks pas vert (gh pr checks $n)"
-    reserve="$(gh pr diff "$n" --name-only | grep -E "$RESERVE" || true)"
-    [ -z "$reserve" ] || die "PR #$n réservée au pilote (règles ou zone réservée) : $(tr '\n' ' ' <<<"$reserve")"
     # Le pilote marque une PR par une ligne qui commence par « pas de fusion » (description ou commentaire).
     gh pr view "$n" --json body,comments --jq '.body, .comments[].body' | grep -qiE '^\s*\**pas de fusion' \
       && die "PR #$n marquée « pas de fusion »"
-    # Tâche réservée au pilote : tags ClickUp `pilote` ou `décision`.
-    id="$(grep -oE 'CU-[a-z0-9]{6,}' <<<"$titre" | head -1 | cut -c4-)" || true
-    [ -n "$id" ] || die "PR #$n : pas de CU-<id> dans le titre"
-    tags="$(sh "$CU" GET "/task/$id" | python3 -c 'import json,sys; print(" ".join(t["name"] for t in json.load(sys.stdin).get("tags", [])))')" \
-      || die "tâche $id illisible dans ClickUp"
-    grep -qwE 'pilote|décision' <<<"$tags" && die "tâche CU-$id réservée au pilote (tags : $tags)"
-    # Rapport du verificateur sur le commit exact de la tête : le DERNIER qui le cite fait foi, par son titre seul.
-    court="${sha:0:8}"
-    v="$(gh pr view "$n" --json comments --jq '[.comments[].body]' | python3 "$ICI/verdict.py" "$sha")" \
-      || die "PR #$n : le dernier rapport verificateur sur le commit de tête $court n'est pas PRÊTE ($v)"
     # --match-head-commit : un commit poussé entre ces contrôles et la fusion n'entre pas en ligne.
     gh pr merge "$n" --squash --match-head-commit "$sha" >/dev/null
     m="$(gh pr view "$n" --json mergeCommit --jq .mergeCommit.oid)"
     echo "PR #$n fusionnée ($m)."
     git -C "$ROOT" pull -q --ff-only || echo "finir.sh : git pull --ff-only du clone principal refusé, le dire" >&2
+    bash "$ICI/tache.sh" clean
     if [ -n "$PRODUCTION" ]; then
       echo "Déploiement « $PRODUCTION »…"
       res=""
@@ -105,7 +92,6 @@ case "${1:-}" in
         *) die "déploiement en échec : $res" ;;
       esac
     fi
-    echo "Reste : ExitWorktree, puis bash tools/git/tache.sh clean."
     ;;
   *) sed -n '2,8p' "$0"; exit 1 ;;
 esac

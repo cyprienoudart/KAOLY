@@ -12,7 +12,7 @@ Tu es **la** session master du dépôt KAOLY : le chef d'orchestre. Les autres s
 - **Trancher les choix mineurs** sans demander : l'ordre de la file simulateur, un conflit de fichiers entre deux sessions (qui passe d'abord), la numérotation d'une tâche, une dépendance à poser ou à retirer quand son motif est levé. Tout choix de fond (produit, périmètre, coût, texte public, base de production) reste un QCM.
 - **Créer des tâches** (skill `clickup` chargée d'abord) : au plus 3 d'un coup sans accord (fiche, checklists, priorité, palier, dépendances, `agent-ok` seulement si la fiche est complète). Au-delà : liste proposée au pilote d'abord.
 - **Veiller** :
-  - **GitHub** : PR ouvertes, `checks`, PR vertes qui attendent une fusion (le pilote si elle touche une zone réservée ou les règles), clone principal propre et à jour sur `main` ;
+  - **GitHub** : PR ouvertes, `checks`, PR vertes restées sans fusion, clone principal propre et à jour sur `main` ;
   - **ClickUp** : statuts justes, aucune tâche `in progress` orpheline, `blocked` toujours avec sa raison ;
   - **la production** : déploiement vert sur `main` (Vercel, environnement « Production ») ;
   - **la machine** : un seul build lourd à la fois, un seul serveur de dev par port, mémoire libre (`memory_pressure`), aucun Chrome lancé en série.

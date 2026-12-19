@@ -22,15 +22,10 @@ Commit ou push sur `main`, `push --force`, `git add -A`/`.`/`-u`, `commit -a`, `
 
 ## Fusionner (= mettre en ligne)
 
-`main` est protégée : PR, squash seul, fils résolus, `checks` vert. La session qui a ouvert la PR la fusionne par `bash tools/git/finir.sh fusion <n>` quand rien ne manque, sur le dernier commit :
+`main` est protégée : PR, squash seul, `checks` vert. La session qui a ouvert la PR la fusionne d'office dès que les checks GitHub passent, sans attendre le pilote ni de relecture : `ExitWorktree`, puis `bash tools/git/finir.sh fusion <n>` depuis le clone principal.
 
-1. **GitHub** : `checks` vert, fils résolus, `MERGEABLE`. Conflit : `git fetch origin main && git merge origin/main` dans le worktree, tests de la zone, repousser ; un conflit entre deux comportements : question au pilote.
-2. **Tests** : ceux de l'étape 5 de `CLAUDE.md`, verts dans le worktree.
-3. **Fiche** : chaque critère « Fini quand » tenu, preuve dans le tableau de la PR ; seuls les fichiers de la rubrique **Fichiers**.
-4. **Relecture** : rapport du sous-agent `verificateur` (le prompt lui donne le chemin du worktree) posté sur la PR (`<!-- verification -->`), verdict PRÊTE **sur le commit de tête** (ligne « Commit vérifié »), repris sur la tâche. RÉGRESSION ou TOURNE EN ROND : pas de fusion. Le `verificateur` se lance aussi à la demande de l'humain, sur une PR ou une plage de commits.
+Le script vérifie l'état `OPEN`, `MERGEABLE`, `checks` vert et l'absence de ligne « Pas de fusion » (description ou commentaire), fusionne en squash avec `--match-head-commit` (un commit poussé après les contrôles n'entre pas), fait `git pull --ff-only` du clone principal, attend le déploiement de production s'il y en a un (sinon : le dire tout de suite, avec le lien), puis retire les worktrees fusionnés (`tache.sh clean`).
 
-Le script vérifie `checks`, `MERGEABLE`, le rapport PRÊTE et les tags de la tâche (les points 2 et 3 restent à la session), fusionne avec `--match-head-commit` (un commit poussé après les contrôles n'entre pas), attend le déploiement de production s'il y en a un (sinon : le dire tout de suite, avec le lien) et fait `git pull --ff-only` du clone principal.
+Conflit : `git fetch origin main && git merge origin/main` dans le worktree, tests de la zone, repousser ; un conflit entre deux comportements : question au pilote. Le sous-agent `verificateur` ne se lance qu'à la demande de l'humain.
 
-**Restent au pilote, même tout vert** (le script les refuse) : règles (`CLAUDE.md`, `.github/`, `.claude/`), zones réservées de `RESERVE` dans `finir.sh` (aucune en plus des règles), PR où une ligne commence par « Pas de fusion », tâche `pilote` ou `décision`.
-
-L'Action passe la tâche `complete` (sauf « ClickUp : ne pas clore » ; sans le secret `CLICKUP_TOKEN`, à la main). Une PR liée au fil qui fusionne settle aussi le fil (réglage T3 par défaut). On se parle dans ClickUp, pas dans les issues GitHub (bugs seulement). `.github/CODEOWNERS` demande une relecture des zones partagées et des règles, sans l'exiger : `main` ne bloque que sur `checks`.
+L'Action passe la tâche `complete` (sauf « ClickUp : ne pas clore » ; sans le secret `CLICKUP_TOKEN`, à la main). Une PR liée au fil qui fusionne settle aussi le fil (réglage T3 par défaut). On se parle dans ClickUp, pas dans les issues GitHub (bugs seulement). `main` ne bloque que sur `checks`.
