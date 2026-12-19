@@ -4,7 +4,9 @@ import { BarreEtats } from "@/components/BarreEtats";
 import { Courbe } from "@/components/Courbe";
 import { Gestes } from "@/components/Gestes";
 import { BlocRejeu } from "@/components/BlocRejeu";
+import { BriefingVocal } from "@/components/BriefingVocal";
 import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
+import { aRecuperer } from "@/lib/file";
 import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
 import { construireTitre, montantsRecuperables } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
@@ -74,7 +76,8 @@ export default async function Accueil() {
   } catch (e) {
     erreurRejeu = e;
   }
-  const top = trierFile(actions).slice(0, 3);
+  const recuperation = aRecuperer(actions);
+  const top = trierFile(recuperation).slice(0, 3);
 
   return (
     <div className="space-y-8">
@@ -82,6 +85,8 @@ export default async function Accueil() {
         <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 h · Marion, présidente · état des données à cette date</p>
         <Titre actions={actions} />
       </section>
+
+      <BriefingVocal />
 
       <BarreEtats
         actions={montantsRecuperables(actions)}
@@ -91,7 +96,7 @@ export default async function Accueil() {
         <div className="flex items-baseline justify-between border-b border-encre pb-1">
           <h2 className="font-titre text-lg font-bold uppercase">Les 3 à signer d’abord</h2>
           <Link href="/file" className="text-sm font-bold text-froid underline">
-            Ouvrir la file du jour ({actions.length}) →
+            Ouvrir la file du jour ({recuperation.length}) →
           </Link>
         </div>
         <ol className="divide-y divide-filet">
