@@ -17,6 +17,7 @@ import charge as C  # noqa: E402
 CERVEAU = Path(__file__).resolve().with_name("cerveau.md")
 DOSSIERS = {"documents": "Documents de l'entreprise", "entretiens": "Entretiens des salariés"}
 EXEMPLES_PAR_TYPE = 3
+CARACTERES_PAR_TOKEN = 3.0
 TYPES_SORTANTS = [
     ("contrats@brevane-fc.fr", "renouvellement", r"^Renouvellement de votre contrat "),
     ("devis@brevane-fc.fr", "proposition", r"^Devis DV"),
@@ -72,7 +73,7 @@ def construire():
     return dict(
         commande="python3 data/cerveau/build.py", hash=empreinte[:16],
         sources=[dict(nom=t["nom"], fichier=t["fichier"]) for d in DOSSIERS for t in textes[d]],
-        caracteres=len(prompt), prompt_systeme=prompt, exemples=ex)
+        caracteres=len(prompt), tokens_estimes=round(len(prompt) / CARACTERES_PAR_TOKEN), prompt_systeme=prompt, exemples=ex)
 
 
 def sans_brut(r):

@@ -20,7 +20,7 @@ def main():
     os.chmod(tmp, 0o644)
     os.replace(tmp, SORTIE / "contexte.json")
     nb = sum(len(v) for b in ctx["exemples"].values() for v in b.values())
-    print(f"contexte {ctx['hash']} : {len(ctx['sources'])} textes, {ctx['caracteres']} caractères, {nb} exemples de ton")
+    print(f"contexte {ctx['hash']} : {len(ctx['sources'])} textes, {ctx['caracteres']} caractères (~{ctx['tokens_estimes']} tokens), {nb} exemples de ton")
 
 
 if __name__ == "__main__":
