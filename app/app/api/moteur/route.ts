@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
+import { promptAvecConsignes } from "@/lib/consignes";
+import { lireConsignes } from "@/lib/consignes-serveur";
 import { DonneesAbsentes, lirePlaybook, lireRattrapage } from "@/lib/data";
 import { ErreurLlm, genererJson } from "@/lib/llm";
 import { message, postesDu, schemaSortie, typesDu, verifier } from "@/lib/moteur";
@@ -70,7 +72,7 @@ async function executer(req: Request): Promise<Response> {
   const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
 
-  const playbook = await lirePlaybook();
+  const [playbook, { consignes }] = await Promise.all([lirePlaybook(), lireConsignes()]);
   let evenement: EvenementMoteur;
   if ("id" in parse.data) {
     const id = parse.data.id;
@@ -84,7 +86,7 @@ async function executer(req: Request): Promise<Response> {
   const debut = Date.now();
   let sortie, source, jetons;
   try {
-    ({ sortie, source, jetons } = await genererJson(playbook.prompt_systeme, message(evenement), schemaSortie(typesDu(playbook))));
+    ({ sortie, source, jetons } = await genererJson(promptAvecConsignes(playbook.prompt_systeme, consignes), message(evenement), schemaSortie(typesDu(playbook))));
   } catch (e) {
     if (!(e instanceof ErreurLlm)) throw e;
     return Response.json({ erreur: `Moteur en direct indisponible, rien de nouveau n'est préparé : ${e.message}` }, { status: 502 });
@@ -92,5 +94,5 @@ async function executer(req: Request): Promise<Response> {
   const duree_ms = Date.now() - debut;
   const route = router(evenement, sortie.type, playbook);
   const verification = verifier(route, sortie, postesDu(playbook));
-  return Response.json({ evenement: { ...route, llm: { ...sortie, ...source }, verification, pre_calcule: false }, duree_ms, jetons });
+  return Response.json({ evenement: { ...route, llm: { ...sortie, ...source }, verification, pre_calcule: false }, duree_ms, jetons, consignes: consignes.length });
 }

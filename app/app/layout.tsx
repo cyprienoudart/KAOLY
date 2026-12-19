@@ -67,6 +67,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <Link href="/bras-droit" className="hover:underline">Bras droit</Link>
                 <Link href="/file" className="hover:underline">File du jour</Link>
                 <Link href="/rattrapage" className="hover:underline">Rattrapage</Link>
+                <Link href="/regles" className="hover:underline">Règles</Link>
+                <Link href="/croissance" className="hover:underline">Croissance</Link>
                 <Link href="/terrain" className="hover:underline">Terrain</Link>
                 <Link href="/rejeu" className="hover:underline">Rejeu</Link>
                 <Link href="/journal" className="hover:underline">Journal</Link>

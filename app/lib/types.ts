@@ -431,3 +431,52 @@ export interface Brief {
   equipes: EquipeBrief[];
   fuites: { avertissement: string; constats: { id: string; titre: string; chiffre: number; unite: string }[] };
 }
+
+// A rule the engine learned: a motivated « écarter » on an engine event, read from the journal.
+export interface Consigne {
+  seq: number;
+  horodatage: string;
+  acteur: string;
+  evenement_id: string;
+  type: string | null;
+  texte: string;
+}
+
+// croissance.json (data/moteur/croissance.py): one contract proposal per active client without a contract.
+
+export interface ControlesObligatoires {
+  equipements_soumis: number;
+  par_an: number;
+  valeur_hors_contrat_ht: number;
+  fluide_ou_charge_inconnus: number;
+}
+
+export interface PropositionContrat {
+  formule: string;
+  prix_annuel_ht: number;
+  equipements: number;
+  controles_obligatoires: ControlesObligatoires;
+  calcul: Omit<LigneCalcul, "source">[];
+  raison: string;
+}
+
+export type EvenementCroissance = Omit<EvenementMoteur, "source"> & { source: "parc"; proposition: PropositionContrat };
+
+export interface LigneCompteur {
+  libelle: string;
+  montant_ht: number;
+  nature: "prouve" | "attendu";
+  base: "resultat" | "chiffre_affaires";
+  source: string;
+}
+
+export interface Croissance {
+  genere_le: string;
+  date_reference: string;
+  commande: string;
+  taux_conversion: { valeur: number; source: string };
+  sources: { prix: string; controles: string };
+  totaux: { clients: number; equipements: number; potentiel_ht: number; attendu_ht: number; base: "chiffre_affaires" };
+  compteur: { objectif_ht: number; base: "resultat"; lignes: LigneCompteur[] };
+  evenements: EvenementCroissance[];
+}
