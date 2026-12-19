@@ -1,0 +1,2294 @@
+{
+ "centre": "411LY2230",
+ "profondeur": 2,
+ "types": [
+  "possede",
+  "couvert_par",
+  "signe",
+  "demande",
+  "sur",
+  "traite",
+  "adressee_a",
+  "de",
+  "sous",
+  "suite_a",
+  "echange_avec",
+  "appelle"
+ ],
+ "noeuds": [
+  {
+   "id": "APPEL-19182",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 19182
+  },
+  {
+   "id": "APPEL-20393",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 20393
+  },
+  {
+   "id": "APPEL-20401",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 20401
+  },
+  {
+   "id": "APPEL-27187",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27187
+  },
+  {
+   "id": "APPEL-27194",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27194
+  },
+  {
+   "id": "APPEL-27234",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27234
+  },
+  {
+   "id": "APPEL-27677",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27677
+  },
+  {
+   "id": "APPEL-3075",
+   "type": "appel",
+   "libelle": "facture",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 3075
+  },
+  {
+   "id": "APPEL-36172",
+   "type": "appel",
+   "libelle": "facture",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 36172
+  },
+  {
+   "id": "APPEL-40016",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 40016
+  },
+  {
+   "id": "APPEL-43739",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 43739
+  },
+  {
+   "id": "APPEL-43805",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 43805
+  },
+  {
+   "id": "APPEL-44246",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 44246
+  },
+  {
+   "id": "APPEL-55883",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55883
+  },
+  {
+   "id": "APPEL-5715",
+   "type": "appel",
+   "libelle": "facture",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 5715
+  },
+  {
+   "id": "APPEL-6010",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 6010
+  },
+  {
+   "id": "APPEL-60361",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 60361
+  },
+  {
+   "id": "APPEL-6109",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 6109
+  },
+  {
+   "id": "APPEL-62072",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62072
+  },
+  {
+   "id": "APPEL-62714",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62714
+  },
+  {
+   "id": "APPEL-63790",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 63790
+  },
+  {
+   "id": "APPEL-73095",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 73095
+  },
+  {
+   "id": "APPEL-77743",
+   "type": "appel",
+   "libelle": "facture",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 77743
+  },
+  {
+   "id": "APPEL-77753",
+   "type": "appel",
+   "libelle": "SAV Lyon",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 77753
+  },
+  {
+   "id": "APPEL-81676",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 81676
+  },
+  {
+   "id": "APPEL-87",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87
+  },
+  {
+   "id": "411LY2230",
+   "type": "client",
+   "libelle": "Laboratoire Partage Nord 56",
+   "site": "Lyon",
+   "fichier": "data/raw/data/crm/clients_lyon_ebp.csv",
+   "ligne": 1067
+  },
+  {
+   "id": "CT-LY-1418",
+   "type": "contrat",
+   "libelle": "Confort",
+   "site": "Lyon",
+   "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
+   "ligne": 1419
+  },
+  {
+   "id": "DLY-260442",
+   "type": "devis",
+   "libelle": "Extension / ajout matériel",
+   "site": "Lyon",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 4563
+  },
+  {
+   "id": "EQ-282001",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26002
+  },
+  {
+   "id": "EQ-282013",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26003
+  },
+  {
+   "id": "EQ-282015",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26004
+  },
+  {
+   "id": "EQ-282026",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26005
+  },
+  {
+   "id": "EQ-282028",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26006
+  },
+  {
+   "id": "EQ-282036",
+   "type": "equipement",
+   "libelle": "Glacéo",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26007
+  },
+  {
+   "id": "EQ-282042",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26008
+  },
+  {
+   "id": "EQ-282052",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26009
+  },
+  {
+   "id": "EQ-282056",
+   "type": "equipement",
+   "libelle": "Vulcane",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26010
+  },
+  {
+   "id": "EQ-282068",
+   "type": "equipement",
+   "libelle": "Frigonord",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26011
+  },
+  {
+   "id": "EQ-282074",
+   "type": "equipement",
+   "libelle": "Kalda",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26012
+  },
+  {
+   "id": "EQ-282080",
+   "type": "equipement",
+   "libelle": "Frigonord",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26013
+  },
+  {
+   "id": "EQ-282088",
+   "type": "equipement",
+   "libelle": "Frigonord",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26014
+  },
+  {
+   "id": "LY-F2024-00012",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 75
+  },
+  {
+   "id": "LY-F2025-02596",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 3152
+  },
+  {
+   "id": "LY-F2025-04083",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 4722
+  },
+  {
+   "id": "LY-F2025-04583",
+   "type": "facture",
+   "libelle": "contrat",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 1473
+  },
+  {
+   "id": "LY-F2026-01217",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6360
+  },
+  {
+   "id": "LY-F2026-01441",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6854
+  },
+  {
+   "id": "LY-F2026-02658",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7915
+  },
+  {
+   "id": "LY-F2026-02675",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7782
+  },
+  {
+   "id": "LY-F2026-03036",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 8966
+  },
+  {
+   "id": "LY-F2026-04418",
+   "type": "facture",
+   "libelle": "contrat",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6399
+  },
+  {
+   "id": "LY24-0016",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 15
+  },
+  {
+   "id": "LY24-0017",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 28
+  },
+  {
+   "id": "LY25-0304",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 679
+  },
+  {
+   "id": "LY25-0336",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 713
+  },
+  {
+   "id": "LY25-0523",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 923
+  },
+  {
+   "id": "LY25-0791",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1211
+  },
+  {
+   "id": "LY25-1159",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1594
+  },
+  {
+   "id": "LY25-1383",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1818
+  },
+  {
+   "id": "LY25-1637",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2075
+  },
+  {
+   "id": "LY25-2274",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2753
+  },
+  {
+   "id": "LY25-2398",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2879
+  },
+  {
+   "id": "LY25-2467",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2957
+  },
+  {
+   "id": "LY25-3429",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3935
+  },
+  {
+   "id": "LY25-3430",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 4017
+  },
+  {
+   "id": "LY25-3445",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3947
+  },
+  {
+   "id": "LY25-4429",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 4994
+  },
+  {
+   "id": "LY25-4511",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5071
+  },
+  {
+   "id": "LY25-4956",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5546
+  },
+  {
+   "id": "LY25-5053",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5645
+  },
+  {
+   "id": "LY25-5165",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5758
+  },
+  {
+   "id": "LY25-5500",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6112
+  },
+  {
+   "id": "LY25-5555",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6178
+  },
+  {
+   "id": "LY25-5611",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6241
+  },
+  {
+   "id": "LY25-5612",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6262
+  },
+  {
+   "id": "LY25-5992",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6651
+  },
+  {
+   "id": "LY26-0518",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7422
+  },
+  {
+   "id": "LY26-0584",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7502
+  },
+  {
+   "id": "LY26-0827",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7758
+  },
+  {
+   "id": "LY26-1424",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8405
+  },
+  {
+   "id": "LY26-1425",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8444
+  },
+  {
+   "id": "LY26-1584",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8568
+  },
+  {
+   "id": "LY26-1745",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8751
+  },
+  {
+   "id": "LY26-1931",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8930
+  },
+  {
+   "id": "LY26-2785",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 9849
+  },
+  {
+   "id": "LY26-3292",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10388
+  },
+  {
+   "id": "LY26-3386",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10493
+  },
+  {
+   "id": "LY26-3387",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10514
+  },
+  {
+   "id": "LY26-3901",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10999
+  },
+  {
+   "id": "LY26-4270",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 11420
+  },
+  {
+   "id": "LY26-5156",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12376
+  },
+  {
+   "id": "LY26-5360",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12606
+  },
+  {
+   "id": "M016105",
+   "type": "mail",
+   "libelle": "Relance facture LY-F2024-00012",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1589
+  },
+  {
+   "id": "M022002",
+   "type": "mail",
+   "libelle": "Relance facture LY-F2025-02596",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 13809
+  },
+  {
+   "id": "M028513",
+   "type": "mail",
+   "libelle": "Facture LY-F2026-01217 — erreur",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 24536
+  },
+  {
+   "id": "M028611",
+   "type": "mail",
+   "libelle": "Relance facture LY-F2026-04418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27021
+  },
+  {
+   "id": "M029544",
+   "type": "mail",
+   "libelle": "Facture LY-F2026-01441 — erreur",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27332
+  },
+  {
+   "id": "M029545",
+   "type": "mail",
+   "libelle": "RE: Facture LY-F2026-01441 — erreur",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27693
+  },
+  {
+   "id": "M029546",
+   "type": "mail",
+   "libelle": "Relance facture LY-F2026-01441",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 29003
+  },
+  {
+   "id": "M031574",
+   "type": "mail",
+   "libelle": "Facture LY-F2026-02658 — erreur",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 32030
+  },
+  {
+   "id": "E093",
+   "type": "salarie",
+   "libelle": "Hélène Dumas (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 94
+  },
+  {
+   "id": "E096",
+   "type": "salarie",
+   "libelle": "Charlotte Nicolas (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 97
+  },
+  {
+   "id": "E098",
+   "type": "salarie",
+   "libelle": "Inès Caron (Technicien cuisine professionnelle)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 99
+  },
+  {
+   "id": "E099",
+   "type": "salarie",
+   "libelle": "Sébastien Fournier (Technicien cuisine professionnelle)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 100
+  },
+  {
+   "id": "E102",
+   "type": "salarie",
+   "libelle": "Élodie François (Technicien cuisine professionnelle)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 103
+  },
+  {
+   "id": "E103",
+   "type": "salarie",
+   "libelle": "Sarah Fleury (Technicien cuisine professionnelle)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 104
+  },
+  {
+   "id": "E104",
+   "type": "salarie",
+   "libelle": "Romain Maillard (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 105
+  },
+  {
+   "id": "E105",
+   "type": "salarie",
+   "libelle": "Sandrine Boyer (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 106
+  },
+  {
+   "id": "E106",
+   "type": "salarie",
+   "libelle": "Manon François (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 107
+  },
+  {
+   "id": "E107",
+   "type": "salarie",
+   "libelle": "Thomas Gaillard (Technicien cuisine professionnelle)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 108
+  },
+  {
+   "id": "E109",
+   "type": "salarie",
+   "libelle": "Sophie Leclercq (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 110
+  },
+  {
+   "id": "E117",
+   "type": "salarie",
+   "libelle": "Sarah Blanc (Technicien frigoriste)",
+   "site": "Lyon",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 118
+  }
+ ],
+ "aretes": [
+  {
+   "source": "LY-F2024-00012",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 75
+  },
+  {
+   "source": "LY-F2025-02596",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 3152
+  },
+  {
+   "source": "LY-F2025-04083",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 4722
+  },
+  {
+   "source": "LY-F2025-04583",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 1473
+  },
+  {
+   "source": "LY-F2026-01217",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6360
+  },
+  {
+   "source": "LY-F2026-01441",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6854
+  },
+  {
+   "source": "LY-F2026-02658",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7915
+  },
+  {
+   "source": "LY-F2026-02675",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7782
+  },
+  {
+   "source": "LY-F2026-03036",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 8966
+  },
+  {
+   "source": "LY-F2026-04418",
+   "type": "adressee_a",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6399
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-19182",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 19182
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-20393",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 20393
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-20401",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 20401
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-27187",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27187
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-27194",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27194
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-27234",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27234
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-27677",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 27677
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-3075",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 3075
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-36172",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 36172
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-40016",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 40016
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-43739",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 43739
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-43805",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 43805
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-44246",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 44246
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-55883",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55883
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-5715",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 5715
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-6010",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 6010
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-60361",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 60361
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-6109",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 6109
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-62072",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62072
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-62714",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62714
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-63790",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 63790
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-73095",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 73095
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-77743",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 77743
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-77753",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 77753
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-81676",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 81676
+  },
+  {
+   "source": "411LY2230",
+   "type": "appelle",
+   "cible": "APPEL-87",
+   "site": "Lyon",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87
+  },
+  {
+   "source": "EQ-282001",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26002
+  },
+  {
+   "source": "EQ-282013",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26003
+  },
+  {
+   "source": "EQ-282015",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26004
+  },
+  {
+   "source": "EQ-282026",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26005
+  },
+  {
+   "source": "EQ-282028",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26006
+  },
+  {
+   "source": "EQ-282036",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26007
+  },
+  {
+   "source": "EQ-282042",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26008
+  },
+  {
+   "source": "EQ-282052",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26009
+  },
+  {
+   "source": "EQ-282056",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26010
+  },
+  {
+   "source": "EQ-282068",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26011
+  },
+  {
+   "source": "EQ-282074",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26012
+  },
+  {
+   "source": "EQ-282080",
+   "type": "couvert_par",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26013
+  },
+  {
+   "source": "LY-F2024-00012",
+   "type": "de",
+   "cible": "LY24-0017",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 75
+  },
+  {
+   "source": "LY-F2025-04083",
+   "type": "de",
+   "cible": "LY25-5612",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 4722
+  },
+  {
+   "source": "LY-F2026-01217",
+   "type": "de",
+   "cible": "LY26-1424",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6360
+  },
+  {
+   "source": "LY-F2026-01441",
+   "type": "de",
+   "cible": "LY26-1745",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 6854
+  },
+  {
+   "source": "LY-F2026-02658",
+   "type": "de",
+   "cible": "LY26-3386",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7915
+  },
+  {
+   "source": "LY-F2026-02675",
+   "type": "de",
+   "cible": "LY26-3387",
+   "site": "Lyon",
+   "fichier": "data/raw/data/finance/factures_lyon_ebp.csv",
+   "ligne": 7782
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "DLY-260442",
+   "site": "Lyon",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 4563
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY24-0016",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 15
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY24-0017",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 28
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-0304",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 679
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-0336",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 713
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-0523",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 923
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-0791",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1211
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-1159",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1594
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-1383",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1818
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-1637",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2075
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-2274",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2753
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-2398",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2879
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-2467",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2957
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-3429",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3935
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-3430",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 4017
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-3445",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3947
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-4429",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 4994
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-4511",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5071
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-4956",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5546
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5053",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5645
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5165",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5758
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5500",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6112
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5555",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6178
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5611",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6241
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5612",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6262
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY25-5992",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6651
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-0518",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7422
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-0584",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7502
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-0827",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7758
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-1424",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8405
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-1425",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8444
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-1584",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8568
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-1745",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8751
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-1931",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8930
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-2785",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 9849
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-3292",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10388
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-3386",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10493
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-3387",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10514
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-3901",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10999
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-4270",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 11420
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-5156",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12376
+  },
+  {
+   "source": "411LY2230",
+   "type": "demande",
+   "cible": "LY26-5360",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12606
+  },
+  {
+   "source": "M016105",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1589
+  },
+  {
+   "source": "M022002",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 13809
+  },
+  {
+   "source": "M028513",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 24536
+  },
+  {
+   "source": "M028611",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27021
+  },
+  {
+   "source": "M029544",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27332
+  },
+  {
+   "source": "M029545",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 27693
+  },
+  {
+   "source": "M029546",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 29003
+  },
+  {
+   "source": "M031574",
+   "type": "echange_avec",
+   "cible": "411LY2230",
+   "site": "Lyon",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 32030
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282001",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26002
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282013",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26003
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282015",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26004
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282026",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26005
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282028",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26006
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282036",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26007
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282042",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26008
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282052",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26009
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282056",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26010
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282068",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26011
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282074",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26012
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282080",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26013
+  },
+  {
+   "source": "411LY2230",
+   "type": "possede",
+   "cible": "EQ-282088",
+   "site": "Lyon",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 26014
+  },
+  {
+   "source": "411LY2230",
+   "type": "signe",
+   "cible": "CT-LY-1418",
+   "site": "Lyon",
+   "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
+   "ligne": 1419
+  },
+  {
+   "source": "LY24-0016",
+   "type": "sur",
+   "cible": "EQ-282080",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 15
+  },
+  {
+   "source": "LY25-0336",
+   "type": "sur",
+   "cible": "EQ-282036",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 713
+  },
+  {
+   "source": "LY25-1159",
+   "type": "sur",
+   "cible": "EQ-282013",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1594
+  },
+  {
+   "source": "LY25-1383",
+   "type": "sur",
+   "cible": "EQ-282015",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1818
+  },
+  {
+   "source": "LY25-1637",
+   "type": "sur",
+   "cible": "EQ-282001",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2075
+  },
+  {
+   "source": "LY25-2274",
+   "type": "sur",
+   "cible": "EQ-282088",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2753
+  },
+  {
+   "source": "LY25-2398",
+   "type": "sur",
+   "cible": "EQ-282080",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2879
+  },
+  {
+   "source": "LY25-3430",
+   "type": "sur",
+   "cible": "EQ-282001",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 4017
+  },
+  {
+   "source": "LY25-3445",
+   "type": "sur",
+   "cible": "EQ-282074",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3947
+  },
+  {
+   "source": "LY25-4511",
+   "type": "sur",
+   "cible": "EQ-282056",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5071
+  },
+  {
+   "source": "LY25-4956",
+   "type": "sur",
+   "cible": "EQ-282036",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5546
+  },
+  {
+   "source": "LY25-5053",
+   "type": "sur",
+   "cible": "EQ-282026",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5645
+  },
+  {
+   "source": "LY25-5165",
+   "type": "sur",
+   "cible": "EQ-282088",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5758
+  },
+  {
+   "source": "LY25-5500",
+   "type": "sur",
+   "cible": "EQ-282068",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6112
+  },
+  {
+   "source": "LY26-0518",
+   "type": "sur",
+   "cible": "EQ-282042",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7422
+  },
+  {
+   "source": "LY26-0584",
+   "type": "sur",
+   "cible": "EQ-282026",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7502
+  },
+  {
+   "source": "LY26-0827",
+   "type": "sur",
+   "cible": "EQ-282015",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7758
+  },
+  {
+   "source": "LY26-1424",
+   "type": "sur",
+   "cible": "EQ-282028",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8405
+  },
+  {
+   "source": "LY26-1425",
+   "type": "sur",
+   "cible": "EQ-282028",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8444
+  },
+  {
+   "source": "LY26-1584",
+   "type": "sur",
+   "cible": "EQ-282088",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8568
+  },
+  {
+   "source": "LY26-1745",
+   "type": "sur",
+   "cible": "EQ-282074",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8751
+  },
+  {
+   "source": "LY26-1931",
+   "type": "sur",
+   "cible": "EQ-282036",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8930
+  },
+  {
+   "source": "LY26-3292",
+   "type": "sur",
+   "cible": "EQ-282068",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10388
+  },
+  {
+   "source": "LY26-3901",
+   "type": "sur",
+   "cible": "EQ-282056",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10999
+  },
+  {
+   "source": "LY26-5360",
+   "type": "sur",
+   "cible": "EQ-282001",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12606
+  },
+  {
+   "source": "E093",
+   "type": "traite",
+   "cible": "LY25-4511",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5071
+  },
+  {
+   "source": "E093",
+   "type": "traite",
+   "cible": "LY25-4956",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5546
+  },
+  {
+   "source": "E093",
+   "type": "traite",
+   "cible": "LY26-1931",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8930
+  },
+  {
+   "source": "E096",
+   "type": "traite",
+   "cible": "LY24-0016",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 15
+  },
+  {
+   "source": "E096",
+   "type": "traite",
+   "cible": "LY25-0523",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 923
+  },
+  {
+   "source": "E096",
+   "type": "traite",
+   "cible": "LY25-5612",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6262
+  },
+  {
+   "source": "E098",
+   "type": "traite",
+   "cible": "LY25-2467",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 2957
+  },
+  {
+   "source": "E098",
+   "type": "traite",
+   "cible": "LY26-0827",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 7758
+  },
+  {
+   "source": "E099",
+   "type": "traite",
+   "cible": "LY25-3429",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 3935
+  },
+  {
+   "source": "E099",
+   "type": "traite",
+   "cible": "LY25-5555",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6178
+  },
+  {
+   "source": "E099",
+   "type": "traite",
+   "cible": "LY26-1424",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8405
+  },
+  {
+   "source": "E099",
+   "type": "traite",
+   "cible": "LY26-1584",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8568
+  },
+  {
+   "source": "E102",
+   "type": "traite",
+   "cible": "LY25-0336",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 713
+  },
+  {
+   "source": "E102",
+   "type": "traite",
+   "cible": "LY26-4270",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 11420
+  },
+  {
+   "source": "E103",
+   "type": "traite",
+   "cible": "LY26-1425",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8444
+  },
+  {
+   "source": "E104",
+   "type": "traite",
+   "cible": "LY26-5156",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12376
+  },
+  {
+   "source": "E104",
+   "type": "traite",
+   "cible": "LY26-5360",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 12606
+  },
+  {
+   "source": "E105",
+   "type": "traite",
+   "cible": "LY25-1159",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1594
+  },
+  {
+   "source": "E105",
+   "type": "traite",
+   "cible": "LY26-1745",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 8751
+  },
+  {
+   "source": "E106",
+   "type": "traite",
+   "cible": "LY26-3386",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10493
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY25-1383",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 1818
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY25-5053",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 5645
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY25-5500",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6112
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY25-5611",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6241
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY25-5992",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 6651
+  },
+  {
+   "source": "E107",
+   "type": "traite",
+   "cible": "LY26-3387",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10514
+  },
+  {
+   "source": "E109",
+   "type": "traite",
+   "cible": "LY26-3901",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 10999
+  },
+  {
+   "source": "E117",
+   "type": "traite",
+   "cible": "LY24-0017",
+   "site": "Lyon",
+   "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+   "ligne": 28
+  }
+ ]
+}

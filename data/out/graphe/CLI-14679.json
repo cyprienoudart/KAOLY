@@ -1,0 +1,3654 @@
+{
+ "centre": "CLI-14679",
+ "profondeur": 2,
+ "types": [
+  "possede",
+  "couvert_par",
+  "signe",
+  "demande",
+  "sur",
+  "traite",
+  "adressee_a",
+  "de",
+  "sous",
+  "suite_a",
+  "echange_avec",
+  "appelle"
+ ],
+ "noeuds": [
+  {
+   "id": "APPEL-21612",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 21612
+  },
+  {
+   "id": "APPEL-24828",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 24828
+  },
+  {
+   "id": "APPEL-26435",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 26435
+  },
+  {
+   "id": "APPEL-26600",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 26600
+  },
+  {
+   "id": "APPEL-29808",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29808
+  },
+  {
+   "id": "APPEL-29809",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29809
+  },
+  {
+   "id": "APPEL-29810",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29810
+  },
+  {
+   "id": "APPEL-29811",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29811
+  },
+  {
+   "id": "APPEL-29812",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29812
+  },
+  {
+   "id": "APPEL-30072",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30072
+  },
+  {
+   "id": "APPEL-30075",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30075
+  },
+  {
+   "id": "APPEL-30101",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30101
+  },
+  {
+   "id": "APPEL-30578",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30578
+  },
+  {
+   "id": "APPEL-33659",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 33659
+  },
+  {
+   "id": "APPEL-49248",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 49248
+  },
+  {
+   "id": "APPEL-49402",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 49402
+  },
+  {
+   "id": "APPEL-54489",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 54489
+  },
+  {
+   "id": "APPEL-55570",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55570
+  },
+  {
+   "id": "APPEL-55630",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55630
+  },
+  {
+   "id": "APPEL-55631",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55631
+  },
+  {
+   "id": "APPEL-55655",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55655
+  },
+  {
+   "id": "APPEL-62496",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62496
+  },
+  {
+   "id": "APPEL-62753",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62753
+  },
+  {
+   "id": "APPEL-68237",
+   "type": "appel",
+   "libelle": "question",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 68237
+  },
+  {
+   "id": "APPEL-73144",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 73144
+  },
+  {
+   "id": "APPEL-74178",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 74178
+  },
+  {
+   "id": "APPEL-7520",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 7520
+  },
+  {
+   "id": "APPEL-75746",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75746
+  },
+  {
+   "id": "APPEL-75784",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75784
+  },
+  {
+   "id": "APPEL-75794",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75794
+  },
+  {
+   "id": "APPEL-75817",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75817
+  },
+  {
+   "id": "APPEL-76168",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 76168
+  },
+  {
+   "id": "APPEL-78988",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 78988
+  },
+  {
+   "id": "APPEL-79508",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 79508
+  },
+  {
+   "id": "APPEL-80041",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 80041
+  },
+  {
+   "id": "APPEL-80381",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 80381
+  },
+  {
+   "id": "APPEL-87343",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87343
+  },
+  {
+   "id": "APPEL-87374",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87374
+  },
+  {
+   "id": "APPEL-90485",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90485
+  },
+  {
+   "id": "APPEL-90486",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90486
+  },
+  {
+   "id": "APPEL-90927",
+   "type": "appel",
+   "libelle": "autre",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90927
+  },
+  {
+   "id": "APPEL-9191",
+   "type": "appel",
+   "libelle": "nouvelle_panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9191
+  },
+  {
+   "id": "APPEL-92878",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 92878
+  },
+  {
+   "id": "APPEL-9361",
+   "type": "appel",
+   "libelle": "suivi_intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9361
+  },
+  {
+   "id": "APPEL-9481",
+   "type": "appel",
+   "libelle": "SAV IDF",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9481
+  },
+  {
+   "id": "CLI-14679",
+   "type": "client",
+   "libelle": "Hôtel Le Saint-Paul Bis 59",
+   "site": "Paris",
+   "fichier": "data/raw/data/crm/clients_idf_sellsy.csv",
+   "ligne": 1561
+  },
+  {
+   "id": "CT-IDF-0532",
+   "type": "contrat",
+   "libelle": "Confort",
+   "site": "Paris",
+   "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
+   "ligne": 533
+  },
+  {
+   "id": "DV25-00247",
+   "type": "devis",
+   "libelle": "Contrat de maintenance",
+   "site": "Paris",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 534
+  },
+  {
+   "id": "DV25-00913",
+   "type": "devis",
+   "libelle": "Remplacement chambre froide négative",
+   "site": "Paris",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 1419
+  },
+  {
+   "id": "EQ-159018",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8433
+  },
+  {
+   "id": "EQ-159027",
+   "type": "equipement",
+   "libelle": "Thermaline",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8434
+  },
+  {
+   "id": "EQ-159033",
+   "type": "equipement",
+   "libelle": "Thermaline",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8435
+  },
+  {
+   "id": "EQ-159041",
+   "type": "equipement",
+   "libelle": "Thermaline",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8436
+  },
+  {
+   "id": "EQ-159050",
+   "type": "equipement",
+   "libelle": "Glacéo",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8437
+  },
+  {
+   "id": "EQ-159052",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8438
+  },
+  {
+   "id": "EQ-159065",
+   "type": "equipement",
+   "libelle": "Kalda",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8439
+  },
+  {
+   "id": "EQ-159068",
+   "type": "equipement",
+   "libelle": "Glacéo",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8440
+  },
+  {
+   "id": "EQ-159077",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8441
+  },
+  {
+   "id": "EQ-159080",
+   "type": "equipement",
+   "libelle": "Thermaline",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8442
+  },
+  {
+   "id": "EQ-159087",
+   "type": "equipement",
+   "libelle": "Polarys",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8443
+  },
+  {
+   "id": "EQ-159097",
+   "type": "equipement",
+   "libelle": "Kalda",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8444
+  },
+  {
+   "id": "EQ-159102",
+   "type": "equipement",
+   "libelle": "Glacéo",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8445
+  },
+  {
+   "id": "EQ-159114",
+   "type": "equipement",
+   "libelle": "Inoxa",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8446
+  },
+  {
+   "id": "EQ-291294",
+   "type": "equipement",
+   "libelle": "Kalda",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 27329
+  },
+  {
+   "id": "FA2024-000363",
+   "type": "facture",
+   "libelle": "contrat",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 38
+  },
+  {
+   "id": "FA2025-007655",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9134
+  },
+  {
+   "id": "FA2025-007712",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9144
+  },
+  {
+   "id": "FA2025-009433",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 10948
+  },
+  {
+   "id": "FA2025-010550",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 12065
+  },
+  {
+   "id": "FA2025-014461",
+   "type": "facture",
+   "libelle": "contrat",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 15132
+  },
+  {
+   "id": "FA2025-015491",
+   "type": "facture",
+   "libelle": "vente_materiel",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 13161
+  },
+  {
+   "id": "FA2026-002175",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 18752
+  },
+  {
+   "id": "FA2026-002298",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 19017
+  },
+  {
+   "id": "FA2026-008048",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 25254
+  },
+  {
+   "id": "FA2026-012292",
+   "type": "facture",
+   "libelle": "intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 29789
+  },
+  {
+   "id": "INT-IDF-2025-00106",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 1232
+  },
+  {
+   "id": "INT-IDF-2025-01206",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2383
+  },
+  {
+   "id": "INT-IDF-2025-01537",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2754
+  },
+  {
+   "id": "INT-IDF-2025-02481",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 3742
+  },
+  {
+   "id": "INT-IDF-2025-02862",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 4134
+  },
+  {
+   "id": "INT-IDF-2025-03878",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5187
+  },
+  {
+   "id": "INT-IDF-2025-04354",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5669
+  },
+  {
+   "id": "INT-IDF-2025-04540",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5872
+  },
+  {
+   "id": "INT-IDF-2025-04743",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 6066
+  },
+  {
+   "id": "INT-IDF-2025-08338",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 9770
+  },
+  {
+   "id": "INT-IDF-2025-09825",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11305
+  },
+  {
+   "id": "INT-IDF-2025-09887",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11357
+  },
+  {
+   "id": "INT-IDF-2025-10118",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11621
+  },
+  {
+   "id": "INT-IDF-2025-10481",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11956
+  },
+  {
+   "id": "INT-IDF-2025-10482",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12261
+  },
+  {
+   "id": "INT-IDF-2025-10561",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12052
+  },
+  {
+   "id": "INT-IDF-2025-10562",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12187
+  },
+  {
+   "id": "INT-IDF-2025-11939",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 13468
+  },
+  {
+   "id": "INT-IDF-2025-13259",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 14758
+  },
+  {
+   "id": "INT-IDF-2025-13899",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15524
+  },
+  {
+   "id": "INT-IDF-2025-14023",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15684
+  },
+  {
+   "id": "INT-IDF-2025-14592",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16268
+  },
+  {
+   "id": "INT-IDF-2025-14593",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16371
+  },
+  {
+   "id": "INT-IDF-2025-16850",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 18684
+  },
+  {
+   "id": "INT-IDF-2025-19778",
+   "type": "intervention",
+   "libelle": "installation",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15726
+  },
+  {
+   "id": "INT-IDF-2026-00062",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 21662
+  },
+  {
+   "id": "INT-IDF-2026-01039",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 22729
+  },
+  {
+   "id": "INT-IDF-2026-02046",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 23848
+  },
+  {
+   "id": "INT-IDF-2026-02047",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24232
+  },
+  {
+   "id": "INT-IDF-2026-02468",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24295
+  },
+  {
+   "id": "INT-IDF-2026-02469",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24406
+  },
+  {
+   "id": "INT-IDF-2026-03816",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 25760
+  },
+  {
+   "id": "INT-IDF-2026-04240",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26208
+  },
+  {
+   "id": "INT-IDF-2026-04342",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26302
+  },
+  {
+   "id": "INT-IDF-2026-05628",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 27707
+  },
+  {
+   "id": "INT-IDF-2026-06803",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 28945
+  },
+  {
+   "id": "INT-IDF-2026-10414",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32762
+  },
+  {
+   "id": "INT-IDF-2026-10415",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32924
+  },
+  {
+   "id": "INT-IDF-2026-11565",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 33904
+  },
+  {
+   "id": "INT-IDF-2026-11701",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34055
+  },
+  {
+   "id": "INT-IDF-2026-12372",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34745
+  },
+  {
+   "id": "INT-IDF-2026-12557",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34953
+  },
+  {
+   "id": "INT-IDF-2026-13899",
+   "type": "intervention",
+   "libelle": "preventive",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 36466
+  },
+  {
+   "id": "INT-IDF-2026-15369",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38061
+  },
+  {
+   "id": "INT-IDF-2026-15689",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38418
+  },
+  {
+   "id": "INT-IDF-2026-15935",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38691
+  },
+  {
+   "id": "INT-IDF-2026-16026",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38768
+  },
+  {
+   "id": "INT-IDF-2026-16027",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38885
+  },
+  {
+   "id": "INT-IDF-2026-17258",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40130
+  },
+  {
+   "id": "INT-IDF-2026-17373",
+   "type": "intervention",
+   "libelle": "controle_etancheite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40255
+  },
+  {
+   "id": "INT-IDF-2026-18199",
+   "type": "intervention",
+   "libelle": "depannage",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41155
+  },
+  {
+   "id": "INT-IDF-2026-18200",
+   "type": "intervention",
+   "libelle": "revisite",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41183
+  },
+  {
+   "id": "M000969",
+   "type": "mail",
+   "libelle": "URGENT panne",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1313
+  },
+  {
+   "id": "M000970",
+   "type": "mail",
+   "libelle": "RE: demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1322
+  },
+  {
+   "id": "M001094",
+   "type": "mail",
+   "libelle": "Demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1531
+  },
+  {
+   "id": "M001095",
+   "type": "mail",
+   "libelle": "RE: demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1537
+  },
+  {
+   "id": "M004175",
+   "type": "mail",
+   "libelle": "Demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 8611
+  },
+  {
+   "id": "M004176",
+   "type": "mail",
+   "libelle": "RE: demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 8641
+  },
+  {
+   "id": "M008762",
+   "type": "mail",
+   "libelle": "relance intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 21265
+  },
+  {
+   "id": "M008925",
+   "type": "mail",
+   "libelle": "Demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 21566
+  },
+  {
+   "id": "M009534",
+   "type": "mail",
+   "libelle": "dépannage svp",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 23154
+  },
+  {
+   "id": "M009535",
+   "type": "mail",
+   "libelle": "RE: demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 23158
+  },
+  {
+   "id": "M012851",
+   "type": "mail",
+   "libelle": "Re: panne Hôtel Le Saint-Paul Bis 59",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30571
+  },
+  {
+   "id": "M012852",
+   "type": "mail",
+   "libelle": "RE: demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30594
+  },
+  {
+   "id": "M012956",
+   "type": "mail",
+   "libelle": "Demande d'intervention",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30811
+  },
+  {
+   "id": "M014133",
+   "type": "mail",
+   "libelle": "?? technicien",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 34498
+  },
+  {
+   "id": "M015966",
+   "type": "mail",
+   "libelle": "Relance facture FA2024-000363",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 891
+  },
+  {
+   "id": "M021278",
+   "type": "mail",
+   "libelle": "Relance facture FA2025-007655",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 12336
+  },
+  {
+   "id": "M025040",
+   "type": "mail",
+   "libelle": "Relance facture FA2025-014461",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 19471
+  },
+  {
+   "id": "M033804",
+   "type": "mail",
+   "libelle": "Devis DV25-00247 — Hôtel Le Saint-Paul Bis 59",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 2077
+  },
+  {
+   "id": "E048",
+   "type": "salarie",
+   "libelle": "Maxime Dupuis (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 49
+  },
+  {
+   "id": "E049",
+   "type": "salarie",
+   "libelle": "Antoine Lemaire (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 50
+  },
+  {
+   "id": "E050",
+   "type": "salarie",
+   "libelle": "Chloé Arnaud (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 51
+  },
+  {
+   "id": "E051",
+   "type": "salarie",
+   "libelle": "Yasmine Julien (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 52
+  },
+  {
+   "id": "E052",
+   "type": "salarie",
+   "libelle": "Maxime Carre (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 53
+  },
+  {
+   "id": "E054",
+   "type": "salarie",
+   "libelle": "Alexis Rodriguez (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 55
+  },
+  {
+   "id": "E055",
+   "type": "salarie",
+   "libelle": "Amandine Gaillard (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 56
+  },
+  {
+   "id": "E056",
+   "type": "salarie",
+   "libelle": "Enzo Moreau (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 57
+  },
+  {
+   "id": "E061",
+   "type": "salarie",
+   "libelle": "Thomas Huet (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 62
+  },
+  {
+   "id": "E063",
+   "type": "salarie",
+   "libelle": "Bruno Dupuis (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 64
+  },
+  {
+   "id": "E065",
+   "type": "salarie",
+   "libelle": "Mélanie Dufour (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 66
+  },
+  {
+   "id": "E066",
+   "type": "salarie",
+   "libelle": "Samir Michel (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 67
+  },
+  {
+   "id": "E067",
+   "type": "salarie",
+   "libelle": "Émilie Leroy (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 68
+  },
+  {
+   "id": "E068",
+   "type": "salarie",
+   "libelle": "Charlotte Garnier (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 69
+  },
+  {
+   "id": "E069",
+   "type": "salarie",
+   "libelle": "Anthony Schneider (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 70
+  },
+  {
+   "id": "E070",
+   "type": "salarie",
+   "libelle": "Océane Perrot (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 71
+  },
+  {
+   "id": "E071",
+   "type": "salarie",
+   "libelle": "Inès Rey (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 72
+  },
+  {
+   "id": "E072",
+   "type": "salarie",
+   "libelle": "Julien Dufour (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 73
+  },
+  {
+   "id": "E076",
+   "type": "salarie",
+   "libelle": "Romain Leroy (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 77
+  },
+  {
+   "id": "E077",
+   "type": "salarie",
+   "libelle": "Benoît Ferreira (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 78
+  },
+  {
+   "id": "E078",
+   "type": "salarie",
+   "libelle": "Rachid Lecomte (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 79
+  },
+  {
+   "id": "E080",
+   "type": "salarie",
+   "libelle": "Pascal Denis (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 81
+  },
+  {
+   "id": "E081",
+   "type": "salarie",
+   "libelle": "Franck Blanchard (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 82
+  },
+  {
+   "id": "E082",
+   "type": "salarie",
+   "libelle": "Karim Vincent (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 83
+  },
+  {
+   "id": "E083",
+   "type": "salarie",
+   "libelle": "Pascal Deschamps (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 84
+  },
+  {
+   "id": "E086",
+   "type": "salarie",
+   "libelle": "Julien Moreau (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 87
+  },
+  {
+   "id": "E089",
+   "type": "salarie",
+   "libelle": "Mathieu Fernandez (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 90
+  },
+  {
+   "id": "E091",
+   "type": "salarie",
+   "libelle": "Sarah Carre (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 92
+  },
+  {
+   "id": "E111",
+   "type": "salarie",
+   "libelle": "Inès Le (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 112
+  },
+  {
+   "id": "E113",
+   "type": "salarie",
+   "libelle": "Anthony Roux (Technicien frigoriste)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 114
+  },
+  {
+   "id": "E116",
+   "type": "salarie",
+   "libelle": "David Duval (Technicien cuisine professionnelle)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 117
+  },
+  {
+   "id": "E129",
+   "type": "salarie",
+   "libelle": "Amandine Caron (Monteur frigoriste installation)",
+   "site": "Paris",
+   "fichier": "data/raw/data/rh/salaries.csv",
+   "ligne": 130
+  }
+ ],
+ "aretes": [
+  {
+   "source": "FA2024-000363",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 38
+  },
+  {
+   "source": "FA2025-007712",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9144
+  },
+  {
+   "source": "FA2025-009433",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 10948
+  },
+  {
+   "source": "FA2025-010550",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 12065
+  },
+  {
+   "source": "FA2025-014461",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 15132
+  },
+  {
+   "source": "FA2025-015491",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 13161
+  },
+  {
+   "source": "FA2026-002175",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 18752
+  },
+  {
+   "source": "FA2026-002298",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 19017
+  },
+  {
+   "source": "FA2026-008048",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 25254
+  },
+  {
+   "source": "FA2026-012292",
+   "type": "adressee_a",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 29789
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-21612",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 21612
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-24828",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 24828
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-26435",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 26435
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-26600",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 26600
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-29808",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29808
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-29809",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29809
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-29810",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29810
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-29811",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29811
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-29812",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 29812
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-30072",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30072
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-30075",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30075
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-30101",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30101
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-30578",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 30578
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-33659",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 33659
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-49248",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 49248
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-49402",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 49402
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-54489",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 54489
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-55570",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55570
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-55630",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55630
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-55631",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55631
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-55655",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 55655
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-62496",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62496
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-62753",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 62753
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-68237",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 68237
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-73144",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 73144
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-74178",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 74178
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-7520",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 7520
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-75746",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75746
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-75784",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75784
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-75794",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75794
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-75817",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 75817
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-76168",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 76168
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-78988",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 78988
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-79508",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 79508
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-80041",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 80041
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-80381",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 80381
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-87343",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87343
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-87374",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 87374
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-90485",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90485
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-90486",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90486
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-90927",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 90927
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-9191",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9191
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-92878",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 92878
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-9361",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9361
+  },
+  {
+   "source": "CLI-14679",
+   "type": "appelle",
+   "cible": "APPEL-9481",
+   "site": "Paris",
+   "fichier": "data/raw/data/telephonie/appels_aircall.csv",
+   "ligne": 9481
+  },
+  {
+   "source": "EQ-159018",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8433
+  },
+  {
+   "source": "EQ-159027",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8434
+  },
+  {
+   "source": "EQ-159033",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8435
+  },
+  {
+   "source": "EQ-159041",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8436
+  },
+  {
+   "source": "EQ-159050",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8437
+  },
+  {
+   "source": "EQ-159052",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8438
+  },
+  {
+   "source": "EQ-159065",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8439
+  },
+  {
+   "source": "EQ-159068",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8440
+  },
+  {
+   "source": "EQ-159077",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8441
+  },
+  {
+   "source": "EQ-159087",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8443
+  },
+  {
+   "source": "EQ-159097",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8444
+  },
+  {
+   "source": "EQ-159102",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8445
+  },
+  {
+   "source": "EQ-159114",
+   "type": "couvert_par",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8446
+  },
+  {
+   "source": "FA2025-007655",
+   "type": "de",
+   "cible": "INT-IDF-2025-10562",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9134
+  },
+  {
+   "source": "FA2025-007712",
+   "type": "de",
+   "cible": "INT-IDF-2025-10482",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9144
+  },
+  {
+   "source": "FA2025-009433",
+   "type": "de",
+   "cible": "INT-IDF-2025-13259",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 10948
+  },
+  {
+   "source": "FA2025-010550",
+   "type": "de",
+   "cible": "INT-IDF-2025-14593",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 12065
+  },
+  {
+   "source": "FA2026-002175",
+   "type": "de",
+   "cible": "INT-IDF-2026-02047",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 18752
+  },
+  {
+   "source": "FA2026-002298",
+   "type": "de",
+   "cible": "INT-IDF-2026-02469",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 19017
+  },
+  {
+   "source": "FA2026-008048",
+   "type": "de",
+   "cible": "INT-IDF-2026-10415",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 25254
+  },
+  {
+   "source": "FA2026-012292",
+   "type": "de",
+   "cible": "INT-IDF-2026-16027",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 29789
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "DV25-00247",
+   "site": "Paris",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 534
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "DV25-00913",
+   "site": "Paris",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 1419
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-00106",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 1232
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-01206",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2383
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-01537",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2754
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-02481",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 3742
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-02862",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 4134
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-03878",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5187
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-04354",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5669
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-04540",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5872
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-04743",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 6066
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-08338",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 9770
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-09825",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11305
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-09887",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11357
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-10118",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11621
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-10481",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11956
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-10482",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12261
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-10561",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12052
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-10562",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12187
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-11939",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 13468
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-13259",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 14758
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-13899",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15524
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-14023",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15684
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-14592",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16268
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-14593",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16371
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-16850",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 18684
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2025-19778",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15726
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-00062",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 21662
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-01039",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 22729
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-02046",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 23848
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-02047",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24232
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-02468",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24295
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-02469",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24406
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-03816",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 25760
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-04240",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26208
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-04342",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26302
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-05628",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 27707
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-06803",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 28945
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-10414",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32762
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-10415",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32924
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-11565",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 33904
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-11701",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34055
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-12372",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34745
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-12557",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34953
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-13899",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 36466
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-15369",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38061
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-15689",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38418
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-15935",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38691
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-16026",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38768
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-16027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38885
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-17258",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40130
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-17373",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40255
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-18199",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41155
+  },
+  {
+   "source": "CLI-14679",
+   "type": "demande",
+   "cible": "INT-IDF-2026-18200",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41183
+  },
+  {
+   "source": "M000969",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1313
+  },
+  {
+   "source": "M000970",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1322
+  },
+  {
+   "source": "M001094",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1531
+  },
+  {
+   "source": "M001095",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 1537
+  },
+  {
+   "source": "M004175",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 8611
+  },
+  {
+   "source": "M004176",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 8641
+  },
+  {
+   "source": "M008762",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 21265
+  },
+  {
+   "source": "M008925",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 21566
+  },
+  {
+   "source": "M009534",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 23154
+  },
+  {
+   "source": "M009535",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 23158
+  },
+  {
+   "source": "M012851",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30571
+  },
+  {
+   "source": "M012852",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30594
+  },
+  {
+   "source": "M012956",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 30811
+  },
+  {
+   "source": "M014133",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 34498
+  },
+  {
+   "source": "M015966",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 891
+  },
+  {
+   "source": "M021278",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 12336
+  },
+  {
+   "source": "M025040",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 19471
+  },
+  {
+   "source": "M033804",
+   "type": "echange_avec",
+   "cible": "CLI-14679",
+   "site": "Paris",
+   "fichier": "data/raw/data/messagerie/courriels.jsonl",
+   "ligne": 2077
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8433
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8434
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159033",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8435
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159041",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8436
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8437
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159052",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8438
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159065",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8439
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159068",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8440
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159077",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8441
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159080",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8442
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159087",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8443
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159097",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8444
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8445
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-159114",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 8446
+  },
+  {
+   "source": "CLI-14679",
+   "type": "possede",
+   "cible": "EQ-291294",
+   "site": "Paris",
+   "fichier": "data/raw/data/parc/parc_equipements.csv",
+   "ligne": 27329
+  },
+  {
+   "source": "CLI-14679",
+   "type": "signe",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
+   "ligne": 533
+  },
+  {
+   "source": "FA2024-000363",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 38
+  },
+  {
+   "source": "FA2025-007655",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9134
+  },
+  {
+   "source": "FA2025-007712",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 9144
+  },
+  {
+   "source": "FA2025-009433",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 10948
+  },
+  {
+   "source": "FA2025-010550",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 12065
+  },
+  {
+   "source": "FA2025-014461",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 15132
+  },
+  {
+   "source": "FA2026-002175",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 18752
+  },
+  {
+   "source": "FA2026-002298",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 19017
+  },
+  {
+   "source": "FA2026-008048",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 25254
+  },
+  {
+   "source": "FA2026-012292",
+   "type": "sous",
+   "cible": "CT-IDF-0532",
+   "site": "Paris",
+   "fichier": "data/raw/data/finance/factures_idf_sage.csv",
+   "ligne": 29789
+  },
+  {
+   "source": "DV25-00913",
+   "type": "suite_a",
+   "cible": "INT-IDF-2025-09825",
+   "site": "Paris",
+   "fichier": "data/raw/data/commerce/devis.csv",
+   "ligne": 1419
+  },
+  {
+   "source": "INT-IDF-2025-00106",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 1232
+  },
+  {
+   "source": "INT-IDF-2025-01206",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2383
+  },
+  {
+   "source": "INT-IDF-2025-01537",
+   "type": "sur",
+   "cible": "EQ-159052",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2754
+  },
+  {
+   "source": "INT-IDF-2025-02481",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 3742
+  },
+  {
+   "source": "INT-IDF-2025-02862",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 4134
+  },
+  {
+   "source": "INT-IDF-2025-03878",
+   "type": "sur",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5187
+  },
+  {
+   "source": "INT-IDF-2025-04354",
+   "type": "sur",
+   "cible": "EQ-159068",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5669
+  },
+  {
+   "source": "INT-IDF-2025-04540",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5872
+  },
+  {
+   "source": "INT-IDF-2025-04743",
+   "type": "sur",
+   "cible": "EQ-159114",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 6066
+  },
+  {
+   "source": "INT-IDF-2025-08338",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 9770
+  },
+  {
+   "source": "INT-IDF-2025-09825",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11305
+  },
+  {
+   "source": "INT-IDF-2025-09887",
+   "type": "sur",
+   "cible": "EQ-159097",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11357
+  },
+  {
+   "source": "INT-IDF-2025-10118",
+   "type": "sur",
+   "cible": "EQ-159077",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11621
+  },
+  {
+   "source": "INT-IDF-2025-10481",
+   "type": "sur",
+   "cible": "EQ-159087",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11956
+  },
+  {
+   "source": "INT-IDF-2025-10482",
+   "type": "sur",
+   "cible": "EQ-159087",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12261
+  },
+  {
+   "source": "INT-IDF-2025-10561",
+   "type": "sur",
+   "cible": "EQ-159080",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12052
+  },
+  {
+   "source": "INT-IDF-2025-10562",
+   "type": "sur",
+   "cible": "EQ-159080",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12187
+  },
+  {
+   "source": "INT-IDF-2025-11939",
+   "type": "sur",
+   "cible": "EQ-159077",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 13468
+  },
+  {
+   "source": "INT-IDF-2025-13259",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 14758
+  },
+  {
+   "source": "INT-IDF-2025-13899",
+   "type": "sur",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15524
+  },
+  {
+   "source": "INT-IDF-2025-14023",
+   "type": "sur",
+   "cible": "EQ-159097",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15684
+  },
+  {
+   "source": "INT-IDF-2025-14592",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16268
+  },
+  {
+   "source": "INT-IDF-2025-14593",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16371
+  },
+  {
+   "source": "INT-IDF-2025-16850",
+   "type": "sur",
+   "cible": "EQ-159114",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 18684
+  },
+  {
+   "source": "INT-IDF-2025-19778",
+   "type": "sur",
+   "cible": "EQ-291294",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15726
+  },
+  {
+   "source": "INT-IDF-2026-00062",
+   "type": "sur",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 21662
+  },
+  {
+   "source": "INT-IDF-2026-01039",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 22729
+  },
+  {
+   "source": "INT-IDF-2026-02046",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 23848
+  },
+  {
+   "source": "INT-IDF-2026-02047",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24232
+  },
+  {
+   "source": "INT-IDF-2026-02468",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24295
+  },
+  {
+   "source": "INT-IDF-2026-02469",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24406
+  },
+  {
+   "source": "INT-IDF-2026-03816",
+   "type": "sur",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 25760
+  },
+  {
+   "source": "INT-IDF-2026-04240",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26208
+  },
+  {
+   "source": "INT-IDF-2026-05628",
+   "type": "sur",
+   "cible": "EQ-159114",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 27707
+  },
+  {
+   "source": "INT-IDF-2026-06803",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 28945
+  },
+  {
+   "source": "INT-IDF-2026-10414",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32762
+  },
+  {
+   "source": "INT-IDF-2026-10415",
+   "type": "sur",
+   "cible": "EQ-159102",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32924
+  },
+  {
+   "source": "INT-IDF-2026-11565",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 33904
+  },
+  {
+   "source": "INT-IDF-2026-11701",
+   "type": "sur",
+   "cible": "EQ-159087",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34055
+  },
+  {
+   "source": "INT-IDF-2026-12372",
+   "type": "sur",
+   "cible": "EQ-159065",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34745
+  },
+  {
+   "source": "INT-IDF-2026-12557",
+   "type": "sur",
+   "cible": "EQ-159077",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34953
+  },
+  {
+   "source": "INT-IDF-2026-13899",
+   "type": "sur",
+   "cible": "EQ-159018",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 36466
+  },
+  {
+   "source": "INT-IDF-2026-15369",
+   "type": "sur",
+   "cible": "EQ-159027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38061
+  },
+  {
+   "source": "INT-IDF-2026-15689",
+   "type": "sur",
+   "cible": "EQ-159050",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38418
+  },
+  {
+   "source": "INT-IDF-2026-15935",
+   "type": "sur",
+   "cible": "EQ-159114",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38691
+  },
+  {
+   "source": "INT-IDF-2026-16026",
+   "type": "sur",
+   "cible": "EQ-159097",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38768
+  },
+  {
+   "source": "INT-IDF-2026-16027",
+   "type": "sur",
+   "cible": "EQ-159097",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38885
+  },
+  {
+   "source": "INT-IDF-2026-17258",
+   "type": "sur",
+   "cible": "EQ-159065",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40130
+  },
+  {
+   "source": "INT-IDF-2026-17373",
+   "type": "sur",
+   "cible": "EQ-159068",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40255
+  },
+  {
+   "source": "INT-IDF-2026-18199",
+   "type": "sur",
+   "cible": "EQ-159068",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41155
+  },
+  {
+   "source": "INT-IDF-2026-18200",
+   "type": "sur",
+   "cible": "EQ-159068",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41183
+  },
+  {
+   "source": "E048",
+   "type": "traite",
+   "cible": "INT-IDF-2026-04240",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26208
+  },
+  {
+   "source": "E048",
+   "type": "traite",
+   "cible": "INT-IDF-2026-17373",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40255
+  },
+  {
+   "source": "E049",
+   "type": "traite",
+   "cible": "INT-IDF-2025-02862",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 4134
+  },
+  {
+   "source": "E049",
+   "type": "traite",
+   "cible": "INT-IDF-2026-12372",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34745
+  },
+  {
+   "source": "E050",
+   "type": "traite",
+   "cible": "INT-IDF-2026-01039",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 22729
+  },
+  {
+   "source": "E050",
+   "type": "traite",
+   "cible": "INT-IDF-2026-17258",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 40130
+  },
+  {
+   "source": "E051",
+   "type": "traite",
+   "cible": "INT-IDF-2025-10562",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12187
+  },
+  {
+   "source": "E052",
+   "type": "traite",
+   "cible": "INT-IDF-2025-09825",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11305
+  },
+  {
+   "source": "E054",
+   "type": "traite",
+   "cible": "INT-IDF-2025-13899",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15524
+  },
+  {
+   "source": "E055",
+   "type": "traite",
+   "cible": "INT-IDF-2025-14592",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16268
+  },
+  {
+   "source": "E056",
+   "type": "traite",
+   "cible": "INT-IDF-2025-10482",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12261
+  },
+  {
+   "source": "E056",
+   "type": "traite",
+   "cible": "INT-IDF-2026-10415",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32924
+  },
+  {
+   "source": "E061",
+   "type": "traite",
+   "cible": "INT-IDF-2026-13899",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 36466
+  },
+  {
+   "source": "E063",
+   "type": "traite",
+   "cible": "INT-IDF-2025-08338",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 9770
+  },
+  {
+   "source": "E063",
+   "type": "traite",
+   "cible": "INT-IDF-2025-10118",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11621
+  },
+  {
+   "source": "E065",
+   "type": "traite",
+   "cible": "INT-IDF-2026-04342",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 26302
+  },
+  {
+   "source": "E066",
+   "type": "traite",
+   "cible": "INT-IDF-2026-00062",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 21662
+  },
+  {
+   "source": "E066",
+   "type": "traite",
+   "cible": "INT-IDF-2026-15935",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38691
+  },
+  {
+   "source": "E066",
+   "type": "traite",
+   "cible": "INT-IDF-2026-16026",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38768
+  },
+  {
+   "source": "E067",
+   "type": "traite",
+   "cible": "INT-IDF-2025-00106",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 1232
+  },
+  {
+   "source": "E068",
+   "type": "traite",
+   "cible": "INT-IDF-2025-13259",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 14758
+  },
+  {
+   "source": "E068",
+   "type": "traite",
+   "cible": "INT-IDF-2026-10414",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 32762
+  },
+  {
+   "source": "E069",
+   "type": "traite",
+   "cible": "INT-IDF-2026-15369",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38061
+  },
+  {
+   "source": "E070",
+   "type": "traite",
+   "cible": "INT-IDF-2026-11701",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34055
+  },
+  {
+   "source": "E071",
+   "type": "traite",
+   "cible": "INT-IDF-2026-15689",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38418
+  },
+  {
+   "source": "E072",
+   "type": "traite",
+   "cible": "INT-IDF-2026-02047",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24232
+  },
+  {
+   "source": "E072",
+   "type": "traite",
+   "cible": "INT-IDF-2026-03816",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 25760
+  },
+  {
+   "source": "E076",
+   "type": "traite",
+   "cible": "INT-IDF-2025-02481",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 3742
+  },
+  {
+   "source": "E076",
+   "type": "traite",
+   "cible": "INT-IDF-2025-11939",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 13468
+  },
+  {
+   "source": "E076",
+   "type": "traite",
+   "cible": "INT-IDF-2026-06803",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 28945
+  },
+  {
+   "source": "E077",
+   "type": "traite",
+   "cible": "INT-IDF-2026-11565",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 33904
+  },
+  {
+   "source": "E078",
+   "type": "traite",
+   "cible": "INT-IDF-2025-01537",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2754
+  },
+  {
+   "source": "E078",
+   "type": "traite",
+   "cible": "INT-IDF-2025-09887",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 11357
+  },
+  {
+   "source": "E078",
+   "type": "traite",
+   "cible": "INT-IDF-2025-14023",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15684
+  },
+  {
+   "source": "E078",
+   "type": "traite",
+   "cible": "INT-IDF-2026-18199",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41155
+  },
+  {
+   "source": "E080",
+   "type": "traite",
+   "cible": "INT-IDF-2026-02468",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24295
+  },
+  {
+   "source": "E080",
+   "type": "traite",
+   "cible": "INT-IDF-2026-02469",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 24406
+  },
+  {
+   "source": "E081",
+   "type": "traite",
+   "cible": "INT-IDF-2025-16850",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 18684
+  },
+  {
+   "source": "E081",
+   "type": "traite",
+   "cible": "INT-IDF-2026-05628",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 27707
+  },
+  {
+   "source": "E082",
+   "type": "traite",
+   "cible": "INT-IDF-2025-10561",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 12052
+  },
+  {
+   "source": "E082",
+   "type": "traite",
+   "cible": "INT-IDF-2026-16027",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 38885
+  },
+  {
+   "source": "E083",
+   "type": "traite",
+   "cible": "INT-IDF-2025-04540",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5872
+  },
+  {
+   "source": "E083",
+   "type": "traite",
+   "cible": "INT-IDF-2025-14593",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 16371
+  },
+  {
+   "source": "E086",
+   "type": "traite",
+   "cible": "INT-IDF-2026-12557",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 34953
+  },
+  {
+   "source": "E089",
+   "type": "traite",
+   "cible": "INT-IDF-2026-02046",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 23848
+  },
+  {
+   "source": "E091",
+   "type": "traite",
+   "cible": "INT-IDF-2026-18200",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 41183
+  },
+  {
+   "source": "E111",
+   "type": "traite",
+   "cible": "INT-IDF-2025-04743",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 6066
+  },
+  {
+   "source": "E113",
+   "type": "traite",
+   "cible": "INT-IDF-2025-01206",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 2383
+  },
+  {
+   "source": "E113",
+   "type": "traite",
+   "cible": "INT-IDF-2025-04354",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5669
+  },
+  {
+   "source": "E116",
+   "type": "traite",
+   "cible": "INT-IDF-2025-03878",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 5187
+  },
+  {
+   "source": "E129",
+   "type": "traite",
+   "cible": "INT-IDF-2025-19778",
+   "site": "Paris",
+   "fichier": "data/raw/data/interventions/interventions_idf.csv",
+   "ligne": 15726
+  }
+ ]
+}
