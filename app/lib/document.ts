@@ -236,6 +236,8 @@ export const CONSIGNE_MAIL = [
   "Tu rédiges le mail d'accompagnement du document joint, au nom du service commercial, en français, vouvoiement, sobre.",
   "Le DOCUMENT est la seule source : chaque chiffre, montant, date ou identifiant que tu écris doit y figurer à l'identique.",
   "Tu ne changes ni la formule, ni les prix, ni les quantités. Tu n'ajoutes aucune remise ni aucun délai.",
+  "Désigne le client par son nom. Ne liste pas les équipements un par un : leur nombre suffit.",
+  "Écris les montants comme dans le document, en chiffres simples (2210 €), sans espace insécable ; français correctement accentué.",
   "Pas de signature nominative : termine par « Le service commercial ».",
 ].join("\n");
 
