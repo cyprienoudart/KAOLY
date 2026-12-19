@@ -28,13 +28,13 @@
 1. A deterministic Python pipeline reads the 15 raw exports (Paris and Lyon formats) and runs four rules: R-BON unbilled visits, R-REL overdue invoices, R-CTX disputes over 180 days, R-REN expiring contracts.
 2. Each action is ranked by **the euros the action itself brings** (measured rates), not by gross amount. Disputes carry 0 € of expected cash and go to the CFO as a decision.
 3. The web app shows the queue, the proof ("why this amount?"), a replay "if Recette had run since December 2024", and a mobile dictation screen for technicians.
-4. A human validates or dismisses (with a reason); every decision is appended to a SHA-256 hash-chained journal with a one-click integrity check.
+4. A human validates or dismisses (with a reason); every decision is appended to a SHA-256 hash-chained journal (Upstash Redis) with a one-click integrity check. If Redis is not connected the app says so with a red banner ("Journal non connecté") and keeps decisions in the browser only.
 
 ## 3. Test it in 60 Seconds
 
 1. Open **[Ce matin](https://kaoly-recette-rho.vercel.app)**: today's sentence, what the data proves, the replay.
 2. Open **[File du jour](https://kaoly-recette-rho.vercel.app/file)**, click any action: amount, source file and line, contract, draft. Try *Valider*.
-3. Open **[Rejeu](https://kaoly-recette-rho.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-recette-rho.vercel.app/terrain)** on a phone (*Exemple* loads real report LY26-5637).
+3. Open **[Rejeu](https://kaoly-recette-rho.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-recette-rho.vercel.app/terrain)** on a phone: *Exemple* loads real report LY26-5637 and prices it without any LLM; live dictation needs the AI Gateway (an explicit error is shown if it is unavailable, no bon is created).
 
 **Precomputed data, not hard-coded results:** the JSON files in `data/out/recette/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (≈ 9 s, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
 

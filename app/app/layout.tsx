@@ -1,3 +1,4 @@
+import type React from "react";
 import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo";
 import "@fontsource/atkinson-hyperlegible/latin-400.css";
@@ -49,7 +50,7 @@ function Provenance({ meta }: { meta: Meta }) {
   );
 }
 
-export default async function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const donnees = await metaOuAbsence();
   const arrete = "meta" in donnees ? `Données arrêtées au ${dateFr(donnees.meta.date_reference)}` : donnees.absence;
   return (

@@ -9,8 +9,19 @@
 // - a reason for « écarter » and « perte ».
 import type { Decision, Demande, EntreeStockee } from "./journal-chain";
 
-export const DECISIONS_CLIENT = ["valider", "ecarter", "exporter", "encaisser_simule", "injonction", "perte", "brouillon"] as const;
+// Decisions a browser may post to /api/journal. "exporter" is written by /api/export (which builds
+// the file), "dictee" by /api/dictee (which prices the bon): never by a browser.
+export const DECISIONS_CLIENT = ["valider", "ecarter", "encaisser_simule", "injonction", "perte", "brouillon"] as const;
 export type DecisionClient = (typeof DECISIONS_CLIENT)[number];
+const DECISIONS_SERVEUR = [...DECISIONS_CLIENT, "exporter"] as const;
+export type Origine = "client" | "serveur";
+
+export const ACTEUR_MAX = 80;
+export const TEXTE_MAX = 2000;
+// The journal is append-only: a draft is never overwritten, so each action keeps at most this many.
+export const BROUILLONS_MAX = 5;
+// Only a bon produces an invoice line: a reminder, a renewal or a litigation is never exported.
+export const TYPES_EXPORTABLES = new Set(["bon"]);
 
 export const ACTEUR_DICTEE_SUFFIXE = " via /api/dictee";
 
@@ -50,7 +61,6 @@ const DEPUIS: Partial<Record<Decision, EtatJournal>> = {
 };
 
 const MOTIF_EXIGE = new Set<Decision>(["ecarter", "perte"]);
-const LONGUEUR_MAX_BROUILLON = 10_000;
 
 export function etatCourant(entrees: Pick<EntreeStockee, "action_id" | "decision">[], id: string): EtatJournal {
   let etat: EtatJournal = "detecte";
@@ -70,11 +80,20 @@ export function dicteesServeur(entrees: EntreeStockee[]): ActionConnue[] {
 
 export type Controle = { ok: true; demande: Demande } | { ok: false; statut: 400 | 404 | 409; erreur: string };
 
-export function controler(d: DemandeClient, trouver: (id: string) => ActionConnue | undefined, entrees: EntreeStockee[]): Controle {
+export function controler(
+  d: DemandeClient,
+  trouver: (id: string) => ActionConnue | undefined,
+  entrees: EntreeStockee[],
+  origine: Origine = "client",
+): Controle {
   const decision = d.decision as Decision;
   if (decision === "dictee") return { ok: false, statut: 400, erreur: "Une dictée s'écrit par /api/dictee, pas par le journal." };
-  if (!(DECISIONS_CLIENT as readonly string[]).includes(decision)) return { ok: false, statut: 400, erreur: `Décision inconnue : ${d.decision}` };
+  if (decision === "exporter" && origine === "client") return { ok: false, statut: 400, erreur: "Un export s'écrit par /api/export, pas par le journal." };
+  const permises: readonly string[] = origine === "serveur" ? DECISIONS_SERVEUR : DECISIONS_CLIENT;
+  if (!permises.includes(decision)) return { ok: false, statut: 400, erreur: `Décision inconnue : ${d.decision}` };
   if (!d.acteur.trim()) return { ok: false, statut: 400, erreur: "Acteur manquant." };
+  if (d.acteur.length > ACTEUR_MAX) return { ok: false, statut: 400, erreur: `Acteur trop long (${ACTEUR_MAX} caractères au plus).` };
+  if ((d.motif?.length ?? 0) > TEXTE_MAX) return { ok: false, statut: 400, erreur: `Motif trop long (${TEXTE_MAX} caractères au plus).` };
 
   const action = trouver(d.action_id) ?? dicteesServeur(entrees).find((a) => a.id === d.action_id);
   if (!action) return { ok: false, statut: 404, erreur: `Action ${d.action_id} inconnue (ni dans actions.json, ni dictée serveur).` };
@@ -85,6 +104,9 @@ export function controler(d: DemandeClient, trouver: (id: string) => ActionConnu
   }
   if (!contentieux && (decision === "injonction" || decision === "perte")) {
     return { ok: false, statut: 400, erreur: "Injonction et perte sont réservées aux contentieux." };
+  }
+  if (decision === "exporter" && !TYPES_EXPORTABLES.has(action.type)) {
+    return { ok: false, statut: 400, erreur: `Seul un bon s'exporte en comptabilité : ${action.id} est un(e) ${action.type}.` };
   }
   const motif = d.motif?.trim();
   if (MOTIF_EXIGE.has(decision) && !motif) return { ok: false, statut: 400, erreur: "Cette décision exige un motif." };
@@ -98,8 +120,12 @@ export function controler(d: DemandeClient, trouver: (id: string) => ActionConnu
   let payload: unknown = null;
   if (decision === "brouillon") {
     const p = d.payload as { objet?: unknown; corps?: unknown } | undefined;
-    if (!p || typeof p.objet !== "string" || typeof p.corps !== "string" || p.objet.length + p.corps.length > LONGUEUR_MAX_BROUILLON) {
-      return { ok: false, statut: 400, erreur: "Brouillon attendu : { objet, corps } en texte, 10 000 caractères au plus." };
+    if (!p || typeof p.objet !== "string" || typeof p.corps !== "string" || p.objet.length + p.corps.length > TEXTE_MAX) {
+      return { ok: false, statut: 400, erreur: `Brouillon attendu : { objet, corps } en texte, ${TEXTE_MAX} caractères au plus.` };
+    }
+    const deja = entrees.filter((e) => e.action_id === action.id && e.decision === "brouillon").length;
+    if (deja >= BROUILLONS_MAX) {
+      return { ok: false, statut: 409, erreur: `${BROUILLONS_MAX} brouillons déjà enregistrés pour ${action.id} : limite atteinte.` };
     }
     payload = { objet: p.objet, corps: p.corps };
   }

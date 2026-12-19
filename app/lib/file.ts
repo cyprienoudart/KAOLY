@@ -1,3 +1,4 @@
+import { TYPES_EXPORTABLES } from "./journal-regles";
 import { trierFile } from "./tri";
 import { alleger, type Action, type ActionLegere, type ActionType, type Site } from "./types";
 
@@ -16,6 +17,8 @@ export interface PageFile {
   total: number;
   comptes: Record<Onglet, number>;
   lignes: ActionLegere[];
+  /** Ids of the exportable actions (bons), so the export only offers what the server will accept. */
+  exportables: string[];
 }
 
 function dansOnglet(a: Pick<Action, "type">, o: Onglet): boolean {
@@ -44,6 +47,7 @@ export function paginer(actions: Action[], onglet: Onglet, site: FiltreSite, pag
     total: tri.length,
     comptes,
     lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger),
+    exportables: actions.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
   };
 }
 

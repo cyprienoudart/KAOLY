@@ -21,15 +21,15 @@ interface Registre {
   /** False while the journal status is unknown: decision buttons stay disabled. */
   pret: boolean;
   noter: (e: DemandeDecision) => Promise<void>;
-  /** Adds an entry the server already wrote (dictée), or keeps it locally without Redis. */
-  integrer: (e: Evenement) => void;
+  /** Adds entries the server already wrote (dictée, export), or keeps them locally without Redis. */
+  integrer: (...e: Evenement[]) => void;
 }
 
 // What the browser asks for. `montant` is only kept for local display when the journal is
 // not connected; the server never receives it (it reads the amount from actions.json).
 export interface DemandeDecision {
   action_id: string;
-  decision: Exclude<Evenement["decision"], "dictee">;
+  decision: Exclude<Evenement["decision"], "dictee" | "exporter">;
   motif?: string;
   payload?: unknown;
   acteur?: string;
@@ -118,9 +118,9 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const garderLocal = useCallback((ev: Evenement) => {
+  const garderLocal = useCallback((...ev: Evenement[]) => {
     setEvenements((prec) => {
-      const suite = [...prec, ev];
+      const suite = [...prec, ...ev];
       window.localStorage.setItem(CLE_LOCALE, JSON.stringify(suite));
       return suite;
     });
@@ -147,9 +147,9 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
   );
 
   const integrer = useCallback(
-    (ev: Evenement) => {
-      if (statut === "connecte") setEvenements((prec) => [...prec, ev]);
-      else garderLocal(ev);
+    (...ev: Evenement[]) => {
+      if (statut === "connecte") setEvenements((prec) => [...prec, ...ev]);
+      else garderLocal(...ev);
     },
     [statut, garderLocal],
   );
