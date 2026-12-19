@@ -314,6 +314,65 @@ def test_equipes_somme_les_actions(file):
         assert all(acts[i]["poste"] == e["poste"] for i in e["actions"])
 
 
+# ---------------------------------------------------------------- R-DON (data team)
+
+def _salarie(mat, ini, entree, sortie=None):
+    return dict(matricule=mat, initiales=ini, site="Lyon", service="Technique", entree=entree, sortie=sortie)
+
+
+def test_initiales_candidats_selon_presence():
+    ini = C.Initiales([_salarie("E1", "LMA", date(2020, 1, 1)), _salarie("E2", "LMA", date(2024, 6, 1)),
+                       _salarie("E3", "DDE", date(2020, 1, 1), date(2024, 1, 1))], {"Technique"})
+    assert ini.candidats("LMA", "Lyon", date(2025, 1, 1)) == ["E1", "E2"]
+    assert ini.matricule("LMA", "Lyon", date(2025, 1, 1)) is None
+    assert ini.matricule("LMA", "Lyon", date(2024, 1, 1)) == "E1"
+    assert ini.candidats("DDE", "Lyon", date(2025, 1, 1)) == []
+
+
+def test_initiales_ambigues_groupees():
+    def v(i, ini, cands, tech=None, site="Lyon"):
+        return dict(id=i, site=site, date=date(2025, 1, int(i[-1])), initiales=ini, candidats=cands, technicien=tech)
+    vis = [v("B1", "LMA", ["E1", "E2"]), v("B2", "LMA", ["E2", "E1"]), v("B3", "LMA", ["E1"], tech="E1"),
+           v("B4", "DDE", []), v("B5", "XYZ", None, site="Paris")]
+    g = D.initiales_ambigues(vis)
+    assert [(x["initiales"], x["candidats"], [y["id"] for y in x["visites"]]) for x in g] == [
+        ("LMA", ["E1", "E2"], ["B2", "B1"])]
+
+
+def test_rdon_une_action_par_compte_double_sans_montant(file):
+    X, acts, ctx = file
+    corr = C.correspondance_clients()
+    don = [a for a in acts.values() if a["regle"] == "R-DON-1"]
+    assert len(don) == len(corr) > 0
+    for a in don:
+        double = a["id"].removeprefix("DON-")
+        assert corr[double]["garde"] == a["client"]["id"]
+        assert [p["id"] for p in a["preuves"]] == [double, a["client"]["id"]]
+        assert all(p["fichier"].startswith("data/raw/data/crm/") for p in a["preuves"])
+        assert a["montant"] == 0 and a["euros_attendus"] == 0 and a["export"] is None and a["calcul"] == []
+        assert (a["equipe"], a["poste"]) == ("Données", "Contrôleur de gestion")
+
+
+def test_rdon_initiales_routees_vers_lyon(file):
+    X, acts, ctx = file
+    don = [a for a in acts.values() if a["regle"] == "R-DON-2"]
+    assert len(don) == len(ctx["ambigues"]) > 0
+    for a, g in zip(sorted(don, key=lambda a: a["id"]), sorted(ctx["ambigues"], key=lambda g: g["initiales"])):
+        assert a["id"] == f"DON-INITIALES-{g['initiales']}" and f"{len(g['visites'])} bons" in a["titre"]
+        assert [p["id"] for p in a["preuves"][:len(g["candidats"])]] == g["candidats"]
+        assert a["poste"] == "Assistante d'exploitation (saisie des rapports)" and a["site"] == "Lyon"
+        assert a["montant"] == 0 and a["export"] is None
+
+
+def test_fuites_compte_les_doublons(file):
+    X, _, ctx = file
+    import fuites as FU
+    c = {x["id"]: x for x in FU.fuites(X, ctx)["constats"]}
+    assert c["clients_en_double"]["chiffre"] == len(C.correspondance_clients())
+    assert c["clients_en_double"]["exemples"] and c["clients_en_double"]["commande"].endswith("clients_en_double")
+    assert c["bons_lyon_initiales_ambigues"]["chiffre"] == sum(len(g["visites"]) for g in ctx["ambigues"])
+
+
 # ---------------------------------------------------------------- rappels.json
 
 import rappels as RP  # noqa: E402
