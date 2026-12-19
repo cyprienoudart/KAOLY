@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { chiffresOrdonnes, choisirTexte, gabarit, nombresDuTexte, nombresHorsBrief, verifierMiseEnPhrases, versParole, type Brief } from "./briefing.ts";
+import { chiffresOrdonnes, choisirTexte, gabarit, nombresDuTexte, nombresHorsBrief, verifierMiseEnPhrases, versParole } from "./briefing.ts";
+import type { Brief } from "./types.ts";
 
 const BRIEF: Brief = JSON.parse(readFileSync(new URL("../../data/out/recette/brief.json", import.meta.url), "utf8"));
 const REF = gabarit(BRIEF);

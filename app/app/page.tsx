@@ -7,7 +7,7 @@ import { BlocRejeu } from "@/components/BlocRejeu";
 import { BriefingVocal } from "@/components/BriefingVocal";
 import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
 import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
-import { construireTitre } from "@/lib/titre";
+import { construireTitre, montantsRecuperables } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
 import { alleger, type Action, type Constat, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
 
@@ -87,7 +87,7 @@ export default async function Accueil() {
       <BriefingVocal />
 
       <BarreEtats
-        actions={actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
+        actions={montantsRecuperables(actions)}
       />
 
       <section>

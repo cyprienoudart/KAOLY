@@ -1,7 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import type { Brief } from "./briefing";
-import type { Action, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
+import type { Action, Brief, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
 
 // Repo layout: app/ (this Next project) next to data/out/ (the data contract).
 export const REPO_ROOT = path.join(process.cwd(), "..");

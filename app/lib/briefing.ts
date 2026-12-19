@@ -2,46 +2,7 @@
 // Every figure comes from that file: the deterministic template only formats them, and an LLM
 // rewording is kept only if it says exactly the template's figures (verifierMiseEnPhrases).
 
-export interface ActionBrief {
-  id: string;
-  titre: string;
-  montant: number;
-  montant_base: "HT" | "TTC";
-  raison: string;
-  poste: string;
-  source: { fichier: string; ligne: number };
-}
-
-export interface DecisionBrief {
-  id: string;
-  regle: string;
-  titre: string;
-  question: string;
-  nb_actions: number;
-  montant: number;
-  montant_base: "HT" | "TTC";
-  enjeu_ht: number;
-  actions: ActionBrief[];
-}
-
-export interface EquipeBrief {
-  equipe: string;
-  nb_actions: number;
-  montant_ht: number;
-  montant_ttc: number;
-  euros_attendus: number;
-  postes: { poste: string; site: string; nb_actions: number; montant: number; montant_base: "HT" | "TTC" | null; euros_attendus: number }[];
-}
-
-export interface Brief {
-  date_reference: string;
-  commande: string;
-  seuil_devis: { valeur: number; base: "HT" | "TTC"; fichier: string; ligne: number; justification: string };
-  max_decisions: number;
-  decisions: DecisionBrief[];
-  equipes: EquipeBrief[];
-  fuites: { avertissement: string; constats: { id: string; titre: string; chiffre: number; unite: string }[] };
-}
+import type { Brief } from "./types.ts";
 
 const entierFmt = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
 const entier = (n: number) => entierFmt.format(n);
