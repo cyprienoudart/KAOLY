@@ -14,7 +14,12 @@ function jetonsMax(): number {
   return n;
 }
 
-type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<string>;
+interface Reponse {
+  texte: string;
+  jetons: number | null;
+}
+
+type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<Reponse>;
 
 function variable(nom: string): string {
   const v = process.env[nom];
@@ -41,7 +46,7 @@ async function poster(url: string, entetes: Record<string, string>, corps: objec
   return JSON.parse(brut);
 }
 
-async function gemini(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function gemini(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
     `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`,
     { "x-goog-api-key": variable("GEMINI_API_KEY") },
@@ -50,14 +55,14 @@ async function gemini(modele: string, systeme: string, texte: string, schema: ob
       contents: [{ role: "user", parts: [{ text: texte }] }],
       generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0.2 },
     },
-  )) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  )) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { totalTokenCount?: number } };
   const parties = reponse.candidates?.[0]?.content?.parts;
   if (!parties) throw new ErreurLlm(`Réponse sans texte : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return parties.map((p) => p.text ?? "").join("");
+  return { texte: parties.map((p) => p.text ?? "").join(""), jetons: reponse.usageMetadata?.totalTokenCount ?? null };
 }
 
 // Any OpenAI-compatible endpoint (OpenAI, Mistral, Groq, OpenRouter, a local server…).
-async function openai(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function openai(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const base = variable("MOTEUR_BASE_URL").replace(/\/+$/, "");
   const reponse = (await poster(`${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
     model: modele,
@@ -68,14 +73,14 @@ async function openai(modele: string, systeme: string, texte: string, schema: ob
       { role: "user", content: texte },
     ],
     response_format: { type: "json_schema", json_schema: { name: "sortie", schema, strict: true } },
-  })) as { choices?: { message?: { content?: string | null } }[] };
+  })) as { choices?: { message?: { content?: string | null } }[]; usage?: { total_tokens?: number } };
   const contenu = reponse.choices?.[0]?.message?.content;
   if (!contenu) throw new ErreurLlm(`Réponse sans contenu : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return contenu;
+  return { texte: contenu, jetons: reponse.usage?.total_tokens ?? null };
 }
 
 // Anthropic Messages API: the schema is a forced tool, its input is the JSON output.
-async function anthropic(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function anthropic(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
     "https://api.anthropic.com/v1/messages",
     { "x-api-key": variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01" },
@@ -88,10 +93,10 @@ async function anthropic(modele: string, systeme: string, texte: string, schema:
       tools: [{ name: "sortie", description: "Réponse structurée", input_schema: schema }],
       tool_choice: { type: "tool", name: "sortie" },
     },
-  )) as { content?: { type: string; input?: unknown }[] };
+  )) as { content?: { type: string; input?: unknown }[]; usage?: { input_tokens: number; output_tokens: number } };
   const outil = reponse.content?.find((c) => c.type === "tool_use");
   if (!outil) throw new ErreurLlm(`Réponse sans sortie structurée : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return JSON.stringify(outil.input);
+  return { texte: JSON.stringify(outil.input), jetons: reponse.usage ? reponse.usage.input_tokens + reponse.usage.output_tokens : null };
 }
 
 const FOURNISSEURS: Record<string, { appel: Appel; defaut: string | null }> = {
@@ -129,14 +134,14 @@ export function schemaJson(schema: z.ZodType): object {
 }
 
 /**
- * One call, JSON output constrained by the schema and parsed by it, returned with its source. Any failure
+ * One call, JSON output constrained by the schema and parsed by it, returned with its source and the tokens the provider counted. Any failure
  * (configuration, provider, quota, off-schema answer) is an ErreurLlm naming the provider setting.
  */
-export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; source: SourceLlm }> {
+export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; source: SourceLlm; jetons: number | null }> {
   const reglage = `${process.env.MOTEUR_LLM ?? "gemini"}${process.env.MOTEUR_MODELE ? `/${process.env.MOTEUR_MODELE}` : ""}`;
   try {
     const { appel, source } = fournisseur();
-    const brut = await appel(source.modele, systeme, texte, schemaJson(schema));
+    const { texte: brut, jetons } = await appel(source.modele, systeme, texte, schemaJson(schema));
     let valeur: unknown;
     try {
       valeur = JSON.parse(brut);
@@ -145,7 +150,7 @@ export async function genererJson<T>(systeme: string, texte: string, schema: z.Z
     }
     const p = schema.safeParse(valeur);
     if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
-    return { sortie: p.data, source };
+    return { sortie: p.data, source, jetons };
   } catch (e) {
     if (e instanceof ErreurLlm) throw new ErreurLlm(`${reglage} : ${e.message}`);
     if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} injoignable ou réponse illisible : ${e.message}`);
