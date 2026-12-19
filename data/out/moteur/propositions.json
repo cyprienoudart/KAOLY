@@ -1,0 +1,311 @@
+{
+ "genere_le": "2026-12-19T15:58:59",
+ "commande": "MOTEUR_LLM=claude-cli python3 data/moteur/propositions.py --client CLI-15472",
+ "modele": "claude-cli/claude-haiku-5-5",
+ "source": "data/out/moteur/croissance.json (genere_le 2026-12-19T11:21:45)",
+ "cerveau": {
+  "tache": "proposition_contrat",
+  "sources": [
+   "data/raw/data/documents/conditions_contrats_2026.md",
+   "data/raw/data/documents/grille_tarifaire_2026.md",
+   "data/raw/data/documents/memo_fluides_frigorigenes_2026.md"
+  ],
+  "exemples": [
+   "M036901",
+   "M037009",
+   "M037185"
+  ],
+  "prompt_hash": "3695bd4ccaae6f6f"
+ },
+ "propositions": [
+  {
+   "id": "PROP-CLI-15472",
+   "client_id": "CLI-15472",
+   "client_nom": "Hôtel Ambre Gare 64",
+   "site": "Paris",
+   "poste": "Commercial terrain",
+   "proposition": {
+    "formule": "Confort",
+    "prix_annuel_ht": 2210.0,
+    "equipements": 12,
+    "controles_obligatoires": {
+     "equipements_soumis": 1,
+     "par_an": 1,
+     "valeur_hors_contrat_ht": 145.0,
+     "fluide_ou_charge_inconnus": 6
+    },
+    "calcul": [
+     {
+      "libelle": "Prix de base annuel",
+      "quantite": 1,
+      "prix_unitaire": 890.0,
+      "total": 890.0
+     },
+     {
+      "libelle": "Par équipement au parc",
+      "quantite": 12,
+      "prix_unitaire": 110.0,
+      "total": 1320.0
+     }
+    ],
+    "raison": "Confort : coût annuel le plus bas pour le client, 2673.89 € HT (contrat + reste facturé sur ses 25 interventions des 12 derniers mois, 5072.89 € HT hors contrat)."
+   },
+   "euros_en_jeu": 687.53,
+   "redaction": {
+    "objet": "Proposition de contrat de maintenance, formule Confort",
+    "mail": "Bonjour,\n\nVous avez fait intervenir nos techniciens 25 fois au cours des 12 derniers mois, hors contrat, pour un total de 5 072,89 € HT. Nous vous proposons la formule Confort pour vos 12 équipements.\n\nCe que comprend le contrat :\n- 2 visites préventives par an\n- Dépannage : déplacement et main-d'œuvre inclus, intervention garantie sous 24 h ouvrées\n- Contrôle d'étanchéité réglementaire de l'équipement EQ-168025, une fois par an\n- Pièces facturées selon la formule\n\nPrix annuel : 2 210 € HT (890 € de base, plus 110 € par équipement).\nSur votre historique, votre coût annuel avec ce contrat serait de 2 673,89 € HT, contre 5 072,89 € HT hors contrat.\n\nSi vous préférez une intervention sous 4 h avec les pièces incluses, la formule Premium est à 3 730 € HT par an, avec portail client.\n\nPour signer ou poser une question, répondez à ce mail.\n\nCordialement,\nBrévane Froid & Cuisine, site de Paris",
+    "pour_poste": "Pour Commercial terrain : avant envoi, vérifier 1) le DOSSIER ne compte qu'un équipement soumis au contrôle d'étanchéité, mais 6 équipements n'ont ni charge ni fluide connus : vérifier leur fiche dans le parc, et ne rien affirmer sur leur contrôle tant que la charge manque ; 2) le total de 2 673,89 € HT inclut un reste facturé que le DOSSIER ne détaille pas : le confirmer avant de l'envoyer ; 3) la date de validité de la proposition n'est pas dans le DOSSIER, à ajouter si nécessaire ; 4) les montants des pièces ne figurent pas dans le DOSSIER ; 5) aucune facture, devis ni échange écrit : pas de litige connu, mais pas d'historique écrit non plus ; 6) confirmer que les 12 équipements sont bien rattachés au contrat dans le fichier parc. Aucun identifiant de consigne n'est fourni dans le DOSSIER.",
+    "preuves": [
+     "DOSSIER.client_id CLI-15472, client_nom Hôtel Ambre Gare 64, site Paris, poste Commercial terrain",
+     "DOSSIER.proposition.formule Confort, prix_annuel_ht 2210.0, equipements 12",
+     "DOSSIER.proposition.calcul ligne 1 : Prix de base annuel, 1 x 890.0 = 890.0 ; ligne 2 : Par équipement au parc, 12 x 110.0 = 1320.0",
+     "DOSSIER.proposition.controles_obligatoires equipements_soumis 1, par_an 1, valeur_hors_contrat_ht 145.0, fluide_ou_charge_inconnus 6",
+     "DOSSIER.dossier.parc_soumis_au_controle EQ-168025, t_eq_co2 44.67, controles_par_an 1",
+     "DOSSIER.dossier.interventions depannage nb 18, montant_hors_contrat_ht 3781.0 ; revisite nb 7, montant_hors_contrat_ht 1291.89 (total 25 interventions, 5072.89 € HT)",
+     "DOSSIER.dossier.cout_annuel_client_ht Confort 2673.89, Premium 3730.0",
+     "DOSSIER.proposition.raison (coût annuel client en Confort, 2673.89 € HT)",
+     "DOSSIER.dossier.contrat null, facture null, devis null, fil vide (aucun contrat ni échange antérieur)",
+     "conditions_contrats_2026.md : tableau des formules (Confort 890 € + 110 € par équipement, 2 visites, dépannage déplacement inclus, main-d'œuvre incluse, pièces facturées, délai 24 h ouvrées ; Premium 1 450 € + 190 € par équipement, délai 4 h P1, pièces incluses, portail client) et contrôle d'étanchéité inclus ; section Prix des contrats en cours non appliquée (contrat nouveau, aucune remise)",
+     "memo_fluides_frigorigenes_2026.md : seuil de 5 t éq. CO2 pour un contrôle tous les 12 mois ; calcul de la charge non fourni dans le DOSSIER",
+     "Aucun identifiant de consigne fourni dans le DOSSIER"
+    ]
+   },
+   "verification": {
+    "ok": true,
+    "rejets": []
+   }
+  },
+  {
+   "id": "PROP-CLI-15011",
+   "client_id": "CLI-15011",
+   "client_nom": "Hôtel Ambre Nord 31",
+   "site": "Paris",
+   "poste": "Commercial terrain",
+   "proposition": {
+    "formule": "Premium",
+    "prix_annuel_ht": 3920.0,
+    "equipements": 13,
+    "controles_obligatoires": {
+     "equipements_soumis": 3,
+     "par_an": 3,
+     "valeur_hors_contrat_ht": 435.0,
+     "fluide_ou_charge_inconnus": 7
+    },
+    "calcul": [
+     {
+      "libelle": "Prix de base annuel",
+      "quantite": 1,
+      "prix_unitaire": 1450.0,
+      "total": 1450.0
+     },
+     {
+      "libelle": "Par équipement au parc",
+      "quantite": 13,
+      "prix_unitaire": 190.0,
+      "total": 2470.0
+     }
+    ],
+    "raison": "Premium : coût annuel le plus bas pour le client, 3920.00 € HT (contrat + reste facturé sur ses 16 interventions des 12 derniers mois, 5805.01 € HT hors contrat)."
+   },
+   "euros_en_jeu": 1219.51,
+   "redaction": {
+    "objet": "Proposition de contrat de maintenance Premium, site de Paris",
+    "mail": "Bonjour,\n\nVous trouverez ci-joint notre proposition de contrat de maintenance Premium pour votre site de Paris.\n\nSur les 12 derniers mois, vos interventions hors contrat ont représenté 5 805,01 € HT : 9 dépannages, 6 retours techniques et 1 contrôle d'étanchéité.\n\nAvec le contrat Premium, vos 13 équipements sont couverts :\n- 1 450,00 € HT de base\n- 190,00 € HT par équipement, soit 2 470,00 € HT\n- total : 3 920,00 € HT par an, facturé à la signature puis à chaque date anniversaire.\n\nInclus dans la formule :\n- 2 visites préventives par an\n- main-d'œuvre et pièces pour les dépannages\n- délai d'intervention garanti de 4 h (P1)\n- contrôle d'étanchéité réglementaire\n- portail client\n\nTrois de vos équipements sont soumis au contrôle d'étanchéité annuel. Le contrat les inclut.\n\nPour démarrer, retournez-nous la proposition signée.\n\nCordialement,\nBrévane Froid & Cuisine, site de Paris",
+    "pour_poste": "Pour Commercial terrain : (1) Le prix de 3 920,00 € HT est celui de la proposition, sans remise. Il reste sous 20 000 € HT, donc pas de passage par la présidente. (2) Le DOSSIER ne montre aucun contrat en cours (contrat : null) : c'est une création, pas un renouvellement. Il manque la date de début du contrat et le nom du contact, donc le mail dit « Bonjour, » sans nom. (3) Avant signature, rattacher les 13 équipements au contrat dans le fichier parc (contrat_id), sinon le contrat ne couvre rien. (4) 7 équipements ont un fluide ou une charge inconnus : leur statut de contrôle est inconnu. Ne leur attribuer aucune obligation et relever la charge sur site. (5) Pour les 3 équipements soumis (EQ-162736, EQ-162789, EQ-162815), tracer chaque contrôle annuel dans le registre et sur la fiche d'intervention. (6) Point à traiter avant signature : 9 dépannages hors contrat (1 999,00 € HT). Demander la cause des pannes répétées, le Premium inclut les pièces. (7) Alternative si le client refuse : Confort, coût annuel client 5 199,01 € HT, ou Essentiel, 5 427,01 € HT. (8) Le nom réel du client n'est pas dans le DOSSIER (placeholder Hôtel Ambre Nord 31) : à compléter avant envoi.",
+    "preuves": [
+     "client_id CLI-15011, client_nom Hôtel Ambre Nord 31, site Paris, poste Commercial terrain",
+     "proposition.formule : Premium ; proposition.prix_annuel_ht : 3920.0 ; proposition.equipements : 13",
+     "proposition.calcul : Prix de base annuel, quantité 1 x 1450.0 = 1450.0 ; Par équipement au parc, quantité 13 x 190.0 = 2470.0",
+     "proposition.controles_obligatoires : equipements_soumis 3 ; par_an 3 ; valeur_hors_contrat_ht 435.0 ; fluide_ou_charge_inconnus 7",
+     "dossier.interventions : depannage nb 9 (1999.0) ; revisite nb 6 (3661.01) ; controle_etancheite nb 1 (145.0)",
+     "dossier.parc_soumis_au_controle : EQ-162736 (5.88 t éq. CO2, 1 contrôle/an) ; EQ-162789 (23.81 t, 1/an) ; EQ-162815 (39.57 t, 1/an)",
+     "dossier.cout_annuel_client_ht : Essentiel 5427.01 ; Confort 5199.01 ; Premium 3920.0",
+     "dossier.contrat : null ; dossier.facture : null ; dossier.devis : null ; dossier.fil : []",
+     "conditions_contrats_2026.md : tableau des formules (Premium : 2 visites par an, dépannage main-d'œuvre et pièces incluses, délai 4 h P1, portail client oui) ; section Facturation (facturé à la signature puis à chaque date anniversaire) ; section Périmètre (contrat_id)",
+     "memo_fluides_frigorigenes_2026.md : seuils 5 t éq. CO2 (contrôle tous les 12 mois) et 50 t éq. CO2 (tous les 6 mois) ; contrôle tracé dans le registre et sur la fiche d'intervention ; charge absente pour une partie du parc",
+     "Consignes : aucun identifiant de consigne n'est fourni dans le DOSSIER"
+    ]
+   },
+   "verification": {
+    "ok": true,
+    "rejets": []
+   }
+  },
+  {
+   "id": "PROP-411LY0882",
+   "client_id": "411LY0882",
+   "client_nom": "L'Auberge Mamma Nord 62",
+   "site": "Lyon",
+   "poste": "Commercial terrain",
+   "proposition": {
+    "formule": "Essentiel",
+    "prix_annuel_ht": 1620.0,
+    "equipements": 19,
+    "controles_obligatoires": {
+     "equipements_soumis": 4,
+     "par_an": 4,
+     "valeur_hors_contrat_ht": 540.0,
+     "fluide_ou_charge_inconnus": 9
+    },
+    "calcul": [
+     {
+      "libelle": "Prix de base annuel",
+      "quantite": 1,
+      "prix_unitaire": 480.0,
+      "total": 480.0
+     },
+     {
+      "libelle": "Par équipement au parc",
+      "quantite": 19,
+      "prix_unitaire": 60.0,
+      "total": 1140.0
+     }
+    ],
+    "raison": "Essentiel : coût annuel le plus bas pour le client, 3091.51 € HT (contrat + reste facturé sur ses 13 interventions des 12 derniers mois, 2436.51 € HT hors contrat)."
+   },
+   "euros_en_jeu": 503.98,
+   "redaction": {
+    "objet": "Proposition de contrat de maintenance, site de Lyon",
+    "mail": "Bonjour,\n\nVotre site de Lyon a fait appel à nos techniciens 13 fois sur les 12 derniers mois, sans contrat : 9 dépannages et 4 retours. Ces interventions représentent 2 436,51 € HT.\n\nNous vous proposons la formule Essentiel pour vos 19 équipements :\n- 1 620 € HT par an\n- 1 visite préventive par an\n- déplacement inclus, intervention garantie sous 48 h ouvrées\n- contrôle d'étanchéité réglementaire inclus : 4 de vos équipements y sont soumis, soit 4 contrôles par an. Hors contrat, ces contrôles représentent 540 € HT par an\n- main-d'œuvre et pièces des dépannages facturées en plus\n\nSi vous souhaitez une intervention sous 24 h ouvrées avec la main-d'œuvre incluse, la formule Confort existe. Nous vous en communiquons le prix sur demande.\n\nVous trouverez ci-joint la proposition de contrat. Pour la retourner signée, il suffit de nous la renvoyer.\n\nCordialement,\nBrévane Froid & Cuisine, site de Lyon",
+    "pour_poste": "Commercial terrain : 1) Avant envoi, corriger la ligne « raison » du DOSSIER : 3091.51 € HT ne correspond ni au prix de 1620 € HT, ni à 1620 € plus 2436.51 € HT hors contrat. Le mail n'utilise que 1620 € HT et 2436.51 € HT ; vérifier ces deux montants. 2) 9 équipements sur 19 n'ont ni charge ni fluide connus : demander la charge à la QHSE ou au client avant de confirmer d'autres contrôles. Le mail ne promet que les 4 équipements soumis, qui sont en tonnes équivalent CO2 entre 5 et 50 (contrôle tous les 12 mois). 3) Date d'effet et échéance du contrat absentes du DOSSIER : à renseigner avant envoi. 4) Les 9 dépannages ne sont pas décrits dans le DOSSIER : demander au technicien les pannes passées si le client veut les voir dans le mail. 5) Prix de la formule Confort : le cout_annuel_client_ht de 3161.51 € HT ne se recoupe pas avec la formule catalogue ; demander le prix au code avant de l'envoyer. 6) Facture, devis et fil sont vides dans le DOSSIER : vérifier qu'aucune facture hors contrat n'est impayée avant envoi. 7) Joindre la proposition de contrat au mail. Aucune remise : le DOSSIER n'en donne pas. Opportunité : les 4 retours hors contrat ont été facturés en main-d'œuvre ; sous contrat, leur déplacement n'est pas refacturé. Si le client veut une intervention en 4 h, la formule Premium est seule à le garantir (pièces incluses) ; son prix est à demander au code.",
+    "preuves": [
+     "DOSSIER.client_id : 411LY0882, site Lyon, poste Commercial terrain",
+     "DOSSIER.proposition.formule : Essentiel",
+     "DOSSIER.proposition.prix_annuel_ht : 1620.0 (calcul : 480.0 prix de base + 19 x 60.0 par équipement = 1140.0)",
+     "DOSSIER.proposition.equipements : 19",
+     "DOSSIER.proposition.controles_obligatoires : equipements_soumis 4, par_an 4, valeur_hors_contrat_ht 540.0, fluide_ou_charge_inconnus 9",
+     "DOSSIER.proposition.raison : 2436.51 € HT hors contrat sur 13 interventions des 12 derniers mois (incohérence du total 3091.51 signalée)",
+     "DOSSIER.dossier.interventions : depannage nb 9, montant_hors_contrat_ht 1911.0 ; revisite nb 4, montant_hors_contrat_ht 525.51",
+     "DOSSIER.dossier.parc_soumis_au_controle : EQ-257753 (6.75 t éq CO2), EQ-257778 (16.32), EQ-287558 (24.31), EQ-291402 (30.54), controles_par_an 1 chacun",
+     "DOSSIER.dossier.cout_annuel_client_ht : Confort 3161.51 (incohérence signalée, non utilisée dans le mail)",
+     "DOSSIER.dossier.contrat : null (pas de contrat existant, pas de règle de renouvellement)",
+     "DOSSIER.dossier.facture, devis, fil : null ou vide",
+     "conditions_contrats_2026.md : formules Essentiel (1 visite, déplacement inclus, main-d'œuvre et pièces facturées, délai 48 h ouvrées) et Confort (24 h ouvrées, main-d'œuvre incluse) ; Retours (déplacement non refacturé) ; prix catalogue, pas de remise accordée",
+     "memo_fluides_frigorigenes_2026.md : seuil 5 t éq CO2 pour contrôle tous les 12 mois, 50 t pour tous les 6 mois ; charge absente pour une partie du parc de Lyon",
+     "grille_tarifaire_2026.md : contrôle d'étanchéité hors contrat à 135 € HT à Lyon (cohérent avec 540 € HT pour 4 contrôles)",
+     "Consignes : aucun identifiant de consigne dans le DOSSIER, aucune consigne citée"
+    ]
+   },
+   "verification": {
+    "ok": true,
+    "rejets": []
+   }
+  },
+  {
+   "id": "PROP-CLI-15396",
+   "client_id": "CLI-15396",
+   "client_nom": "Cuisine centrale Campus Nord Bis 86",
+   "site": "Paris",
+   "poste": "Commercial terrain",
+   "proposition": {
+    "formule": "Premium",
+    "prix_annuel_ht": 3730.0,
+    "equipements": 12,
+    "controles_obligatoires": {
+     "equipements_soumis": 4,
+     "par_an": 5,
+     "valeur_hors_contrat_ht": 725.0,
+     "fluide_ou_charge_inconnus": 3
+    },
+    "calcul": [
+     {
+      "libelle": "Prix de base annuel",
+      "quantite": 1,
+      "prix_unitaire": 1450.0,
+      "total": 1450.0
+     },
+     {
+      "libelle": "Par équipement au parc",
+      "quantite": 12,
+      "prix_unitaire": 190.0,
+      "total": 2280.0
+     }
+    ],
+    "raison": "Premium : coût annuel le plus bas pour le client, 3730.00 € HT (contrat + reste facturé sur ses 16 interventions des 12 derniers mois, 5072.58 € HT hors contrat)."
+   },
+   "euros_en_jeu": 1160.4,
+   "redaction": {
+    "objet": "Proposition de contrat de maintenance Premium, Cuisine centrale Campus Nord Bis 86",
+    "mail": "Bonjour,\n\nSur les 12 derniers mois, nous sommes intervenus 16 fois sur votre parc : 10 dépannages, 5 revisites et 1 contrôle d'étanchéité. Hors contrat, ces interventions représentent 5 072,58 € HT.\n\nQuatre de vos équipements sont soumis au contrôle d'étanchéité réglementaire, soit 5 contrôles par an. Hors contrat, ces contrôles représentent 725,00 € HT par an.\n\nNous vous proposons la formule Premium pour vos 12 équipements :\n- 3 730,00 € HT par an ;\n- 2 visites préventives par an ;\n- dépannages : déplacement, main-d'œuvre et pièces inclus, délai garanti de 4 h (P1) ;\n- contrôles d'étanchéité réglementaires inclus ;\n- portail client.\n\nLa proposition de contrat est jointe. Pour la signer ou poser une question, répondez à ce mail.\n\nCordialement,\nBrévane Froid & Cuisine, service commercial Paris",
+    "pour_poste": "Pour Commercial terrain : avant envoi, joindre la proposition de contrat (3 730,00 € HT, sans remise, conforme au calcul : 1 450 + 12 × 190). Obtenir la charge et le fluide des 3 équipements dont la charge est inconnue : le DOSSIER ne dit pas lesquels parmi les 8 équipements hors liste. Tant que ce n'est pas fait, n'affirmer aucune obligation de contrôle pour eux. Compléter le nom du client Cuisine centrale Campus Nord Bis 86, l'interlocuteur et la date d'effet, absents du DOSSIER. Le DOSSIER ne contient ni contrat, ni facture, ni devis, ni fil : vérifier si les 16 interventions ont été facturées, car le mail cite 5 072,58 € HT. La « raison » du DOSSIER dit que 3 730 € inclut le reste facturé, alors que le calcul donne 3 730 € pour le contrat seul : confirmer avant envoi. Le mail ne cite ni Essentiel ni Confort, dont la base de calcul n'est pas détaillée au DOSSIER.",
+    "preuves": [
+     "DOSSIER.client_id CLI-15396, client_nom Cuisine centrale Campus Nord Bis 86, site Paris, poste Commercial terrain",
+     "DOSSIER.proposition.formule Premium, prix_annuel_ht 3730.0, equipements 12",
+     "DOSSIER.proposition.calcul : Prix de base annuel 1 x 1450.0 ; Par équipement au parc 12 x 190.0 = 2280.0",
+     "DOSSIER.proposition.controles_obligatoires : equipements_soumis 4, par_an 5, valeur_hors_contrat_ht 725.0, fluide_ou_charge_inconnus 3",
+     "DOSSIER.proposition.raison (à confirmer, voir Pour Commercial terrain)",
+     "DOSSIER.dossier.interventions : depannage 10 (2170.0 HT), revisite 5 (2757.58 HT), controle_etancheite 1 (145.0 HT), total 5072.58 HT",
+     "DOSSIER.dossier.parc_soumis_au_controle : EQ-167002 (9.97 t, 1 par an), EQ-167006 (5.69 t, 1 par an), EQ-167016 (60.24 t, 2 par an), EQ-167045 (22.74 t, 1 par an)",
+     "DOSSIER.dossier.contrat null, facture null, devis null, fil []",
+     "DOSSIER.dossier.cout_annuel_client_ht Premium 3730.0 (non cité dans le mail)",
+     "conditions_contrats_2026.md : formule Premium (2 visites, dépannage pièces et main-d'œuvre incluses, délai 4 h P1, contrôle d'étanchéité inclus, portail client oui), prix catalogue sans remise",
+     "grille_tarifaire_2026.md : contrôle d'étanchéité forfait Île-de-France 145 € HT, base du montant 725,00 € HT (5 x 145)",
+     "memo_fluides_frigorigenes_2026.md : seuils 5 et 50 t éq. CO2, base des 5 contrôles par an du DOSSIER",
+     "Aucun identifiant de consigne validée n'est fourni dans le DOSSIER"
+    ]
+   },
+   "verification": {
+    "ok": true,
+    "rejets": []
+   }
+  },
+  {
+   "id": "PROP-CLI-16504",
+   "client_id": "CLI-16504",
+   "client_nom": "Au Fournil Leroux Sud 68",
+   "site": "Paris",
+   "poste": "Commercial terrain",
+   "proposition": {
+    "formule": "Premium",
+    "prix_annuel_ht": 3730.0,
+    "equipements": 12,
+    "controles_obligatoires": {
+     "equipements_soumis": 2,
+     "par_an": 2,
+     "valeur_hors_contrat_ht": 290.0,
+     "fluide_ou_charge_inconnus": 3
+    },
+    "calcul": [
+     {
+      "libelle": "Prix de base annuel",
+      "quantite": 1,
+      "prix_unitaire": 1450.0,
+      "total": 1450.0
+     },
+     {
+      "libelle": "Par équipement au parc",
+      "quantite": 12,
+      "prix_unitaire": 190.0,
+      "total": 2280.0
+     }
+    ],
+    "raison": "Premium : coût annuel le plus bas pour le client, 3730.00 € HT (contrat + reste facturé sur ses 16 interventions des 12 derniers mois, 4544.57 € HT hors contrat)."
+   },
+   "euros_en_jeu": 1160.4,
+   "redaction": {
+    "objet": "Proposition de contrat de maintenance Premium, site de Paris",
+    "mail": "Bonjour,\n\nSur les 12 derniers mois, nous sommes intervenus 16 fois hors contrat sur votre parc : 11 dépannages et 5 retours. Ces interventions représentent 4 544,57 € HT.\n\nNous vous proposons le contrat Premium pour vos 12 équipements, à 3 730,00 € HT par an. Il comprend :\n- 2 visites préventives par an ;\n- en cas de panne, le déplacement, la main-d'œuvre et les pièces ;\n- une intervention garantie sous 4 h pour les pannes prioritaires (P1) ;\n- le contrôle d'étanchéité réglementaire de vos équipements soumis ;\n- le portail client.\n\nLe contrat est facturé à la signature, puis à chaque date anniversaire.\n\nSi vous préférez une autre formule, dites-le-nous et nous vous chiffrerons son prix.\n\nPour accepter, répondez à ce mail ou signez la proposition ci-jointe.\n\nCordialement,\nL'équipe Brévane Froid & Cuisine, site de Paris",
+    "pour_poste": "Commercial terrain : avant envoi, joindre la proposition signée à préparer ; vérifier que les 12 équipements sont rattachés à ce contrat (contrat_id dans le fichier parc), le client n'ayant aucun contrat aujourd'hui (contrat null). Trois équipements ont une charge en fluide inconnue : la charge doit être relevée, car on ne sait pas s'ils sont soumis au contrôle (le nombre de 2 équipements soumis peut changer). Incohérence à lever : la raison de la proposition dit que 3 730 € HT incluent le reste facturé hors contrat, mais le calcul ne compte que le contrat (1 450 + 12 × 190 = 3 730 €) ; le mail reprend le calcul, je ne l'ai pas modifié. Ne pas donner au client les totaux Essentiel (4 277,57 €) ni Confort (3 815,57 €) : ce ne sont pas des prix de contrat. Aucune remise proposée. Montant du contrat inférieur à 20 000 € HT : pas de passage par la présidente. Signal : aucune facture ni devis dans le dossier pour les 16 interventions hors contrat (4 544,57 € HT) ; vérifier qu'elles sont facturées, car un rapport non facturé six semaines après l'intervention ne le sera plus jamais. Vérifier aussi l'absence d'impayé avant de relancer la vente.",
+    "preuves": [
+     "client_id CLI-16504 / client_nom Au Fournil Leroux Sud 68 / site Paris / poste Commercial terrain (DOSSIER)",
+     "proposition.formule Premium, prix_annuel_ht 3730.0 (DOSSIER)",
+     "proposition.equipements 12 (DOSSIER)",
+     "proposition.calcul : Prix de base annuel 1 x 1450.0 = 1450.0 ; Par équipement au parc 12 x 190.0 = 2280.0 (DOSSIER)",
+     "proposition.controles_obligatoires : equipements_soumis 2, par_an 2, valeur_hors_contrat_ht 290.0, fluide_ou_charge_inconnus 3 (DOSSIER)",
+     "proposition.raison : 16 interventions, 4544.57 € HT hors contrat (DOSSIER, incohérence signalée)",
+     "dossier.interventions : depannage nb 11 montant 2389.46 ; revisite nb 5 montant 2155.11 (DOSSIER)",
+     "dossier.parc_soumis_au_controle : EQ-292211 (13.87 t éq. CO2, 1 contrôle/an) ; EQ-292214 (22.0 t éq. CO2, 1 contrôle/an) (DOSSIER)",
+     "dossier.cout_annuel_client_ht Essentiel 4277.57, Confort 3815.57, Premium 3730.0 (DOSSIER, non utilisés dans le mail)",
+     "dossier.contrat null, facture null, devis null, fil vide (DOSSIER)",
+     "conditions_contrats_2026.md : formule Premium (2 visites, déplacement, main-d'œuvre et pièces incluses, P1 en 4 h, contrôle d'étanchéité inclus, portail client), facturation à la signature puis à chaque date anniversaire, règle de clôture des six semaines, remise maximale 10 % non appliquée",
+     "memo_fluides_frigorigenes_2026.md : seuil de 5 t éq. CO2 pour un contrôle tous les 12 mois, charge inconnue pour une partie du parc de Lyon (non applicable ici)",
+     "EXEMPLES M036901 / M037009 / M037185 : ton et forme du mail de renouvellement, vouvoiement, signature du service"
+    ]
+   },
+   "verification": {
+    "ok": true,
+    "rejets": []
+   }
+  }
+ ]
+}
