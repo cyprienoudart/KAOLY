@@ -23,7 +23,7 @@ export function Courbe({ tresorerie }: { tresorerie: Tresorerie }) {
         {[0, 0.5, 1].map((f) => (
           <g key={f}>
             <line x1={G} x2={L} y1={y(max * f)} y2={y(max * f)} stroke="#d9d3c5" />
-            <text x={G - 6} y={y(max * f) + 4} textAnchor="end" fontSize="10" className="chiffre" fill="#6b7280">
+            <text x={G - 6} y={y(max * f) + 4} textAnchor="end" fontSize="10" className="chiffre fill-gris">
               {eurosRonds(max * f)}
             </text>
           </g>

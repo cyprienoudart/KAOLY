@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Action, Evenement } from "@/lib/types";
 import { euros, nombre } from "@/lib/format";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
@@ -45,6 +45,18 @@ export function Terrain() {
   const [envoi, setEnvoi] = useState(false);
   const [resultat, setResultat] = useState<Resultat | null>(null);
   const reco = useRef<Reconnaissance | null>(null);
+  const zoneResultat = useRef<HTMLElement | null>(null);
+  const zoneErreur = useRef<HTMLDivElement | null>(null);
+  const tropCourt = texte.trim().length < 10;
+
+  // On a phone the outcome (bon or error) lands below the fold: bring it into view and give it focus.
+  useEffect(() => {
+    const zone = resultat ? zoneResultat.current : erreur ? zoneErreur.current : null;
+    if (!zone) return;
+    const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    zone.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "start" });
+    zone.focus({ preventScroll: true });
+  }, [resultat, erreur]);
 
   function dicter() {
     setErreur(null);
@@ -128,10 +140,15 @@ export function Terrain() {
       <button
         type="button"
         onClick={dicter}
+        aria-pressed={ecoute}
         className={`${GROS} border-2 ${ecoute ? "border-vermillon bg-vermillon text-white" : "border-froid bg-froid text-white"}`}
       >
-        {ecoute ? "■ Arrêter la dictée" : "● Dites ce que vous avez fait"}
+        <span aria-hidden="true">{ecoute ? "■ " : "● "}</span>
+        {ecoute ? "Arrêter la dictée" : "Dites ce que vous avez fait"}
       </button>
+      <p role="status" className="text-base font-bold text-vermillon">
+        {ecoute ? "J’écoute… parlez, puis touchez « Arrêter la dictée »." : ""}
+      </p>
 
       <label className="block text-sm uppercase text-gris">
         Compte rendu (ou tapez-le)
@@ -146,23 +163,30 @@ export function Terrain() {
           placeholder="Chez …, armoire froide : condensateur de démarrage remplacé, 1 h 20 sur place."
         />
       </label>
-      {source && <p className="chiffre text-xs text-gris">Texte libre réel : {source}</p>}
+      {source && <p className="chiffre text-xs text-gris [overflow-wrap:anywhere]">Texte libre réel : {source}</p>}
+
+      <button
+        type="button"
+        onClick={envoyer}
+        disabled={envoi || !pret || tropCourt}
+        aria-describedby={tropCourt ? "terrain-aide" : undefined}
+        className={`${GROS} border-2 border-encre bg-encre text-white disabled:opacity-40`}
+      >
+        {envoi ? "Lecture du compte rendu…" : "Clôturer et chiffrer ce bon"}
+      </button>
+      {tropCourt && (
+        <p id="terrain-aide" className="text-sm text-gris">
+          Dictez ou tapez le compte rendu (au moins une phrase) pour pouvoir clôturer.
+        </p>
+      )}
+      <p role="status" className="sr-only">{envoi ? "Lecture du compte rendu en cours." : ""}</p>
 
       <button type="button" onClick={exemple} className={`${GROS} border-2 border-encre bg-white text-encre`}>
         Exemple : un vrai bon de Lyon
       </button>
 
-      <button
-        type="button"
-        onClick={envoyer}
-        disabled={envoi || !pret || texte.trim().length < 10}
-        className={`${GROS} border-2 border-encre bg-encre text-white disabled:opacity-40`}
-      >
-        {envoi ? "Lecture du compte rendu…" : "Clôturer et chiffrer ce bon"}
-      </button>
-
       {erreur && (
-        <div role="alert" className="border-2 border-vermillon bg-white p-3 text-base text-vermillon">
+        <div ref={zoneErreur} tabIndex={-1} role="alert" className="scroll-mt-4 border-2 border-vermillon bg-white p-3 text-base text-vermillon">
           {erreur}
           {candidats.length > 0 && (
             <ul className="mt-2 text-sm text-encre">
@@ -177,7 +201,8 @@ export function Terrain() {
       )}
 
       {resultat && (
-        <section className="border-2 border-encre bg-white p-3 text-base">
+        <section ref={zoneResultat} tabIndex={-1} aria-label="Bon clôturé" className="scroll-mt-4 border-2 border-billet bg-white p-3 text-base">
+          <p className="mb-2 font-bold text-billet"><span aria-hidden="true">✓ </span>Bon clôturé et chiffré</p>
           <p className="text-xs uppercase text-gris">{resultat.action.site} · {resultat.action.client.id}</p>
           <p className="font-bold">{resultat.action.client.nom}</p>
           <p className="text-sm">{resultat.action.raison}</p>

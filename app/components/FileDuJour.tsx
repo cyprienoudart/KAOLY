@@ -196,7 +196,7 @@ function Ligne({ action: a }: { action: ActionLegere }) {
           {a.titre}
         </Link>
         <div className="text-gris">{a.client.nom} · {a.raison}</div>
-        <Link href={`/action/${encodeURIComponent(a.id)}#brouillon`} className="text-xs text-froid underline">
+        <Link href={`/action/${encodeURIComponent(a.id)}#brouillon`} className="inline-block py-2 text-xs text-froid underline md:py-0">
           Preuves et brouillon
         </Link>
         {motifs.get(a.id) && <div className="text-xs">Motif : {motifs.get(a.id)}</div>}
