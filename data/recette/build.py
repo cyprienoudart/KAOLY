@@ -72,7 +72,9 @@ def charger():
     return dict(cat=cat, parc=parc, ctrs=ctrs, facts=facts, pieces=pieces, grille=gr, cond=cond,
                 couv=couv, visites=visites, clients=clients, mails=C.courriels("contrats@"),
                 tva=C.taux_tva(facts), devis=C.devis(), gdoc=gdoc, demandes=demandes,
-                remplacements=remplacements)
+                remplacements=remplacements,
+                doubles=D.comptes_en_double(C.comptes(), C.correspondance_clients(), C.renvois_doubles()),
+                equipe={s["matricule"]: s for s in C.salaries()})
 
 
 def taux_mesures(X):
@@ -115,6 +117,8 @@ def file_actions(X, r=None):
             for d in dev_envoyer + dev_relancer]
     gar = D.garanties_a_reclamer(X["remplacements"], X["gdoc"]["delai_jours"])
     out += [A.action_garantie(x, noms, X["gdoc"], r["acceptation_garanties"], r["cohorte_garanties"]) for x in gar]
+    ambigues = D.initiales_ambigues(X["visites"])
+    out += [A.action_compte_double(x) for x in X["doubles"]] + [A.action_initiales(g, X["equipe"]) for g in ambigues]
     D.priorites(out, r)
     for a in out:
         a.pop("_tranche", None)
@@ -122,7 +126,7 @@ def file_actions(X, r=None):
     out.sort(key=lambda a: (-a["euros_attendus"], a["jours_restants"] if a["jours_restants"] is not None else 9999, a["id"]))
     return out, dict(non_fact=non_fact, a_tort=a_tort, rel=rel, ctx=ctx_, ren=ren, bons=bons,
                      surveiller=surveiller, taux=r,
-                     dev_envoyer=dev_envoyer, dev_relancer=dev_relancer, gar=gar)
+                     dev_envoyer=dev_envoyer, dev_relancer=dev_relancer, gar=gar, ambigues=ambigues)
 
 
 def clients_json(X):

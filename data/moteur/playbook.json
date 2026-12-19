@@ -1,0 +1,162 @@
+{
+  "version": "1.0",
+  "entreprise": "Brévane Froid & Cuisine (froid commercial et cuisine professionnelle)",
+  "sites": {
+    "Paris": "Gennevilliers, boîtes sav@, devis@, compta@, contrats@, achats@, direction@, factures FA…",
+    "Lyon": "Vénissieux, boîte sav-lyon@, factures LY-F…, devis DLY-…"
+  },
+  "agences": {"Gennevilliers": "Paris", "Vénissieux": "Lyon"},
+  "postes_omis": ["Technicien frigoriste", "Technicien cuisine professionnelle", "Monteur frigoriste installation"],
+  "domaine_interne": "@brevane-fc.fr",
+  "fenetre_stock_jours": 30,
+  "ids": {
+    "facture": "\\b(?:FA\\d{4}-\\d{6}|LY-F\\d{4}-\\d{5})\\b",
+    "devis": "\\b(?:DV\\d{2}-\\d{5}|DLY-\\d{6})\\b",
+    "garantie": "\\bGAR-\\d{5}\\b",
+    "contrat": "\\bCT-(?:IDF|LY)-\\d{4}\\b",
+    "piece": "\\b[A-Z]{4,5}-[A-Z]{3}-\\d{3}\\b"
+  },
+  "types": [
+    {
+      "id": "garantie_fournisseur",
+      "description": "réponse d'un fabricant à une demande de prise en charge sous garantie (GAR-…)",
+      "regle_equipe": "R-GAR",
+      "a_preparer": "rapprocher la réponse de la demande GAR-… : avoir à suivre si acceptée, contestation ou clôture si refusée",
+      "regles": [{"source": "mail", "boite": ["achats@"]}]
+    },
+    {
+      "id": "litige_facture",
+      "description": "client qui conteste une facture (déplacement ou main d'œuvre facturés alors qu'il est sous contrat)",
+      "poste": {"Paris": "Assistante facturation", "Lyon": "Comptable (agence Lyon)"},
+      "a_preparer": "vérifier le contrat actif à la date de l'intervention ; avoir si la facture est à tort, sinon explication",
+      "regles": [
+        {"source": "mail", "boite": ["compta@"], "texte": ["facture", "contrat"]}
+      ]
+    },
+    {
+      "id": "paiement",
+      "description": "question de règlement, d'échéance ou de relance de paiement",
+      "regle_equipe": "R-REL",
+      "poste": {"Lyon": "Comptable (agence Lyon)"},
+      "a_preparer": "état du compte client : factures échues, règlements, relances déjà faites",
+      "regles": [
+        {"source": "mail", "boite": ["compta@"]},
+        {"source": "appel", "file": ["Comptabilité"]}
+      ]
+    },
+    {
+      "id": "demande_devis",
+      "description": "demande de devis, ou relance d'un devis attendu",
+      "regle_equipe": "R-DEV",
+      "a_preparer": "le devis lié (montant, date de demande, envoyé ou non) ; l'envoyer ou le relancer",
+      "regles": [
+        {"source": "mail", "boite": ["devis@"]},
+        {"source": "teams", "canal": ["#commerce"], "texte": ["devis"]},
+        {"source": "appel", "file": ["Commercial"]}
+      ]
+    },
+    {
+      "id": "contrat",
+      "description": "question sur un contrat de maintenance : couverture, formule, renouvellement",
+      "regle_equipe": "R-REN",
+      "a_preparer": "contrat actif du client à la date, formule, échéance ; proposition si aucun",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@", "contrats@"], "texte": ["^contrat", "sous contrat", "plus sous contrat"]},
+        {"source": "teams", "texte": ["contrat", "clients confort", "clients premium", "clients essentiel"]}
+      ]
+    },
+    {
+      "id": "relance_intervention",
+      "description": "client qui relance une intervention déjà demandée (retard, personne n'est venu, pièce attendue)",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "dernière intervention du client et retour planifié ; date de passage à confirmer",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@"], "texte": ["relance", "toujours personne", "\\?\\? technicien", "aucune nouvelle", "date pour le passage", "personne n'est venu", "toujours pas", "sans nouvelles", "on attend depuis"]}
+      ]
+    },
+    {
+      "id": "panne",
+      "description": "nouvelle demande d'intervention ou de dépannage",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "équipement concerné, contrat du client, intervention déjà ouverte ou à ouvrir ; accusé de réception",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@"]}
+      ]
+    },
+    {
+      "id": "dispatch",
+      "description": "demande interne d'un technicien disponible pour un dépannage",
+      "poste": {"Paris": "Planificateur / dispatch", "Lyon": "Planificatrice / dispatch"},
+      "a_preparer": "technicien disponible le plus proche ; créneau à confirmer au client",
+      "regles": [{"source": "teams", "canal": ["#dispatch-idf", "#dispatch-lyon"]}]
+    },
+    {
+      "id": "piece_stock",
+      "description": "demande interne de pièce détachée (stock magasin ou véhicule)",
+      "poste": {"Paris": "Magasinier", "Lyon": "Magasinier"},
+      "a_preparer": "stock de la pièce au magasin et dans les véhicules ; commande si rupture",
+      "regles": [{"source": "teams", "canal": ["#magasin"]}]
+    },
+    {
+      "id": "appel_manque",
+      "description": "appel entrant non décroché",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "rappeler le client ; ses interventions en cours et son contrat",
+      "regles": [{"source": "appel"}]
+    },
+    {
+      "id": "interne_info",
+      "description": "message interne d'organisation (réunion, logistique, question d'équipe)",
+      "poste": {"Paris": "Assistante de direction", "Lyon": "Directeur d'agence Lyon"},
+      "a_preparer": "réponse ou décision du responsable",
+      "regles": [{"source": "teams"}]
+    },
+    {
+      "id": "proposition_contrat",
+      "description": "client actif sans contrat en vigueur : proposition de contrat de maintenance préparée depuis le parc",
+      "poste": {"Paris": "Commercial terrain", "Lyon": "Commercial terrain"},
+      "a_preparer": "proposition chiffrée (formule au coût le plus bas pour le client, prix catalogue 2026, équipements, contrôles d'étanchéité obligatoires) à valider puis envoyer",
+      "regles": []
+    },
+    {
+      "id": "autre",
+      "description": "tout le reste",
+      "poste": {"Paris": "Office manager et accueil", "Lyon": "Directeur d'agence Lyon"},
+      "a_preparer": "lire et réorienter",
+      "regles": [{}]
+    }
+  ],
+  "prompt": [
+    "## TÂCHE : tri des messages entrants",
+    "Date de référence (aujourd'hui pour les données) : {date_reference}.",
+    "Tu lis un message entrant et tu dis de quoi il s'agit, qui doit le traiter et ce qu'il faut préparer.",
+    "",
+    "Organisation (service · poste · site (effectif)), {omis} omis :",
+    "{organisation}",
+    "",
+    "Types d'événement :",
+    "{types}",
+    "",
+    "Règles du tri :",
+    "1. Le poste destinataire est un intitulé exact de la liste ; un message de sav-lyon@ ou une facture LY-F va au poste du site de Vénissieux quand il existe.",
+    "2. urgence : 3 si froid ou production à l'arrêt, marchandise en danger ou client qui menace de partir ; 2 si gêne réelle ; 1 sinon.",
+    "3. demande, action_preparee et brouillon suivent tes règles ; n'écris pas la date du jour. brouillon : la réponse au client, au ton des EXEMPLES.",
+    "4. Réponds uniquement par un objet JSON :",
+    "{sortie}"
+  ],
+  "cerveau": {
+    "budget_tokens": 6000,
+    "reserve_dossier_tokens": 1500,
+    "taches": {
+      "tri": {"documents": ["procedure_depannage_2019", "conditions_contrats_2026"], "exemples": ["sav@brevane-fc.fr", "accuse"]},
+      "reponse_sav": {"documents": ["procedure_depannage_2019", "conditions_contrats_2026", "garanties_fabricants"], "exemples": ["sav@brevane-fc.fr", "accuse"]},
+      "reponse_devis": {"documents": ["grille_tarifaire_2026", "conditions_contrats_2026"], "exemples": ["devis@brevane-fc.fr", "proposition"]},
+      "proposition_contrat": {"documents": ["conditions_contrats_2026", "grille_tarifaire_2026", "memo_fluides_frigorigenes_2026"], "exemples": ["contrats@brevane-fc.fr", "renouvellement"]},
+      "renouvellement": {"documents": ["conditions_contrats_2026", "grille_tarifaire_2026"], "exemples": ["contrats@brevane-fc.fr", "renouvellement"]},
+      "relance": {"documents": ["conditions_contrats_2026", "note_daf_tresorerie_2026-10"], "exemples": ["compta@brevane-fc.fr", "relance"]},
+      "fiche_technicien": {"documents": ["procedure_depannage_2019", "kit_vehicule_2019", "garanties_fabricants", "memo_fluides_frigorigenes_2026", "deploiement_app_terrain_2025-10"], "exemples": null},
+      "synthese_direction": {"documents": ["procedure_sauvegarde_2026-10", "cr_codir_2026-11-19", "cr_codir_2026-09-17", "note_daf_tresorerie_2026-10", "comptes_simplifies_2024-2026", "organigramme"], "exemples": null, "entretiens": true}
+    }
+  },
+  "sortie": ["type", "urgence", "equipement", "demande", "brouillon", "action_preparee"]
+}

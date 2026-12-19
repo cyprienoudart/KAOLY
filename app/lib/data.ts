@@ -1,6 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import type { Action, ClientIndex, Croissance, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
+import type { Action, Brief, ClientIndex, Croissance, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
 
 // Repo layout: app/ (this Next project) next to data/out/ (the data contract).
 export const REPO_ROOT = path.join(process.cwd(), "..");
@@ -42,10 +42,12 @@ async function lire<T>(source: Source, fichier: string): Promise<T> {
 
 export const lireMeta = () => lire<Meta>(RECETTE, "meta.json");
 export const lireActions = () => lire<Action[]>(RECETTE, "actions.json");
+export const lireEquipes = () => lire<Equipe[]>(RECETTE, "equipes.json");
 export const lireFuites = () => lire<Fuites>(RECETTE, "fuites.json");
 export const lireTresorerie = () => lire<Tresorerie>(RECETTE, "tresorerie.json");
 export const lireGrille = () => lire<Grille>(RECETTE, "grille.json");
 export const lireClients = () => lire<ClientIndex[]>(RECETTE, "clients.json");
+export const lireBrief = () => lire<Brief>(RECETTE, "brief.json");
 export const lireRejeu = () => lire<Rejeu>(RECETTE, "rejeu.json");
 export const lirePlaybook = () => lire<Playbook>(MOTEUR, "playbook.json");
 export const lireRattrapage = () => lire<Rattrapage>(MOTEUR, "rattrapage.json");

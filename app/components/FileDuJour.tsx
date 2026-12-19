@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dansFiltre, ONGLETS, SITES, type FiltreSite, type Onglet, type PageFile } from "@/lib/file";
+import { dansFiltre, lienFile, ONGLETS, SITES, type Equipes, type Onglet, type PageFile } from "@/lib/file";
 import { dateFr, euros, LIBELLE_TYPE, nombre } from "@/lib/format";
 import type { Action, ActionLegere, Constat, Evenement } from "@/lib/types";
 import { Gestes } from "./Gestes";
@@ -18,15 +18,6 @@ const LIBELLE_ONGLET: Record<Onglet, string> = {
   contentieux: "Contentieux (à décider)",
 };
 
-function lien(onglet: Onglet, site: FiltreSite, page = 1): string {
-  const p = new URLSearchParams();
-  if (onglet !== "courantes") p.set("type", onglet);
-  if (site !== "tous") p.set("site", site);
-  if (page > 1) p.set("page", String(page));
-  const q = p.toString();
-  return q ? `/file?${q}` : "/file";
-}
-
 function telecharger(nom: string, contenu: string) {
   // BOM so that Excel / Sage / EBP read the accents as UTF-8.
   const blob = new Blob(["\ufeff" + contenu], { type: "text/csv;charset=utf-8" });
@@ -38,17 +29,19 @@ function telecharger(nom: string, contenu: string) {
   URL.revokeObjectURL(url);
 }
 
-export function FileDuJour({ donnees, paiementApres180j }: { donnees: PageFile; paiementApres180j: Constat | null }) {
+export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: PageFile; equipes: Equipes; paiementApres180j: Constat | null }) {
   const { etats, dictees, integrer, pret } = useRegistre();
   const [erreurExport, setErreurExport] = useState<string | null>(null);
-  const { onglet, site, page, pages, total, comptes, lignes, exportables } = donnees;
+  const { onglet, site, equipe, poste, page, pages, total, comptes, totaux, parPoste, lignes, exportables } = donnees;
+  const filtre = { onglet, site, equipe, poste };
 
   // Dictated bons live in the journal: shown on top of the first page of matching tabs.
-  const dicteesVisibles: Action[] = page === 1 ? dictees.filter((d) => dansFiltre(d, onglet, site)) : [];
+  const dicteesVisibles: Action[] = page === 1 ? dictees.filter((d) => dansFiltre(d, filtre)) : [];
   // Only bons produce an invoice line (the server refuses the rest); dictated bons are bons.
-  const exportable = new Set([...exportables, ...dictees.map((d) => d.id)]);
+  // Both lists are limited to the team, post and site shown: the export follows the filters.
+  const exportable = new Set([...exportables, ...dictees.filter((d) => dansFiltre(d, { ...filtre, onglet: "bon" })).map((d) => d.id)]);
   const validees = [...etats].filter(([id, e]) => e === "valide" && exportable.has(id)).map(([id]) => id);
-  const ongletExportable = onglet === "courantes" || onglet === "bon";
+  const ongletExportable = (onglet === "courantes" || onglet === "bon") && exportable.size > 0;
 
   async function exporter(format: "Sage" | "EBP") {
     setErreurExport(null);
@@ -74,17 +67,55 @@ export function FileDuJour({ donnees, paiementApres180j }: { donnees: PageFile; 
 
   return (
     <div>
+      <nav aria-label="Équipe et poste" className="mb-3 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+        <Link href={lienFile({ onglet, site })} aria-current={equipe === null ? "page" : undefined} className={bouton(equipe === null)}>
+          Toutes les équipes
+        </Link>
+        {equipes.map((g) => (
+          <div key={g.equipe} className="flex flex-wrap items-center gap-1">
+            <Link
+              href={lienFile({ onglet, site, equipe: g.equipe })}
+              aria-current={equipe === g.equipe && poste === null ? "page" : undefined}
+              className={bouton(equipe === g.equipe && poste === null)}
+            >
+              {g.equipe}
+            </Link>
+            {g.postes.map((p) => (
+              <Link
+                key={p.poste}
+                href={lienFile({ onglet, site, equipe: g.equipe, poste: p.poste })}
+                aria-current={poste === p.poste ? "page" : undefined}
+                className={`${bouton(poste === p.poste)} text-xs`}
+              >
+                {p.poste} <span className="chiffre">{parPoste[p.poste] ?? 0}</span>
+              </Link>
+            ))}
+          </div>
+        ))}
+      </nav>
+      {equipe !== null && (
+        <p className="mb-3 text-sm">
+          <span className="chiffre font-bold">{nombre(totaux.nb)}</span> actions
+          {site !== "tous" && <> à {site}</>} · <span className="chiffre font-bold">{euros(totaux.euros_attendus)}</span> TTC attendus
+          {totaux.montants.map((m) => (
+            <span key={m.base}>
+              {" "}· <span className="chiffre">{euros(m.montant)}</span> {m.base} en jeu
+            </span>
+          ))}
+          <span className="text-gris"> · source : actions.json, routage equipes.json</span>
+        </p>
+      )}
       <div className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-encre pb-3">
         <nav aria-label="Type" className="flex flex-wrap gap-1">
           {ONGLETS.map((o) => (
-            <Link key={o} href={lien(o, site)} aria-current={onglet === o ? "page" : undefined} className={bouton(onglet === o)}>
+            <Link key={o} href={lienFile({ ...filtre, onglet: o })} aria-current={onglet === o ? "page" : undefined} className={bouton(onglet === o)}>
               {LIBELLE_ONGLET[o]} <span className="chiffre text-xs">{comptes[o]}</span>
             </Link>
           ))}
         </nav>
         <nav aria-label="Site" className="flex gap-1">
           {SITES.map((s) => (
-            <Link key={s} href={lien(onglet, s)} aria-current={site === s ? "page" : undefined} className={bouton(site === s)}>
+            <Link key={s} href={lienFile({ ...filtre, site: s })} aria-current={site === s ? "page" : undefined} className={bouton(site === s)}>
               {s === "tous" ? "Les deux sites" : s}
             </Link>
           ))}
@@ -141,11 +172,11 @@ export function FileDuJour({ donnees, paiementApres180j }: { donnees: PageFile; 
 
       {pages > 1 && (
         <nav aria-label="Pages" className="mt-4 flex items-center justify-between text-sm">
-          {page > 1 ? <Link href={lien(onglet, site, page - 1)} className="text-froid underline">← Page précédente</Link> : <span />}
+          {page > 1 ? <Link href={lienFile(filtre, page - 1)} className="text-froid underline">← Page précédente</Link> : <span />}
           <span className="chiffre text-gris">
             Page {page} / {pages} · {total} actions
           </span>
-          {page < pages ? <Link href={lien(onglet, site, page + 1)} className="text-froid underline">Page suivante →</Link> : <span />}
+          {page < pages ? <Link href={lienFile(filtre, page + 1)} className="text-froid underline">Page suivante →</Link> : <span />}
         </nav>
       )}
     </div>
