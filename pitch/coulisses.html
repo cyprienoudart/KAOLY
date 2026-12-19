@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Weaver backstage</title><style>
+:root{--bg:#f6f8fb;--card:#fff;--ink:#0f172a;--mute:#5b6475;--line:#e3e8ef;--data:#1d4ed8;--data-bg:#dbeafe;
+--ai:#6d28d9;--ai-bg:#ede9fe;--human:#15803d;--human-bg:#dcfce7;--bad:#b91c1c;--bad-bg:#fee2e2;--code:#eef2f7}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1020;--card:#121a2e;--ink:#e6eaf2;
+--mute:#9aa4b8;--line:#243049;--data:#7aa2ff;--data-bg:#17264a;--ai:#b59bff;--ai-bg:#2a1f4d;--human:#5fd38a;
+--human-bg:#123323;--bad:#ff8a8a;--bad-bg:#3a1717;--code:#1a2440}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1120px;margin:0 auto;padding:48px 16px 64px}
+header h1{font-size:40px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
+header p{color:var(--mute);max-width:760px;margin:0 0 8px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin:20px 0 32px;font-size:13px;color:var(--mute)}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;
+vertical-align:-1px;background:var(--c)}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr);gap:0}
+.rail{position:relative;display:flex;justify-content:center}
+.rail:before{content:"";position:absolute;top:0;bottom:0;width:2px;background:var(--line)}
+.dot{position:relative;margin-top:24px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;
+font-weight:700;background:var(--c-bg);color:var(--c);border:2px solid var(--c)}
+.data{--c:var(--data);--c-bg:var(--data-bg)}.ai{--c:var(--ai);--c-bg:var(--ai-bg)}
+.human{--c:var(--human);--c-bg:var(--human-bg)}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:12px;
+padding:20px 24px;margin:12px 0;min-width:0}
+.kind{margin:0;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--c)}
+h2{margin:4px 0 6px;font-size:22px}
+.big{margin:0 0 8px;font-size:30px;font-weight:750;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.lead{margin:0 0 14px;color:var(--mute);max-width:820px}
+.tab{overflow-x:auto;margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{text-align:left;padding:6px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:12.5px}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+details{margin:6px 0 10px}
+summary{cursor:pointer;font-weight:600;color:var(--c)}
+.ex{margin-top:8px;padding:12px 14px;background:var(--bg);border-radius:8px;font-size:14px;overflow-wrap:anywhere}
+.ex p{margin:0 0 8px}
+.quote{border-left:3px solid var(--line);padding:4px 10px;white-space:pre-line}
+.quote.ai{border-color:var(--ai);background:var(--ai-bg)}
+.quote.bad{border-color:var(--bad);background:var(--bad-bg)}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0}
+code{overflow-wrap:anywhere;font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--code);padding:1px 5px;border-radius:4px}
+.from{margin:8px 0 0;font-size:12.5px;color:var(--mute)}
+.files{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;font-size:13.5px}
+.files li{min-width:0;display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px solid var(--line)}
+.chain{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.link{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px}
+.link p{margin:0 0 4px}
+.hash{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+footer{margin-top:32px;color:var(--mute);font-size:13px}
+@media (max-width:640px){header h1{font-size:30px}.step{grid-template-columns:36px minmax(0,1fr)}
+.dot{width:28px;height:28px;font-size:13px}.card{padding:16px}.big{font-size:24px}.chain,.files{grid-template-columns:minmax(0,1fr)}
+.kv{grid-template-columns:1fr}.kv dd{margin-bottom:4px}}
+</style></head>
+<body><main>
+<header>
+<h1>Weaver, backstage</h1>
+<p>Every step from Brévane's raw exports to a person's decision, with the real figures. Nothing on this page is
+typed by hand: <code>python3 pitch/coulisses.py</code> reads <code>data/out/</code> and writes it.</p>
+<p>Reference date 2026-12-01 · data generated 2026-12-19 11:21:45 ·
+customer and people names pseudonymised.</p>
+</header>
+<div class="legend"><span style="--c:var(--data)">Code, data, rules</span><span style="--c:var(--ai)">AI</span>
+<span style="--c:var(--human)">A person</span></div>
+
+<section class="step data">
+  <div class="rail"><span class="dot">1</span></div>
+  <div class="card">
+    <p class="kind">Code</p>
+    <h2>The raw exports</h2>
+    <p class="big">20 files · 321,449 records</p>
+    <p class="lead">Paris and Lyon export everything differently: Sage and EBP invoices, Sellsy and EBP customers, two intervention logs, Aircall calls, mails, Teams, stock and staff. Weaver reads them as they are, untouched.</p>
+    <ul class="files"><li><code class="src">telephonie/appels_aircall.csv</code><span class="n">93,113</span></li><li><code class="src">interventions/interventions_idf.csv</code><span class="n">41,277</span></li><li><code class="src">messagerie/courriels.jsonl</code><span class="n">37,462</span></li><li><code class="src">finance/factures_idf_sage.csv</code><span class="n">31,663</span></li><li><code class="src">rh/planning_techniciens.csv</code><span class="n">30,817</span></li><li><code class="src">parc/parc_equipements.csv</code><span class="n">28,580</span></li><li><code class="src">interventions/interventions_lyon.csv</code><span class="n">12,942</span></li><li><code class="src">messagerie/teams.jsonl</code><span class="n">10,830</span></li><li><code class="src">finance/factures_lyon_ebp.csv</code><span class="n">9,661</span></li><li><code class="src">interventions/pieces_utilisees.csv</code><span class="n">9,128</span></li><li><code class="src">commerce/devis.csv</code><span class="n">4,864</span></li><li><code class="src">crm/clients_idf_sellsy.csv</code><span class="n">4,152</span></li><li><code class="src">stock/stock_vehicules.csv</code><span class="n">2,480</span></li><li><code class="src">contrats/contrats_maintenance.csv</code><span class="n">1,675</span></li><li><code class="src">crm/clients_lyon_ebp.csv</code><span class="n">1,229</span></li><li><code class="src">stock/catalogue_pieces.csv</code><span class="n">571</span></li><li><code class="src">stock/stock_magasins.csv</code><span class="n">571</span></li><li><code class="src">interventions/interventions_planifiees.csv</code><span class="n">190</span></li><li><code class="src">rh/salaries.csv</code><span class="n">160</span></li><li><code class="src">stock/garanties_constructeur.csv</code><span class="n">84</span></li></ul>
+    <details open><summary>Real example</summary><div class="ex"><p>One raw record, <code class="src">data/raw/data/interventions/interventions_lyon.csv</code> line 12,913:</p><dl class="kv"><dt>N° bon</dt><dd>LY26-5635</dd><dt>Date demande</dt><dd>26/11/2026 14:58</dd><dt>Canal</dt><dd>TEL</dd><dt>Code client</dt><dd>411LY1624</dd><dt>Client</dt><dd>Le Bistrot du Coin Nord 90</dd><dt>Matériel</dt><dd>EQ-271061</dd><dt>Type</dt><dd>DEP</dd><dt>Prio</dt><dd>P1</dd><dt>Panne signalée</dt><dd>PLUS RIEN SUR LA CHAMBRE FROIDE +, ÉCRAN ÉTEINT</dd><dt>Tech</dt><dd>ÉFR</dd><dt>Date interv</dt><dd>26/11/2026</dd><dt>Durée</dt><dd>4h22</dd><dt>Etat</dt><dd>TERMINEE</dd><dt>Résultat</dt><dd>resolu</dd><dt>Observations</dt><dd>Dégivrage manuel + réglage régulateur, fonctionne. Surveiller.</dd><dt>Saisi le</dt><dd>01/12/2026</dd></dl></div></details>
+    <p class="from">Read from <code class="src">data/out/qualite.json</code> <code class="src">data/out/recette/actions.json</code></p>
+  </div>
+</section>
+<section class="step data">
+  <div class="rail"><span class="dot">2</span></div>
+  <div class="card">
+    <p class="kind">Code</p>
+    <h2>One clean layer</h2>
+    <p class="big">321,123 of 321,449 records kept</p>
+    <p class="lead">Duplicates removed, customer accounts merged across files: 5,381 accounts read, 5,259 kept, 122 merged (« même SIRET » 90, « même nom et adresse » 32). Gaps are flagged, never silently filled.</p>
+    <div class="tab"><table><thead><tr><th>File</th><th>Flagged gap</th><th class=n>Rows</th></tr></thead><tbody><tr><td><code class="src">interventions/interventions_idf.csv</code></td><td>contrat_id vide alors que la machine est sous contrat ce jour-là</td><td class=n>1,082</td></tr><tr><td><code class="src">finance/factures_idf_sage.csv</code></td><td>client_ref vide</td><td class=n>961</td></tr><tr><td><code class="src">finance/factures_lyon_ebp.csv</code></td><td>facture d&#x27;intervention sans Réf. bon</td><td class=n>1,721</td></tr><tr><td><code class="src">interventions/interventions_lyon.csv</code></td><td>initiales du technicien sans matricule unique ce jour-là</td><td class=n>2,874</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p>Customer <b>CLI-30000</b> is the same company as <b>CLI-11073</b>: every invoice, quote and intervention of the first now counts for the second.</p></div></details>
+    <p class="from">Read from <code class="src">data/out/qualite.json</code></p>
+  </div>
+</section>
+<section class="step data">
+  <div class="rail"><span class="dot">3</span></div>
+  <div class="card">
+    <p class="kind">Code</p>
+    <h2>Business rules, in code</h2>
+    <p class="big">7 rule families · 1,526 actions</p>
+    <p class="lead">Deterministic rules find what is owed or at risk: unbilled jobs, expiring contracts, unpaid invoices, unsent quotes, warranty claims, broken records. Every euro is computed by code from the price list, never by a model.</p>
+    <div class="tab"><table><thead><tr><th>Rule</th><th>Type</th><th class=n>Actions</th><th class=n>Amount</th></tr></thead><tbody><tr><td><b>R-CTX-1</b></td><td>contentieux</td><td class=n>755</td><td class=n>€712,537 TTC</td></tr><tr><td><b>R-REL-1</b></td><td>relance</td><td class=n>356</td><td class=n>€248,512 TTC</td></tr><tr><td><b>R-DON-1</b></td><td>donnees</td><td class=n>122</td><td class=n>—</td></tr><tr><td><b>R-DEV-1</b></td><td>devis</td><td class=n>112</td><td class=n>€1,219,829 HT</td></tr><tr><td><b>R-BON-1</b></td><td>bon</td><td class=n>89</td><td class=n>€17,289 HT</td></tr><tr><td><b>R-REN-1</b></td><td>renouvellement</td><td class=n>72</td><td class=n>€95,880 HT</td></tr><tr><td><b>R-GAR-1</b></td><td>garantie</td><td class=n>18</td><td class=n>€4,722 HT</td></tr><tr><td><b>R-DON-2</b></td><td>donnees</td><td class=n>2</td><td class=n>—</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p><b>R-BON-1</b> · Facturer le dépannage LY26-5635 (456,00 € HT)</p><p class="quote">Visite terminée le 26/11/2026 chez un client sans contrat, aucune facture ne porte ce bon ni ne peut le couvrir ; il reste 37 jours avant la clôture (42 jours après l&#x27;intervention).</p><div class="tab"><table><thead><tr><th>Line</th><th class=n>Qty</th><th class=n>Unit</th><th class=n>Total</th></tr></thead><tbody><tr><td>Déplacement (forfait)</td><td class=n>1</td><td class=n>€69</td><td class=n>€69</td></tr><tr><td>Main-d&#x27;œuvre (262 min sur site, par demi-heure entamée)</td><td class=n>4.5</td><td class=n>€86</td><td class=n>€387</td></tr></tbody></table></div></div></details>
+    <p class="from">Read from <code class="src">data/out/recette/actions.json</code></p>
+  </div>
+</section>
+<section class="step data">
+  <div class="rail"><span class="dot">4</span></div>
+  <div class="card">
+    <p class="kind">Code</p>
+    <h2>Routed to the right desk</h2>
+    <p class="big">1,526 actions · 10 desks</p>
+    <p class="lead">Each action lands with the team and job title that can close it, across 3 teams and both sites.</p>
+    <div class="tab"><table><thead><tr><th>Team</th><th>Desk</th><th>Site</th><th class=n>Actions</th><th class=n>Amount</th></tr></thead><tbody><tr><td>Cash</td><td>Directeur administratif et financier</td><td>Gennevilliers</td><td class=n>755</td><td class=n>€712,537 TTC</td></tr><tr><td>Cash</td><td>Chargée de recouvrement</td><td>Gennevilliers</td><td class=n>356</td><td class=n>€248,512 TTC</td></tr><tr><td>Données</td><td>Contrôleur de gestion</td><td>Gennevilliers</td><td class=n>122</td><td class=n>—</td></tr><tr><td>Contrats et clients</td><td>Assistante administration des ventes (devis)</td><td>Gennevilliers</td><td class=n>112</td><td class=n>€1,219,829 HT</td></tr><tr><td>Cash</td><td>Assistante d&#x27;exploitation (saisie des rapports)</td><td>Vénissieux</td><td class=n>89</td><td class=n>€17,289 HT</td></tr><tr><td>Contrats et clients</td><td>Gestionnaire contrats de maintenance</td><td>Gennevilliers</td><td class=n>72</td><td class=n>€95,880 HT</td></tr><tr><td>Contrats et clients</td><td>Acheteuse pièces et garanties</td><td>Gennevilliers</td><td class=n>18</td><td class=n>€4,722 HT</td></tr><tr><td>Données</td><td>Assistante d&#x27;exploitation (saisie des rapports)</td><td>Vénissieux</td><td class=n>2</td><td class=n>—</td></tr><tr><td>Cash</td><td>Assistante facturation</td><td>Gennevilliers</td><td class=n>0</td><td class=n>—</td></tr><tr><td>Cash</td><td>Comptable (agence Lyon)</td><td>Vénissieux</td><td class=n>0</td><td class=n>—</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p>The desk with the most cash expected: <b>Assistante administration des ventes (devis)</b> (Gennevilliers, team Contrats et clients), 112 actions, €225,713 expected.</p></div></details>
+    <p class="from">Read from <code class="src">data/out/recette/equipes.json</code></p>
+  </div>
+</section>
+<section class="step ai">
+  <div class="rail"><span class="dot">5</span></div>
+  <div class="card">
+    <p class="kind">AI</p>
+    <h2>The AI catch-up</h2>
+    <p class="big">685 events · 680/685 agree</p>
+    <p class="lead">Out of 111,686 calls, mails and Teams messages, the last 30 days left 685 unanswered. The model (claude-haiku-5-5, batch claude-cli) reads each one with its customer file and prepares the next step; its category matches the rule's on 680 of 685.</p>
+    <div class="tab"><table><thead><tr><th>Category</th><th class=n>Events</th><th class=n>With an amount</th><th class=n>At stake HT</th></tr></thead><tbody><tr><td>demande_devis</td><td class=n>53</td><td class=n>22</td><td class=n>€97,926</td></tr><tr><td>relance_intervention</td><td class=n>95</td><td class=n>25</td><td class=n>€38,820</td></tr><tr><td>litige_facture</td><td class=n>8</td><td class=n>8</td><td class=n>€1,377</td></tr><tr><td>appel_manque</td><td class=n>388</td><td class=n>0</td><td class=n>€0</td></tr><tr><td>panne</td><td class=n>96</td><td class=n>0</td><td class=n>€0</td></tr><tr><td>interne_info</td><td class=n>21</td><td class=n>0</td><td class=n>€0</td></tr><tr><td>contrat</td><td class=n>9</td><td class=n>0</td><td class=n>€0</td></tr><tr><td>garantie_fournisseur</td><td class=n>8</td><td class=n>0</td><td class=n>€0</td></tr><tr><td>paiement</td><td class=n>7</td><td class=n>0</td><td class=n>€0</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p><b>M036666</b> · mail · Paris · 2026-11-02</p><p class="quote">Projet Maison Carré Sud 48
+Bonjour, besoin d&#x27;un chiffrage (remplacement équipement) rapidement svp.</p><p><b>What the model understood</b></p><p class="quote ai">Le client demande un chiffrage rapide pour le remplacement d&#x27;un équipement (message M036666 du 2 novembre 2026, sans réponse visible). Le dossier contient le devis DV26-01618 « Remplacement équipement », statut en attente, 14 113,65 € HT. Preuves : M036666, DV26-01618, INT-IDF-2026-12944, INT-IDF-2026-14495, INT-IDF-2026-14496.</p><p><b>What it prepared</b></p><p class="quote ai">Pour Assistante administration des ventes (devis) : avant d&#x27;envoyer, vérifier que le devis DV26-01618 (14 113,65 € HT, statut en attente, envoi noté le 3 novembre) correspond bien à l&#x27;équipement demandé, et s&#x27;il n&#x27;a pas été envoyé, l&#x27;envoyer. Le montant en jeu indiqué (5 202,34 €) ne correspond pas au devis (14 113,65 € HT) : à vérifier. Le modèle ou le numéro de l&#x27;équipement n&#x27;est pas dans le message : à demander au client. Le message est sans réponse depuis le 2 novembre : rattrapage prioritaire. Dossier : pas de contrat de maintenance ni de facture. Interventions récentes : dépannage résolu (25/08), client absent non résolu (15/09), revisite résolue (17/09) sur EQ-213664, à mentionner au dossier si le client pose la question.</p></div></details>
+    <p class="from">Read from <code class="src">data/out/moteur/rattrapage.json</code></p>
+  </div>
+</section>
+<section class="step data">
+  <div class="rail"><span class="dot">6</span></div>
+  <div class="card">
+    <p class="kind">Code</p>
+    <h2>The verifier</h2>
+    <p class="big">62 rejected · 9.1%</p>
+    <p class="lead">Code checks every number, date and id the model wrote against the customer file. One figure that is not in the file and the draft is held back: nothing invented reaches a desk.</p>
+    <div class="tab"><table><thead><tr><th>Held back because of</th><th class=n>Count</th></tr></thead><tbody><tr><td>a number not in the customer file</td><td class=n>67</td></tr><tr><td>a date not in the customer file</td><td class=n>11</td></tr><tr><td>AI category differs from the rule&#x27;s, sent to a person</td><td class=n>5</td></tr><tr><td>an id not in the customer file</td><td class=n>2</td></tr><tr><td><i>Contract proposals</i></td><td class=n>5/5 passed</td></tr><tr><td><i>Fortnight summary</i></td><td class=n>passed</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p><b>APP-090082</b> held back:</p><p class="quote bad">demande : nombre 26 absent du dossier</p></div></details>
+    <p class="from">Read from <code class="src">data/out/moteur/rattrapage.json</code> <code class="src">data/out/moteur/propositions.json</code> <code class="src">data/out/cerveau/quinzaine.json</code></p>
+  </div>
+</section>
+<section class="step human">
+  <div class="rail"><span class="dot">7</span></div>
+  <div class="card">
+    <p class="kind">Person</p>
+    <h2>A person decides, the journal remembers</h2>
+    <p class="big">SHA-256 chain</p>
+    <p class="lead">Nothing leaves without a person: validate, dismiss with a reason, or export. Each decision is appended to a hash-chained journal; changing or deleting one entry breaks every hash after it. A dismissal with a reason becomes a rule the brain learns.</p>
+    
+    <details open><summary>Real example</summary><div class="ex"><p>Three real actions chained by this script with the app's rule (hash = SHA-256 of the previous hash and the canonical entry):</p><div class=chain><div class="link"><p><b>#1</b> valider · BON-LY26-5635</p><p class="hash">prev 0000000000000000…</p><p class="hash">hash cd99c1d20119d99f…</p></div><div class="link"><p><b>#2</b> valider · REN-CT-IDF-1576</p><p class="hash">prev cd99c1d20119d99f…</p><p class="hash">hash d84ad123f51fd75b…</p></div><div class="link"><p><b>#3</b> ecarter · REL-FA2026-015223</p><p class="hash">prev d84ad123f51fd75b…</p><p class="hash">hash f32c9946fd45e89c…</p></div></div></div></details>
+    <p class="from">Read from <code class="src">data/out/recette/actions.json</code> <code class="src">app/lib/journal-chain.ts</code></p>
+  </div>
+</section>
+<section class="step ai">
+  <div class="rail"><span class="dot">8</span></div>
+  <div class="card">
+    <p class="kind">AI</p>
+    <h2>Growth and documents</h2>
+    <p class="big">€1,110,599 HT a year expected</p>
+    <p class="lead">3,500 customers without a contract own 19,760 machines: €3,569,910 HT a year if all signed, €1,110,599 at the measured 31.1% conversion (135 of 434 past offers). The brain drafts the contract offer (5 so far, model claude-cli/claude-haiku-5-5) and the fortnight summary for the administrator (9 figures, each tied to its source).</p>
+    <div class="tab"><table><thead><tr><th>Plan</th><th class=n>Customers</th><th class=n>Machines</th><th class=n>Potential HT</th><th class=n>Expected HT</th></tr></thead><tbody><tr><td>Confort</td><td class=n>723</td><td class=n>5,328</td><td class=n>€1,229,550</td><td class=n>€382,512</td></tr><tr><td>Essentiel</td><td class=n>2,694</td><td class=n>13,963</td><td class=n>€2,130,900</td><td class=n>€662,924</td></tr><tr><td>Premium</td><td class=n>83</td><td class=n>469</td><td class=n>€209,460</td><td class=n>€65,163</td></tr></tbody></table></div>
+    <details open><summary>Real example</summary><div class="ex"><p><b>Hôtel Ambre Gare 64</b> · Confort · €2,210 HT a year · verified</p><p class="quote ai"><b>Proposition de contrat de maintenance, formule Confort</b><br>Vous avez fait intervenir nos techniciens 25 fois au cours des 12 derniers mois, hors contrat, pour un total de 5 072,89 € HT. Nous vous proposons la formule Confort pour vos 12 équipements.</p></div></details>
+    <p class="from">Read from <code class="src">data/out/moteur/croissance.json</code> <code class="src">data/out/moteur/propositions.json</code> <code class="src">data/out/cerveau/quinzaine.json</code></p>
+  </div>
+</section>
+<footer>Pipeline commands: <code>python3 data/recette/build.py</code> · <code>python3 data/moteur/build.py</code> ·
+<code>MOTEUR_LLM=claude-cli python3 data/moteur/propositions.py --client CLI-15472</code></footer>
+</main></body></html>

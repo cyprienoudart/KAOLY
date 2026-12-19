@@ -85,3 +85,5 @@ flowchart LR
 </details>
 
 Full technical chart: [`pitch/orchestration.md`](pitch/orchestration.md).
+
+Every step of the backend with the real figures, generated from `data/out/`: [`pitch/coulisses.html`](pitch/coulisses.html) (`python3 pitch/coulisses.py`).
