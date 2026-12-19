@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { aRecuperer, clePoste, equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
+import { aRecuperer, clePoste, equipesDe, libelleChamp, lienFile, lireParametres, paginer, TAILLE_PAGE, vueFile } from "./file.ts";
 import type { Action, Equipe } from "./types.ts";
 
 const lire = <T>(f: string): T => JSON.parse(readFileSync(new URL(`../../data/out/recette/${f}`, import.meta.url), "utf8")) as T;
@@ -73,4 +73,21 @@ test("a post alone finds its team; unknown or mismatched values fall back to eve
   assert.deepEqual([mixte.equipe, mixte.poste], [b.equipe, null]);
   const inconnu = lireParametres({ equipe: "Nope", poste: "Nope" }, equipes);
   assert.deepEqual([inconnu.equipe, inconnu.poste], [null, null]);
+});
+
+test("the whole queue goes to the list (paged on screen), same rows and order as the server pages, light rows only", () => {
+  const filtre = { onglet: "courantes" as const, site: "tous" as const, equipe: null, poste: null };
+  const v = vueFile(actions, filtre);
+  assert.equal(v.lignes.length, v.total);
+  assert.ok(v.total > TAILLE_PAGE);
+  assert.deepEqual(v.lignes.slice(0, TAILLE_PAGE).map((a) => a.id), paginer(actions, filtre, 1).lignes.map((a) => a.id));
+  for (const l of v.lignes) assert.equal("raison" in l || "preuves" in l || "brouillon" in l, false);
+});
+
+test("proof fields get readable labels, people-written columns keep theirs", () => {
+  assert.equal(libelleChamp("devis_id"), "N° de devis");
+  assert.equal(libelleChamp("client_ref"), "Client");
+  assert.equal(libelleChamp("N° pièce"), "N° pièce");
+  assert.equal(libelleChamp("fluide"), "Fluide");
+  for (const a of actions) for (const p of a.preuves) for (const k of Object.keys(p.champs)) assert.ok(!libelleChamp(k).includes("_"), k);
 });

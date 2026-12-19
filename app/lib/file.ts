@@ -124,26 +124,118 @@ export function totaux(actions: Pick<Action, "euros_attendus" | "montant" | "mon
   };
 }
 
-export function paginer(actions: Action[], filtre: Filtre, page: number): PageFile {
+/** One queue row as the list shows it: who, what, when, how much. The reason, proofs and draft live in the detail page. */
+export type LigneFile = Pick<Action, "id" | "type" | "site" | "client" | "montant" | "montant_base" | "jours_restants" | "equipe" | "poste" | "titre">;
+
+export function ligneFile(a: LigneFile): LigneFile {
+  const { id, type, site, client, montant, montant_base, jours_restants, equipe, poste, titre } = a;
+  return { id, type, site, client: { id: client.id, nom: client.nom }, montant, montant_base, jours_restants, equipe, poste, titre };
+}
+
+/** The whole filtered queue (no page cut): the list shows 20 rows, then « Voir plus », on the client. */
+export interface VueFile extends Filtre {
+  total: number;
+  comptes: Record<Onglet, number>;
+  totaux: TotauxFile;
+  parPoste: Record<string, number>;
+  lignes: LigneFile[];
+  exportables: string[];
+}
+
+function selection(actions: Action[], filtre: Filtre) {
   const duSite = actions.filter((a) => site(filtre.site, a));
   const vues = duSite.filter((a) => pourDestinataire(a, filtre));
   const parPoste: Record<string, number> = {};
   for (const a of duSite) parPoste[clePoste(a.equipe, a.poste)] = (parPoste[clePoste(a.equipe, a.poste)] ?? 0) + 1;
   const comptes = Object.fromEntries(ONGLETS.map((o) => [o, vues.filter((a) => dansOnglet(a, o)).length])) as Record<Onglet, number>;
   const tri = trierFile(vues.filter((a) => dansOnglet(a, filtre.onglet)));
+  return {
+    tri,
+    entete: {
+      ...filtre,
+      total: tri.length,
+      comptes,
+      totaux: totaux(aRecuperer(vues)),
+      parPoste,
+      exportables: vues.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
+    },
+  };
+}
+
+export function vueFile(actions: Action[], filtre: Filtre): VueFile {
+  const { tri, entete } = selection(actions, filtre);
+  return { ...entete, lignes: tri.map(ligneFile) };
+}
+
+export function paginer(actions: Action[], filtre: Filtre, page: number): PageFile {
+  const { tri, entete } = selection(actions, filtre);
   const pages = Math.max(1, Math.ceil(tri.length / TAILLE_PAGE));
   const p = Math.min(page, pages);
-  return {
-    ...filtre,
-    page: p,
-    pages,
-    total: tri.length,
-    comptes,
-    totaux: totaux(aRecuperer(vues)),
-    parPoste,
-    lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger),
-    exportables: vues.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
-  };
+  return { ...entete, page: p, pages, lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger) };
+}
+
+// Raw CSV column names (snake_case from the exports) shown with a readable label in the proofs.
+// Columns already written for people (Sage / EBP headers such as « N° pièce ») keep their name.
+const LIBELLE_CHAMP: Record<string, string> = {
+  devis_id: "N° de devis",
+  client_ref: "Client",
+  id_client: "Client",
+  client_libelle: "Client",
+  raison_sociale: "Raison sociale",
+  agence: "Agence",
+  date_demande: "Demandé le",
+  date_envoi: "Envoyé le",
+  date_reponse: "Réponse le",
+  date_creation: "Créé le",
+  date_facture: "Facturé le",
+  date_echeance: "Échéance",
+  date_reglement: "Réglé le",
+  date_debut: "Début",
+  date_fin: "Fin",
+  date_entree: "Entrée le",
+  date_sortie: "Sortie le",
+  date_mise_en_service: "Mise en service",
+  debut_intervention: "Début d’intervention",
+  dernier_controle_etancheite: "Dernier contrôle d’étanchéité",
+  dernier_renouvellement: "Dernier renouvellement",
+  montant_ht: "Montant HT",
+  montant_ttc: "Montant TTC",
+  prix_achat_ht: "Prix d’achat HT",
+  prix_vente_ht: "Prix de vente HT",
+  prix_annuel_ht: "Prix annuel HT",
+  cout_annuel_charge_tranche: "Coût annuel (tranche de charge)",
+  tva: "TVA",
+  nb_relances: "Relances",
+  nb_equipements: "Équipements",
+  redige_par: "Rédigé par",
+  commercial_id: "Commercial",
+  vendu_par_brevane: "Vendu par Brévane",
+  intervention_id: "N° d’intervention",
+  intervention_liee: "Intervention liée",
+  equipement_id: "Équipement",
+  contrat_id: "N° de contrat",
+  numero_serie: "N° de série",
+  ref_piece: "Réf. pièce",
+  ref: "Référence",
+  numero: "Numéro",
+  matricule: "Matricule",
+  code_postal: "Code postal",
+  contact_principal: "Contact",
+  enseigne_groupe: "Enseigne",
+  charge_kg: "Charge (kg)",
+  temps_travail_pct: "Temps de travail (%)",
+  niveau_technique: "Niveau technique",
+  siret: "SIRET",
+  email: "E-mail",
+  telephone: "Téléphone",
+};
+
+/** Readable label of a proof field: the table above, else the column name with spaces and a capital. */
+export function libelleChamp(cle: string): string {
+  const connu = LIBELLE_CHAMP[cle];
+  if (connu) return connu;
+  const t = cle.replace(/_/g, " ");
+  return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
 export function dansFiltre(a: Pick<Action, "type" | "site" | "equipe" | "poste">, filtre: Filtre): boolean {
