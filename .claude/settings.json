@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(bash tools/git/tache.sh:*)",
+      "Bash(bash tools/git/finir.sh pr:*)",
+      "Bash(bash tools/ci/ci_locale.sh:*)",
+      "Bash(bash tools/ci/checks.sh:*)",
+      "Bash(bash tools/git/garde.test.sh)",
+      "Bash(sh tools/clickup/cu.sh:*)",
+      "Bash(sh tools/clickup/prendre.sh:*)",
+      "Bash(sh tools/clickup/journal.sh:*)",
+      "Bash(sh tools/clickup/cocher.sh:*)",
+      "Bash(sh tools/t3/lancer.sh:*)",
+      "Bash(bash tools/t3/lancer.test.sh)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr checks:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr diff:*)",
+      "Bash(git status:*)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(git branch:*)",
+      "Bash(git show:*)",
+      "Bash(git fetch:*)",
+      "Bash(git rev-parse:*)",
+      "Bash(git worktree list:*)"
+    ],
+    "deny": [
+      "mcp__claude_ai_ClickUp",
+      "mcp__claude_ai_Vercel",
+      "mcp__claude_ai_Gmail",
+      "mcp__claude_ai_Google_Calendar",
+      "mcp__claude_ai_Google_Drive",
+      "mcp__claude_ai_Notion",
+      "mcp__claude_ai_Slack",
+      "mcp__claude_ai_Excalidraw",
+      "mcp__claude_ai_Claude_Docs",
+      "mcp__claude_ai_Supabase",
+      "ScheduleWakeup",
+      "ReportFindings"
+    ]
+  },
+  "skillOverrides": {
+    "koro-deck": "off",
+    "stop-slop": "off",
+    "dataviz": "off",
+    "claude-api": "off",
+    "anthropic-skills:koro-deck": "off",
+    "anthropic-skills:stop-slop": "off",
+    "anthropic-skills:epita-piscine-c": "off",
+    "anthropic-skills:morning": "off",
+    "anthropic-skills:import-memory": "off",
+    "anthropic-skills:skill-creator": "off",
+    "anthropic-skills:deep-research": "off",
+    "anthropic-skills:ponytail": "off",
+    "anthropic-skills:web-design-guidelines": "off",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:docx": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:google-workspace": "off",
+    "artifact-diagramming": "off",
+    "plugin-authoring": "off",
+    "claude-approvals": "off",
+    "schedule": "off",
+    "loop": "off",
+    "keybindings-help": "off",
+    "fewer-permission-prompts": "off",
+    "init": "off",
+    "anthropic-skills:artifact-emulator": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:chrome-browser": "off",
+    "anthropic-skills:computer-use": "off"
+  },
+  "attribution": {
+    "commit": "",
+    "pr": ""
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"$CLAUDE_PROJECT_DIR/tools/git/garde.sh\""
+          }
+        ]
+      }
+    ]
+  },
+  "autoCompactEnabled": true,
+  "autoCompactWindow": 300000
+}
