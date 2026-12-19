@@ -12,6 +12,7 @@ import actions as A  # noqa: E402
 import build  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
+import equipes as EQ  # noqa: E402
 import grille as G  # noqa: E402
 import rejeu as RJ  # noqa: E402
 from chiffrage import chiffrer, total  # noqa: E402
@@ -274,3 +275,38 @@ def test_file_triee_par_euros_attendus(file):
 def test_libelle_tranche_devis():
     assert [A.delai_tranche(t) for t in D.TRANCHES_DEVIS] == [
         "moins de 7 jours", "de 7 à 13 jours", "de 14 à 20 jours", "de 21 à 27 jours", "28 jours ou plus"]
+def test_chaque_action_a_un_poste_existant(file):
+    _, acts, _ = file
+    postes = EQ.postes_en_poste()
+    assert acts and all(a["poste"] in postes and a["equipe"] in EQ.EQUIPES for a in acts.values())
+
+
+def test_table_des_postes_lue_dans_salaries():
+    lignes = EQ.table()
+    assert {l["regle"] for l in lignes} == {r for regles in EQ.EQUIPES.values() for r in regles}
+    assert {l["site_action"]: l["poste"] for l in lignes if l["regle"] == "R-BON"} == {
+        "Paris": "Assistante facturation", "Lyon": "Assistante d'exploitation (saisie des rapports)"}
+
+
+def test_regle_sans_poste_echoue(monkeypatch):
+    monkeypatch.setitem(EQ.EQUIPES, "Données", ("R-DON", "R-XXX"))
+    with pytest.raises(KeyError):
+        EQ.table()
+    with pytest.raises(KeyError):
+        EQ.router([dict(regle="R-XXX-1", site="Paris")])
+
+
+def test_poste_absent_de_salaries_echoue(monkeypatch):
+    monkeypatch.setitem(EQ.POSTES, "R-DON", "Poste inventé")
+    with pytest.raises(ValueError):
+        EQ.table()
+
+
+def test_equipes_somme_les_actions(file):
+    _, acts, _ = file
+    eq = EQ.equipes_json(list(acts.values()))
+    assert sum(e["nb_actions"] for e in eq) == len(acts)
+    for e in eq:
+        assert e["nb_actions"] == len(e["actions"])
+        assert e["montant"] == pytest.approx(sum(acts[i]["montant"] for i in e["actions"]), abs=0.01)
+        assert all(acts[i]["poste"] == e["poste"] for i in e["actions"])

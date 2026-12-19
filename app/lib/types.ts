@@ -51,10 +51,24 @@ export interface Action {
   titre: string;
   raison: string;
   regle: string;
+  equipe: string;
+  poste: string;
   calcul: LigneCalcul[];
   preuves: Preuve[];
   brouillon: { objet: string; corps: string };
   export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] };
+}
+
+export interface Equipe {
+  equipe: string;
+  poste: string;
+  site: string;
+  regles: string[];
+  nb_actions: number;
+  montant: number;
+  montant_base: "HT" | "TTC" | null;
+  euros_attendus: number;
+  actions: string[];
 }
 
 export interface Constat {
