@@ -13,7 +13,8 @@ from string import Template
 
 RACINE = Path(__file__).resolve().parent.parent
 RECETTE = RACINE / "data" / "out" / "recette"
-SORTIE = RACINE / "pitch" / "offre.html"
+# Written twice: the pitch copy, and the one the deployed app serves at /offre.html (app/public).
+SORTIES = (RACINE / "pitch" / "offre.html", RACINE / "app" / "public" / "offre.html")
 
 # The offer's own parameters (prices, not data).
 PRIX = {
@@ -109,16 +110,43 @@ def valeurs():
     s1 = {k: sum(m[k] for m in mois) for k in ("relances", "bons", "renouvellements")}
     s1_total = sum(s1.values())
     tva = meta["taux"]["tva"]
-    # Illustrative variable part if that estimate came true: 4 % of the HT collected on the two
-    # levers the variable covers (bons, renouvellements), capped per month. An estimate of an estimate.
-    variable_mois = [min(PRIX["taux_variable"] * (m["bons"] + m["renouvellements"]) / (1 + tva),
-                         PRIX["plafond_mensuel"]) for m in mois]
+    # Variable part: 4 % of the HT actually collected, times the share of it that would not have come in
+    # without Recette, both shares measured:
+    # - renewals: contracts renewed after a proposal (1 - loss with proposal); without one, (1 - loss
+    #   without) would have renewed anyway, so the attributable share is (loss without - loss with) /
+    #   (1 - loss with);
+    # - bons: of the bons the replay flagged before the 42-day cut-off, the share never invoiced in the
+    #   end (the others were invoiced anyway).
+    perte_sans, perte_avec = ratio(sans_prop), ratio(avec_prop)
+    part_renouv = (perte_sans - perte_avec) / (1 - perte_avec)
+    tot = rejeu["totaux"]
+    part_bons = tot["bons_jamais_factures"] / tot["bons_signales"]
+    # Worked example on the tresorerie.json scenario (an estimate): the renewals column is the incremental
+    # cash (annual x (1 + VAT) x (loss without - loss with) x paid), so the cash collected on renewed
+    # contracts is that column / (loss without - loss with) x (1 - loss with); the bons column is the
+    # cash collected on the flagged bons.
+    variable_mois = []
+    for m in mois:
+        encaisse_renouv_ht = m["renouvellements"] / (perte_sans - perte_avec) * (1 - perte_avec) / (1 + tva)
+        encaisse_bons_ht = m["bons"] / (1 + tva)
+        v = PRIX["taux_variable"] * (encaisse_renouv_ht * part_renouv + encaisse_bons_ht * part_bons)
+        variable_mois.append(min(v, PRIX["plafond_mensuel"]))
+    # Cumulated invoicing (one-off + monthly fee from month 1 + variable) month by month over 12 months;
+    # the first month it would pass the cap needs the administrator's written consent.
+    cumul, mois_plafond = PRIX["forfait"], None
+    for k in range(1, 13):
+        cumul += PRIX["mensuel"] + (variable_mois[k - 1] if k <= len(variable_mois) else 0)
+        if cumul > PRIX["plafond_cumul"] and mois_plafond is None:
+            mois_plafond = k
+        if k == 6:
+            cumul_6m = cumul
+    if mois_plafond is None:
+        raise ValueError("le scénario n'atteint pas le plafond en 12 mois : relire le texte de la clause")
     premier, dernier = mois[0]["mois"], mois[-1]["mois"]
 
     fixe_an1 = PRIX["forfait"] + 12 * PRIX["mensuel"]
     fixe_6m = PRIX["forfait"] + 6 * PRIX["mensuel"]
     imp = {i["levier"]: i for i in rejeu["impact"]}
-    tot = rejeu["totaux"]
 
     lignes_treso = "\n".join(
         f'<tr><td>{MOIS_FR[int(m["mois"][5:]) - 1]} {m["mois"][:4]}</td>'
@@ -155,6 +183,11 @@ def valeurs():
         "s1_total": euros(s1_total), "s1_bons": euros(s1["bons"]), "s1_renouv": euros(s1["renouvellements"]),
         "s1_rel": euros(s1["relances"]), "lignes_treso": lignes_treso,
         "s1_variable": euros(sum(variable_mois)),
+        "part_renouv": pct(part_renouv), "part_bons": pct(part_bons),
+        "bons_sig": entier(tot["bons_signales"]), "bons_jf": entier(tot["bons_jamais_factures"]),
+        "perte_sans_txt": pct(perte_sans), "perte_avec_txt": pct(perte_avec),
+        "cumul_6m": euros(cumul_6m), "mois_plafond": mois_plafond,
+        "papier_n": papier["titre"].split(":")[1].strip(), "app_n": app["titre"].split(":")[1].strip(),
         "s1_net": euros(s1_total / (1 + tva) - fixe_6m - sum(variable_mois)),
         # replay (rejeu.json)
         "rj_bons_n": entier(tot["bons_jamais_factures"]), "rj_bons_ht": euros(tot["bons_jamais_factures_ht"]),
@@ -169,11 +202,13 @@ PAGE = Template(Path(__file__).with_name("offre.template.html").read_text(encodi
 
 def main():
     html = PAGE.substitute(valeurs())
-    fd, tmp = tempfile.mkstemp(dir=SORTIE.parent, prefix=".offre.", suffix=".html")
-    with os.fdopen(fd, "w", encoding="utf-8") as f:
-        f.write(html)
-    os.replace(tmp, SORTIE)
-    print(f"écrit {SORTIE.relative_to(RACINE)}")
+    for sortie in SORTIES:
+        sortie.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=sortie.parent, prefix=".offre.", suffix=".html")
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(html)
+        os.replace(tmp, sortie)
+        print(f"écrit {sortie.relative_to(RACINE)}")
 
 
 if __name__ == "__main__":

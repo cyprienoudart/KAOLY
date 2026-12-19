@@ -129,7 +129,7 @@
     <div class="carte">
       <div class="sur">Paris l'a déjà réglé</div>
       <div class="gros">8,3 % → 0,7 %</div>
-      <p>Visites non facturées avant puis depuis l'appli terrain <span class="m">M</span>. C'est ce que Recette apporte à Lyon.</p>
+      <p>Visites non facturées avec bons papier (415 visites non facturées sur 4999) puis avec l'appli terrain de Paris (130 visites non facturées sur 17582) <span class="m">M</span>. Cette baisse vient de l'appli terrain, pas de Recette ; la dictée de Recette (en démo) vise le même effet à Lyon.</p>
       <p class="src">fuites.json · paris_non_facturees_papier, paris_non_facturees_app</p>
     </div>
     <div class="carte">
@@ -141,7 +141,7 @@
     <div class="carte">
       <div class="sur">Relancer ne suffit pas</div>
       <div class="gros">91,4 % / 91,1 %</div>
-      <p>Factures payées sous 6 mois, avec ou sans relance enregistrée <span class="m">M</span>. Après 180 jours : 0,0 % <span class="m">M</span>.</p>
+      <p>Des factures encore impayées 30 jours après leur échéance, part payée dans les 6 mois suivants : avec au moins une relance enregistrée, puis sans <span class="m">M</span>. Encore impayées à 180 jours : 0,0 % payées ensuite <span class="m">M</span>.</p>
       <p class="src">fuites.json · paiement_30j_relancees, paiement_30j_non_relancees, paiement_apres_180j</p>
     </div>
   </div>
@@ -193,7 +193,10 @@
     <tbody>
       <tr><td>Démarrage (Sécuriser)</td><td class="n">4 900 €</td><td>Une fois. Sous le seuil de 10 k€ qui demande l'accord de l'administratrice.</td></tr>
       <tr><td>Abonnement</td><td class="n">390 € / mois</td><td>Dès la mise en service : file du jour, dictée, journal, hébergement, support.</td></tr>
-      <tr><td>Part variable</td><td class="n">4 %</td><td>Du HT <strong>réellement encaissé</strong> sur deux leviers seulement : les bons facturés grâce à Recette et les contrats renouvelés après sa proposition. Chaque ligne est vérifiée et validée par votre DAF avant facturation. Plafond 1 000 € HT par mois.</td></tr>
+      <tr><td>Part variable</td><td class="n">4 %</td><td>Seulement la part de l'encaissé qui ne serait pas rentrée sans Recette, sur deux leviers, avec des parts mesurées sur vos données :
+        <br>· <strong>contrats renouvelés après une proposition de Recette</strong> : 4 % × HT encaissé × 85,6 %. Sans proposition, des contrats renouvellent quand même (perte 90,8 % sans, 36,2 % avec) : seule la part gagnée par la proposition, (90,8 % − 36,2 %) ÷ (100 % − 36,2 %), est comptée. <span class="src">fuites.json · contrats_perdus_*</span>
+        <br>· <strong>bons facturés depuis une action Recette validée</strong> : 4 % × HT encaissé × 21,0 %. Sur 5 809 bons signalés avant la clôture, 1 222 n'auraient jamais été facturés ; les autres l'auraient été sans nous. <span class="src">rejeu.json · totaux</span>
+        <br>Seul l'encaissé réel compte (facture payée, n° et date à l'appui), relevé vérifié et validé par votre DAF avant facturation. Plafond 1 000 € HT par mois.</td></tr>
     </tbody>
     <tfoot>
       <tr><td>Fixe sur 6 mois</td><td class="n">7 240 €</td><td>Total fixe des trois étapes, démarrage compris.</td></tr>
@@ -202,7 +205,7 @@
   </table>
   </div>
   <div class="clause">
-    <strong>Clause de plafond.</strong> Aucune facture ne fait dépasser 9 900 € HT cumulés sans l'accord écrit de Me Dorval : au-delà, la part variable lui est soumise, relevé à l'appui.
+    <strong>Clause de plafond.</strong> Aucune facture ne fait dépasser 9 900 € HT cumulés sans l'accord écrit de Me Dorval : au-delà, la facturation s'arrête et la suite lui est soumise, relevé à l'appui. Sur notre propre scénario (ci-dessous, estimation), le cumul atteint 9 324 € HT à 6 mois et passerait le plafond au mois 8 : son accord écrit sera donc nécessaire avant cette facture.
     <strong>Sortie libre à 8 semaines</strong>, sans pénalité, si l'indicateur de l'étape 1 n'est pas atteint.
   </div>
 </section>
@@ -235,8 +238,8 @@
       <ul>
         <li><strong>Le démarrage reste sous 10 k€</strong> : vous pouvez dire oui seule, sans attendre le tribunal.</li>
         <li><strong>Le fixe est petit face à l'enjeu</strong> : 7 240 € HT sur 6 mois, pour 78 889 € TTC de trésorerie attribuable estimée sur la même période <span class="e">E</span>.</li>
-        <li><strong>Le variable n'existe que si l'argent est rentré</strong> : sur ce scénario, il ferait environ 2 569 € HT sur le semestre <span class="e">E</span> (4 % des bons et renouvellements encaissés, hors TVA, plafonnés par mois). Il vous resterait environ 55 932 € HT net de toute notre facturation <span class="e">E</span>.</li>
-        <li><strong>Pas de variable sur les relances</strong> : leur effet mesuré est quasi nul (91,4 % de factures payées sous 6 mois avec relance, 91,1 % sans) <span class="m">M</span>. Nous ne facturerons pas un effet qui n'existe pas.</li>
+        <li><strong>Le variable n'existe que si l'argent est rentré</strong> : avec la règle du contrat (4 % × HT encaissé × part attribuable : 85,6 % pour les renouvellements, 21,0 % pour les bons ; plafond mensuel), il ferait environ 2 084 € HT sur le semestre de ce scénario <span class="e">E</span>. Il vous resterait environ 56 417 € HT net de toute notre facturation <span class="e">E</span>. Le cumul fixe + variable atteint 9 324 € HT à 6 mois et passe 9 900 € au mois 8 : là, Me Dorval décide.</li>
+        <li><strong>Pas de variable sur les relances</strong> : leur effet mesuré est quasi nul (des factures encore impayées à 30 jours, 91,4 % payées dans les 6 mois avec relance enregistrée, 91,1 % sans) <span class="m">M</span>. Nous ne facturerons pas un effet qui n'existe pas.</li>
         <li><strong>Sortie à 8 semaines</strong> : le risque est borné au démarrage et à deux mois d'abonnement.</li>
       </ul>
     </div>
@@ -276,7 +279,7 @@
   <h2>Ce que nous ne facturons jamais</h2>
   <ul>
     <li>Un montant seulement <strong>détecté ou estimé</strong> : la part variable ne porte que sur l'encaissé réel, vérifié par votre DAF.</li>
-    <li>Les <strong>relances</strong> : 356 factures à relancer (248 512 € TTC) n'apportent que 1 823 € de gain mesuré. <span class="src">actions.json · type relance</span></li>
+    <li>Les <strong>relances</strong> : 356 factures à relancer (248 512 € TTC <span class="m">M</span>) n'apporteraient qu'environ 1 823 € TTC <span class="e">E</span> (montant dû × écart mesuré entre relancées et non relancées). <span class="src">actions.json · type relance, euros_attendus ; tresorerie.json · relances</span></li>
     <li>Le <strong>contentieux</strong> : 0,0 % des factures impayées après 180 jours ont été payées ensuite. <span class="src">fuites.json · paiement_apres_180j</span></li>
     <li>Les <strong>613 visites de Lyon</strong> déjà perdues : nous ne promettons pas de les récupérer.</li>
   </ul>
