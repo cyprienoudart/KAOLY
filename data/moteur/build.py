@@ -1,0 +1,125 @@
+import hashlib
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import dossier as DO  # noqa: E402
+import evenements as E  # noqa: E402
+
+C = E.C
+SORTIE = C.RACINE / "data" / "out" / "moteur"
+COMMANDE = "python3 data/moteur/build.py"
+
+
+def ecrire(nom, obj):
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=1, default=C.iso)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, SORTIE / nom)
+
+
+def mots_cles(t):
+    out = []
+    for r in t["regles"]:
+        for cle in ("boite", "canal", "file", "texte"):
+            for m in r.get(cle, []):
+                if m not in out:
+                    out.append(m)
+    return out
+
+
+def playbook_publie(pb, salaries):
+    postes = E.postes_par_type(pb)
+    equipes = E.equipes_par_type(pb, salaries)
+    liste = salaries.postes(pb["postes_omis"])
+    organisation = "\n".join(f"- {p['service']} · {p['poste']} · {p['site']} ({p['effectif']})" for p in liste)
+    types = "\n".join(f"- {t['id']} : {t['description']} → poste par défaut : {postes[t['id']]['Paris']} (Paris), "
+                      f"{postes[t['id']]['Lyon']} (Lyon)" for t in pb["types"])
+    prompt = "\n".join(pb["prompt"]).format(
+        entreprise=pb["entreprise"], effectif=len(salaries.actifs()), site_paris=pb["sites"]["Paris"],
+        site_lyon=pb["sites"]["Lyon"], omis=", ".join(pb["postes_omis"]), organisation=organisation, types=types,
+        sortie=json.dumps(dict.fromkeys(pb["sortie"], "…"), ensure_ascii=False))
+    return dict(
+        version=pb["version"], prompt_systeme=prompt, sortie=pb["sortie"],
+        types=[dict(id=t["id"], description=t["description"], mots_cles=mots_cles(t), poste=postes[t["id"]],
+                    equipe=equipes[t["id"]], a_preparer=t["a_preparer"]) for t in pb["types"]],
+        postes=liste)
+
+
+def carte(ev, faits, annuaire):
+    d = faits.dossier(ev)
+    euros, detail = faits.euros_en_jeu(ev, d)
+    client = annuaire.par_id.get(ev["client_id"])
+    return dict(
+        id=ev["id"], source=ev["source"], date=ev["date"], site=ev["site"], fil=ev["fil"],
+        client_id=ev["client_id"], client_nom=client["nom"] if client else None, texte=ev["texte"],
+        ids_cites=ev["ids_cites"], type_regle=ev["type_regle"], poste=ev["poste"], equipe=ev["equipe"],
+        dossier=d, euros_en_jeu=euros, euros_detail=detail, llm=None, verification=None, pre_calcule=True,
+        preuve=dict(fichier=ev["fichier"], ligne=ev["ligne"]))
+
+
+def totaux(cartes, cle):
+    out = {}
+    for c in cartes:
+        k = tuple(c[x] for x in cle)
+        t = out.setdefault(k, dict(zip(cle, k), nb=0, nb_chiffres=0, euros_en_jeu=0.0))
+        t["nb"] += 1
+        if c["euros_en_jeu"] is not None:
+            t["nb_chiffres"] += 1
+            t["euros_en_jeu"] = round(t["euros_en_jeu"] + c["euros_en_jeu"], 2)
+    return sorted(out.values(), key=lambda t: (-t["euros_en_jeu"], -t["nb"], tuple(t[x] for x in cle)))
+
+
+def volumes(evs, jours):
+    out = {}
+    for ev in E.stock(evs, jours):
+        out.setdefault(ev["source"], {}).setdefault(ev["type_regle"], 0)
+        out[ev["source"]][ev["type_regle"]] += 1
+    return out
+
+
+def construire():
+    pb = E.lire_playbook()
+    salaries = E.Salaries()
+    clients = C.clients()
+    annuaire = E.Annuaire(clients)
+    factures = {f["numero"]: f for f in C.factures()}
+    devis = {d["id"]: d for d in C.devis()}
+    evs = E.ingerer(pb, annuaire, salaries, factures, devis)
+    faits = DO.Faits(annuaire, factures, devis, evs)
+    publie = playbook_publie(pb, salaries)
+    st = E.stock(evs, pb["fenetre_stock_jours"])
+    cartes = [carte(ev, faits, annuaire) for ev in st]
+    rattrapage = dict(
+        genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=E.REF.date().isoformat(),
+        commande=COMMANDE, modele=None,
+        prompt_hash=hashlib.sha256(publie["prompt_systeme"].encode()).hexdigest()[:16],
+        fenetre_jours=pb["fenetre_stock_jours"],
+        volumes=dict(evenements=len(evs), stock_7j=volumes(evs, 7), stock_30j=volumes(evs, 30)),
+        totaux=dict(par_poste=totaux(cartes, ("poste", "site")), par_type=totaux(cartes, ("type_regle",))),
+        evenements=cartes)
+    return publie, rattrapage, evs
+
+
+def main():
+    publie, rattrapage, evs = construire()
+    ecrire("playbook.json", publie)
+    ecrire("rattrapage.json", rattrapage)
+    v = rattrapage["volumes"]
+    print(f"{v['evenements']} événements lus ; stock au {rattrapage['date_reference']} : "
+          f"{len(rattrapage['evenements'])} sur {rattrapage['fenetre_jours']} jours")
+    for j in ("stock_7j", "stock_30j"):
+        print(j, {s: sum(t.values()) for s, t in v[j].items()}, v[j])
+    for t in rattrapage["totaux"]["par_type"]:
+        print(f"  {t['type_regle']:<22} {t['nb']:>4}  {t['nb_chiffres']:>4} chiffrés  {t['euros_en_jeu']:>12,.2f} € HT")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,148 @@
+{
+  "version": "1.0",
+  "entreprise": "Brévane Froid & Cuisine (froid commercial et cuisine professionnelle)",
+  "sites": {
+    "Paris": "Gennevilliers, boîtes sav@, devis@, compta@, contrats@, achats@, direction@, factures FA…",
+    "Lyon": "Vénissieux, boîte sav-lyon@, factures LY-F…, devis DLY-…"
+  },
+  "agences": {"Gennevilliers": "Paris", "Vénissieux": "Lyon"},
+  "postes_omis": ["Technicien frigoriste", "Technicien cuisine professionnelle", "Monteur frigoriste installation"],
+  "domaine_interne": "@brevane-fc.fr",
+  "fenetre_stock_jours": 30,
+  "ids": {
+    "facture": "\\b(?:FA\\d{4}-\\d{6}|LY-F\\d{4}-\\d{5})\\b",
+    "devis": "\\b(?:DV\\d{2}-\\d{5}|DLY-\\d{6})\\b",
+    "garantie": "\\bGAR-\\d{5}\\b",
+    "contrat": "\\bCT-(?:IDF|LY)-\\d{4}\\b",
+    "piece": "\\b[A-Z]{4,5}-[A-Z]{3}-\\d{3}\\b"
+  },
+  "types": [
+    {
+      "id": "garantie_fournisseur",
+      "description": "réponse d'un fabricant à une demande de prise en charge sous garantie (GAR-…)",
+      "regle_equipe": "R-GAR",
+      "a_preparer": "rapprocher la réponse de la demande GAR-… : avoir à suivre si acceptée, contestation ou clôture si refusée",
+      "regles": [{"source": "mail", "boite": ["achats@"]}]
+    },
+    {
+      "id": "litige_facture",
+      "description": "client qui conteste une facture (déplacement ou main d'œuvre facturés alors qu'il est sous contrat)",
+      "poste": {"Paris": "Assistante facturation", "Lyon": "Comptable (agence Lyon)"},
+      "a_preparer": "vérifier le contrat actif à la date de l'intervention ; avoir si la facture est à tort, sinon explication",
+      "regles": [
+        {"source": "mail", "boite": ["compta@"], "texte": ["facture", "contrat"]}
+      ]
+    },
+    {
+      "id": "paiement",
+      "description": "question de règlement, d'échéance ou de relance de paiement",
+      "regle_equipe": "R-REL",
+      "poste": {"Lyon": "Comptable (agence Lyon)"},
+      "a_preparer": "état du compte client : factures échues, règlements, relances déjà faites",
+      "regles": [
+        {"source": "mail", "boite": ["compta@"]},
+        {"source": "appel", "file": ["Comptabilité"]}
+      ]
+    },
+    {
+      "id": "demande_devis",
+      "description": "demande de devis, ou relance d'un devis attendu",
+      "regle_equipe": "R-DEV",
+      "a_preparer": "le devis lié (montant, date de demande, envoyé ou non) ; l'envoyer ou le relancer",
+      "regles": [
+        {"source": "mail", "boite": ["devis@"]},
+        {"source": "teams", "canal": ["#commerce"], "texte": ["devis"]},
+        {"source": "appel", "file": ["Commercial"]}
+      ]
+    },
+    {
+      "id": "contrat",
+      "description": "question sur un contrat de maintenance : couverture, formule, renouvellement",
+      "regle_equipe": "R-REN",
+      "a_preparer": "contrat actif du client à la date, formule, échéance ; proposition si aucun",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@", "contrats@"], "texte": ["^contrat", "sous contrat", "plus sous contrat"]},
+        {"source": "teams", "texte": ["contrat", "clients confort", "clients premium", "clients essentiel"]}
+      ]
+    },
+    {
+      "id": "relance_intervention",
+      "description": "client qui relance une intervention déjà demandée (retard, personne n'est venu, pièce attendue)",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "dernière intervention du client et retour planifié ; date de passage à confirmer",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@"], "texte": ["relance", "toujours personne", "\\?\\? technicien", "aucune nouvelle", "date pour le passage", "personne n'est venu", "toujours pas", "sans nouvelles", "on attend depuis"]}
+      ]
+    },
+    {
+      "id": "panne",
+      "description": "nouvelle demande d'intervention ou de dépannage",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "équipement concerné, contrat du client, intervention déjà ouverte ou à ouvrir ; accusé de réception",
+      "regles": [
+        {"source": "mail", "boite": ["sav@", "sav-lyon@"]}
+      ]
+    },
+    {
+      "id": "dispatch",
+      "description": "demande interne d'un technicien disponible pour un dépannage",
+      "poste": {"Paris": "Planificateur / dispatch", "Lyon": "Planificatrice / dispatch"},
+      "a_preparer": "technicien disponible le plus proche ; créneau à confirmer au client",
+      "regles": [{"source": "teams", "canal": ["#dispatch-idf", "#dispatch-lyon"]}]
+    },
+    {
+      "id": "piece_stock",
+      "description": "demande interne de pièce détachée (stock magasin ou véhicule)",
+      "poste": {"Paris": "Magasinier", "Lyon": "Magasinier"},
+      "a_preparer": "stock de la pièce au magasin et dans les véhicules ; commande si rupture",
+      "regles": [{"source": "teams", "canal": ["#magasin"]}]
+    },
+    {
+      "id": "appel_manque",
+      "description": "appel entrant non décroché",
+      "poste": {"Paris": "Chargé(e) de clientèle SAV", "Lyon": "Chargée de clientèle SAV"},
+      "a_preparer": "rappeler le client ; ses interventions en cours et son contrat",
+      "regles": [{"source": "appel"}]
+    },
+    {
+      "id": "interne_info",
+      "description": "message interne d'organisation (réunion, logistique, question d'équipe)",
+      "poste": {"Paris": "Assistante de direction", "Lyon": "Directeur d'agence Lyon"},
+      "a_preparer": "réponse ou décision du responsable",
+      "regles": [{"source": "teams"}]
+    },
+    {
+      "id": "proposition_contrat",
+      "description": "client actif sans contrat en vigueur : proposition de contrat de maintenance préparée depuis le parc",
+      "poste": {"Paris": "Commercial terrain", "Lyon": "Commercial terrain"},
+      "a_preparer": "proposition chiffrée (formule au coût le plus bas pour le client, prix catalogue 2026, équipements, contrôles d'étanchéité obligatoires) à valider puis envoyer",
+      "regles": []
+    },
+    {
+      "id": "autre",
+      "description": "tout le reste",
+      "poste": {"Paris": "Office manager et accueil", "Lyon": "Directeur d'agence Lyon"},
+      "a_preparer": "lire et réorienter",
+      "regles": [{}]
+    }
+  ],
+  "prompt": [
+    "Tu es le moteur de tri de {entreprise}, {effectif} salariés.",
+    "Deux sites : Paris ({site_paris}) et Lyon ({site_lyon}).",
+    "Ton rôle : lire un message entrant et dire de quoi il s'agit, qui doit le traiter et ce qu'il faut préparer. Tu ne décides rien, tu ne calcules aucun montant, tu n'inventes aucun identifiant : tu ne recopies que ceux écrits dans le message ou dans le dossier.",
+    "",
+    "Organisation (service · poste · site (effectif)), {omis} omis :",
+    "{organisation}",
+    "",
+    "Types d'événement :",
+    "{types}",
+    "",
+    "Règles :",
+    "1. Le poste destinataire est un intitulé exact de la liste ; un message de sav-lyon@ ou une facture LY-F va au poste du site de Vénissieux quand il existe.",
+    "2. urgence : 3 si froid ou production à l'arrêt, marchandise en danger ou client qui menace de partir ; 2 si gêne réelle ; 1 sinon.",
+    "3. brouillon : réponse au client au ton de Brévane (« Bonjour, … Cdt, <prénom> - SAV Brévane »). N'écris aucun nombre, aucune date ni aucun identifiant absent du dossier.",
+    "4. Réponds uniquement par un objet JSON :",
+    "{sortie}"
+  ],
+  "sortie": ["type", "urgence", "equipement", "demande", "brouillon", "action_preparee"]
+}
