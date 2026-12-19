@@ -158,8 +158,8 @@ def stock(tmp_path):
 def appel_factice(reponses):
     appels = []
 
-    def appel(systeme, texte, types):
-        appels.append((systeme, json.loads(texte)["id"], types))
+    def appel(systeme, texte, schema_sortie):
+        appels.append((systeme, json.loads(texte)["id"], schema_sortie))
         return reponses[len(appels) - 1]
     return appel, appels
 
@@ -345,7 +345,7 @@ def test_openai_quota_du_jour_epuise_sans_attendre(serveur, monkeypatch, pauses,
 def test_lot_garde_le_cache_et_s_arrete_proprement_si_quota_epuise(stock, monkeypatch, capsys):
     appels = []
 
-    def appel(systeme, texte, types):
+    def appel(systeme, texte, schema_sortie):
         appels.append(texte)
         if len(appels) > 1:
             raise L.QuotaEpuise("quota du fournisseur épuisé, reprise possible dans 173 min")

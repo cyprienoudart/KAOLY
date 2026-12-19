@@ -124,7 +124,7 @@ def _poster(url, corps, entetes):
     raise ErreurFournisseur(f"quota toujours dépassé après {TOURS_QUOTA} attentes")
 
 
-def gemini(modele, systeme, texte, types):
+def gemini(modele, systeme, texte, schema_sortie):
     cle = os.environ.get("GEMINI_API_KEY")
     if not cle:
         raise ErreurFournisseur("GEMINI_API_KEY absente (vercel env pull dans un dossier ignoré par git)")
@@ -132,7 +132,7 @@ def gemini(modele, systeme, texte, types):
         f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
         {"systemInstruction": {"parts": [{"text": systeme}]},
          "contents": [{"role": "user", "parts": [{"text": texte}]}],
-         "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema(types),
+         "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema_sortie,
                               "temperature": 0.2}},
         {"x-goog-api-key": cle})
     try:
@@ -141,8 +141,8 @@ def gemini(modele, systeme, texte, types):
         raise SortieInvalide(f"réponse Gemini sans texte : {json.dumps(reponse)[:300]}") from e
 
 
-def claude_cli(modele, systeme, texte, types):
-    commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema(types)),
+def claude_cli(modele, systeme, texte, schema_sortie):
+    commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema_sortie),
                 "--output-format", "json", "--no-session-persistence", "--tools", "", "--strict-mcp-config"]
     with tempfile.TemporaryDirectory() as neutre:
         fini = subprocess.run(commande, input=texte, capture_output=True, text=True, cwd=neutre, timeout=300)
@@ -163,14 +163,14 @@ def _variable(nom):
     return valeur
 
 
-def openai(modele, systeme, texte, types):
+def openai(modele, systeme, texte, schema_sortie):
     cle = os.environ.get("MOTEUR_CLE")
     reponse = _poster(
         _variable("MOTEUR_BASE_URL").rstrip("/") + "/chat/completions",
         {"model": modele, "temperature": 0.2, "max_tokens": JETONS_MAX,
          "messages": [{"role": "system", "content": systeme}, {"role": "user", "content": texte}],
          "response_format": {"type": "json_schema",
-                             "json_schema": {"name": "sortie", "strict": True, "schema": schema(types)}}},
+                             "json_schema": {"name": "sortie", "strict": True, "schema": schema_sortie}}},
         {"Authorization": f"Bearer {cle}"} if cle else {})
     try:
         return reponse["choices"][0]["message"]["content"]
@@ -178,12 +178,12 @@ def openai(modele, systeme, texte, types):
         raise SortieInvalide(f"réponse chat/completions sans contenu : {json.dumps(reponse)[:300]}") from e
 
 
-def anthropic(modele, systeme, texte, types):
+def anthropic(modele, systeme, texte, schema_sortie):
     reponse = _poster(
         os.environ.get("MOTEUR_BASE_URL", "https://api.anthropic.com").rstrip("/") + "/v1/messages",
         {"model": modele, "max_tokens": JETONS_MAX, "system": systeme, "temperature": 0.2,
          "messages": [{"role": "user", "content": texte}],
-         "tools": [{"name": "sortie", "description": "Sortie du moteur", "input_schema": schema(types)}],
+         "tools": [{"name": "sortie", "description": "Sortie du moteur", "input_schema": schema_sortie}],
          "tool_choice": {"type": "tool", "name": "sortie"}},
         {"x-api-key": _variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01"})
     for bloc in reponse.get("content", []):
@@ -213,9 +213,9 @@ def fournisseur():
     if not modele:
         raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
     source = dict(zip(SOURCE, (nom_fournisseur(nom), modele)))
-    return source, lambda systeme, texte, types: appel(modele, systeme, texte, types)
+    return source, lambda systeme, texte, schema_sortie: appel(modele, systeme, texte, schema_sortie)
 
 
 def extraire(playbook, evenement, appel):
     types = types_du(playbook)
-    return valider(appel(playbook["prompt_systeme"], message(evenement), types), types)
+    return valider(appel(playbook["prompt_systeme"], message(evenement), schema(types)), types)
