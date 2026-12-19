@@ -49,7 +49,7 @@ export function BlocRejeu({ rejeu, complet, clotureJours }: { rejeu: Rejeu; comp
             libelle="Euros HT des bons signalés et jamais facturés, par mois"
             mois={mois}
             formater={eurosRonds}
-            series={[{ libelle: "€ HT des bons que Recette aurait signalés et qui ne sont jamais partis", couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_jamais_factures_ht) }]}
+            series={[{ libelle: "€ HT des bons que Weaver aurait signalés et qui ne sont jamais partis", couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_jamais_factures_ht) }]}
           />
         </div>
       </div>

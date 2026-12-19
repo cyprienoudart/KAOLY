@@ -59,7 +59,7 @@ def tresorerie(X, ctx, acts):
     hyp.append(dict(levier="relances (écart relancées − non relancées)", taux=round(gain / du, 3) if du else 0.0,
                     justification=(f"Mois 1 après la relance = janvier 2027. La colonne « relances » ne compte que "
                                    f"l'écart mesuré : {gain:.0f} € TTC sur {du:.0f} € dus ; le reste serait encaissé "
-                                   "sans relance et n'est pas attribué à Recette.")))
+                                   "sans relance et n'est pas attribué à Weaver.")))
 
     for site in ("Paris", "Lyon"):
         delais, n = D.delais_paiement(facts, {"intervention"}, site)
@@ -89,5 +89,5 @@ def tresorerie(X, ctx, acts):
         for k in ("relances", "bons", "renouvellements"):
             m[k] = round(m[k], 2)
     return dict(hypotheses=hyp, mois=list(mois.values()), nature="estimation",
-                note=("Estimation, pas une mesure : encaissements attribuables à Recette (gain mesuré de chaque action) si "
+                note=("Estimation, pas une mesure : encaissements attribuables à Weaver (gain mesuré de chaque action) si "
                       "toute la file du 01/12/2026 est traitée en décembre. Les contentieux (> 180 j) ne sont pas projetés : l'historique n'en paie aucun."))
