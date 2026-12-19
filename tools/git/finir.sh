@@ -4,6 +4,7 @@
 #                                                 cette description, attend `checks`, poste [PR] sur la tâche
 #   bash tools/git/finir.sh fusion <n°>            vérifie les checks GitHub, fusionne en squash, attend le déploiement
 #                                                 de production, met à jour le clone principal, retire le worktree
+#   bash tools/git/finir.sh production <sha>       attend seul le déploiement de production de ce commit de main
 # Titre de la PR = sujet du dernier commit (`<zone>: … (CU-<id>)`). La description suit le modèle
 # .github/pull_request_template.md, ligne « **Tâche ClickUp** » comprise. Sortie non nulle = rien n'est fini.
 set -euo pipefail
@@ -11,12 +12,30 @@ ROOT="$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"
 ICI="$(cd "$(dirname "$0")" && pwd)"
 CU="$ICI/../clickup/cu.sh"
 die() { echo "finir.sh : $*" >&2; exit 1; }
-# Environnement de déploiement GitHub à attendre après fusion (Vercel : « Production »). Vide : pas d'attente.
-PRODUCTION="Production"
+# Contexte du statut de commit publié par le déploiement de production (Vercel). Vide : pas d'attente.
+STATUT_PRODUCTION="Vercel"
 
 commenter() {  # commenter <id> <texte>
   sh "$CU" POST "/task/$1/comment" "$(python3 -c 'import json,sys; print(json.dumps({"comment_text":sys.argv[1],"notify_all":False}))' "$2")" >/dev/null \
     || echo "finir.sh : commentaire ClickUp non posté sur $1" >&2
+}
+
+attendre_production() {
+  local sha="$1" res="" i
+  [ -n "$STATUT_PRODUCTION" ] || return 0
+  echo "Déploiement « $STATUT_PRODUCTION » de ${sha}…"
+  for i in $(seq 1 90); do
+    res="$(gh api "repos/{owner}/{repo}/commits/$sha/status" \
+      --jq ".statuses[] | select(.context==\"$STATUT_PRODUCTION\") | \"\(.state) \(.target_url)\"")"
+    case "$res" in success*|failure*|error*) break ;; esac
+    sleep 10
+  done
+  case "$res" in
+    success*) echo "Production READY : ${res#* }" ;;
+    "") die "aucun statut « $STATUT_PRODUCTION » sur $sha au bout de 15 min : le dire tout de suite" ;;
+    pending*) die "déploiement toujours en cours au bout de 15 min : ${res#* }" ;;
+    *) die "déploiement en échec : $res" ;;
+  esac
 }
 
 attendre_checks() {  # attendre_checks <n°> : 0 vert, 1 rouge ; CI locale si Actions ne démarre pas
@@ -75,23 +94,11 @@ case "${1:-}" in
     echo "PR #$n fusionnée ($m)."
     git -C "$ROOT" pull -q --ff-only || echo "finir.sh : git pull --ff-only du clone principal refusé, le dire" >&2
     bash "$ICI/tache.sh" clean
-    if [ -n "$PRODUCTION" ]; then
-      echo "Déploiement « $PRODUCTION »…"
-      res=""
-      for i in $(seq 1 90); do
-        dep="$(gh api "repos/{owner}/{repo}/deployments?sha=$m&environment=$PRODUCTION" --jq '.[0].id // empty')"
-        if [ -n "$dep" ]; then
-          res="$(gh api "repos/{owner}/{repo}/deployments/$dep/statuses" --jq '.[0] | "\(.state) \(.target_url)"')"
-          case "$res" in success*|failure*|error*) break ;; esac
-        fi
-        sleep 10
-      done
-      case "$res" in
-        success*) echo "Production READY : ${res#* }" ;;
-        "") die "aucun déploiement « $PRODUCTION » vu au bout de 15 min pour $m : le dire tout de suite" ;;
-        *) die "déploiement en échec : $res" ;;
-      esac
-    fi
+    attendre_production "$m"
     ;;
-  *) sed -n '2,8p' "$0"; exit 1 ;;
+  production)
+    sha="${2:-}"; [[ "$sha" =~ ^[0-9a-f]{7,40}$ ]] || die "sha de commit attendu"
+    attendre_production "$sha"
+    ;;
+  *) sed -n '2,9p' "$0"; exit 1 ;;
 esac
