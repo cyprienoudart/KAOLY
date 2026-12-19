@@ -191,7 +191,7 @@ def rappels(X, taux):
         t["montant"] = round(t["montant"], 2)
         t["euros_attendus"] = round(t["euros_attendus"], 2)
     return dict(
-        titre="Rappels « tu as oublié » si Recette avait tourné depuis décembre 2024",
+        titre="Rappels « tu as oublié » si Weaver avait tourné depuis décembre 2024",
         methode=(f"Chaque jour de la période, les détecteurs de la file du jour sont rejoués sur les seules données "
                  f"datées de ce jour ou avant (un bon de Lyon n'existe qu'à sa date de saisie). Un rappel part le jour "
                  f"où un élément oublié franchit son seuil : bon non facturé à J+{cloture - PREAVIS_BON} (clôture de "

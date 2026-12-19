@@ -94,7 +94,7 @@ def rejeu(X, taux):
                         source="detecteurs.courbe_paiement")], nature="estimation"),
     ]
     return dict(
-        titre="Si Recette avait tourné depuis décembre 2024",
+        titre="Si Weaver avait tourné depuis décembre 2024",
         methode=("À la fin de chaque mois, la file est reconstruite avec les mêmes détecteurs que la file du jour, "
                  "sur les seules données datées de ce jour ou avant ; chaque élément compte au premier mois signalé. "
                  "« Jamais facturés » : bons toujours sans facture au 01/12/2026."),

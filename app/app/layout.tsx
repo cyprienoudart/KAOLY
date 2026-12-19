@@ -12,7 +12,7 @@ import type { Meta } from "@/lib/types";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Recette · Brévane Froid & Cuisine",
+  title: "Weaver · Brévane Froid & Cuisine",
   description: "La file des revenus à récupérer, preuve à l'appui.",
 };
 
@@ -51,7 +51,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <header className="border-b-2 border-encre bg-papier">
             <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-9 gap-y-2 px-4 py-4">
               <Link href="/" className="font-titre text-[1.35rem] font-extrabold uppercase">
-                Recette
+                Weaver
               </Link>
               <NavPrincipale />
               <span className="ml-auto flex items-center gap-3">

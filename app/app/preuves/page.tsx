@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 
 /** Every figure of the other pages has its proof here, one click away: what moved out of the home page and the right-hand page. */
 const SECTIONS = [
-  { id: "rejeu", titre: "Si Recette avait tourné" },
+  { id: "rejeu", titre: "Si Weaver avait tourné" },
   { id: "donnees", titre: "Ce que vos données prouvent" },
   { id: "encaissements", titre: "Encaissements attendus" },
   { id: "suivi", titre: "Suivi" },
