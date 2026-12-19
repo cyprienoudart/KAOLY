@@ -1,9 +1,11 @@
 import { consignesApprises, type EvenementType } from "./consignes";
 import { DonneesAbsentes, lireCroissance, lireRattrapage } from "./data";
 import { lister, redisOuNull } from "./journal";
-import type { Consigne } from "./types";
+import type { Consigne, EvenementMoteur } from "./types";
 
-async function evenementsOuRien(lire: () => Promise<{ evenements: EvenementType[] }>): Promise<EvenementType[]> {
+export type EvenementDecidable = EvenementType & Pick<EvenementMoteur, "euros_en_jeu">;
+
+async function evenementsOuRien(lire: () => Promise<{ evenements: EvenementDecidable[] }>): Promise<EvenementDecidable[]> {
   try {
     return (await lire()).evenements;
   } catch (e) {
@@ -12,7 +14,7 @@ async function evenementsOuRien(lire: () => Promise<{ evenements: EvenementType[
   }
 }
 
-export async function evenementsDecidables(): Promise<EvenementType[]> {
+export async function evenementsDecidables(): Promise<EvenementDecidable[]> {
   const [rattrapage, croissance] = await Promise.all([evenementsOuRien(lireRattrapage), evenementsOuRien(lireCroissance)]);
   return [...rattrapage, ...croissance];
 }

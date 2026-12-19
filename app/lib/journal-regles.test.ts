@@ -9,6 +9,7 @@ const FILE: ActionConnue[] = [
   { id: "CTX-1", type: "contentieux", montant: 5000 },
   { id: "REL-1", type: "relance", montant: 800 },
   { id: "REN-1", type: "renouvellement", montant: 1200 },
+  { id: "APP-1", type: "evenement", montant: null },
 ];
 const trouver = (id: string) => FILE.find((a) => a.id === id);
 const T = "2026-12-19T12:00:00.000Z";
@@ -91,4 +92,11 @@ test("an action keeps at most BROUILLONS_MAX drafts", () => {
   const j = journal(...Array.from({ length: BROUILLONS_MAX }, () => ({ action_id: "BON-1", decision: "brouillon" as const, payload: { objet: "o", corps: "c" } })));
   assert.equal(controler({ acteur: "x", action_id: "BON-1", decision: "brouillon", payload: { objet: "o", corps: "c" } }, trouver, j).ok, false);
   assert.equal(controler({ acteur: "x", action_id: "BON-1", decision: "brouillon", payload: { objet: "o", corps: "c" } }, trouver, j.slice(1)).ok, true);
+});
+
+test("a catch-up event without a proven amount is validated or set aside with a null amount", () => {
+  const v = controler({ acteur: "Marion", action_id: "APP-1", decision: "valider" }, trouver, []);
+  assert.ok(v.ok && v.demande.montant === null);
+  const e = controler({ acteur: "Marion", action_id: "APP-1", decision: "ecarter", motif: "déjà rappelé" }, trouver, []);
+  assert.ok(e.ok && e.demande.montant === null);
 });

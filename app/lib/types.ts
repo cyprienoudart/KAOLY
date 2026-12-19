@@ -289,12 +289,14 @@ export interface EvenementMoteur {
   poste: string;
   equipe: string;
   dossier: Dossier;
-  /** Computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
+  /** EUR excl. VAT, computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
   euros_en_jeu: number | null;
   euros_detail: { formule: string; sources: { fichier: string; ligne: number }[] } | null;
   /** Source line of the message itself; null for a pasted mail. */
   preuve: { fichier: string; ligne: number } | null;
-  llm: SortieLlm | null;
+  /** The LLM output with who produced it (data/moteur/lot.py writes the same two fields). */
+  llm: (SortieLlm & { fournisseur: string; modele: string }) | null;
+  /** null until the batch or a live run has checked the draft: shown as "non vérifié". */
   verification: Verification | null;
   pre_calcule: boolean;
 }
@@ -311,6 +313,7 @@ export interface Rattrapage {
   genere_le: string;
   date_reference: string;
   commande: string;
+  fournisseur: string | null;
   modele: string | null;
   prompt_hash: string | null;
   totaux: { par_poste: TotalPoste[]; par_type: { type_regle: string; nb: number; nb_chiffres: number; euros_en_jeu: number }[] };

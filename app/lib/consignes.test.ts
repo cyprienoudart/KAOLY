@@ -19,7 +19,7 @@ const entree = (seq: number, action_id: string, decision: EntreeStockee["decisio
 
 const evenements = [
   { id: "M-1", type_regle: "panne", llm: null },
-  { id: "M-2", type_regle: "demande_devis", llm: { type: "relance_intervention", urgence: 2, equipement: "", demande: "", brouillon: "", action_preparee: "" } },
+  { id: "M-2", type_regle: "demande_devis", llm: { type: "relance_intervention" } },
   { id: "P-1", type_regle: "proposition_contrat", llm: null },
 ];
 

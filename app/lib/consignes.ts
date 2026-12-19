@@ -1,9 +1,9 @@
 import type { EntreeStockee } from "./journal-chain";
-import type { Consigne, EvenementMoteur } from "./types";
+import type { Consigne, EvenementMoteur, SortieLlm } from "./types";
 
 export const CONSIGNES_MAX = 20;
 
-export type EvenementType = Pick<EvenementMoteur, "id" | "type_regle" | "llm">;
+export type EvenementType = Pick<EvenementMoteur, "id" | "type_regle"> & { llm: Pick<SortieLlm, "type"> | null };
 
 export const typeEvenement = (e: EvenementType): string | null => e.llm?.type ?? e.type_regle;
 
