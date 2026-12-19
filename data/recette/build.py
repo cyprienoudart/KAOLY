@@ -4,6 +4,7 @@ Run from the repository root:  python3 data/recette/build.py
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from datetime import datetime
@@ -26,6 +27,19 @@ from chiffrage import Couverture  # noqa: E402
 
 SORTIE = C.RACINE / "data" / "out" / "recette"
 COMMANDE = "python3 data/recette/build.py"
+ENTREES = ["data/raw"]
+
+
+def genere_le():
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=C.RACINE, capture_output=True, text=True, check=True,
+                              env={**os.environ, "TZ": "Europe/Paris"}).stdout.strip()
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        sys.exit("genere_le: shallow clone, the inputs' commit date is unknown; fetch the full history (fetch-depth: 0).")
+    date = git("log", "-1", "--date=format-local:%Y-%m-%dT%H:%M:%S", "--format=%cd", "--", *ENTREES)
+    if not date:
+        sys.exit(f"genere_le: no commit touches {' '.join(ENTREES)}; commit the inputs before building.")
+    return date
 
 
 def ecrire(nom, obj):
@@ -137,7 +151,7 @@ def main():
     ecrire("grille.json", G.grille_json(X["cat"]))
     ecrire("clients.json", clients_json(X))
     ecrire("meta.json", dict(
-        genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=D.REF.isoformat(),
+        genere_le=genere_le(), date_reference=D.REF.isoformat(),
         commande=COMMANDE, export_note=export.A_VALIDER,
         # Rates the app reuses to value a dictated bon exactly like detecteurs.euros_attendus.
         taux=dict(tva=r["tva"], paiement_bons=r["paiement_bons"]),

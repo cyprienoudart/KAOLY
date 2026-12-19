@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { dansFiltre, ONGLETS, SITES, type FiltreSite, type Onglet, type PageFile } from "@/lib/file";
-import { dateFr, euros, LIBELLE_TYPE } from "@/lib/format";
-import type { Action, ActionLegere, Evenement } from "@/lib/types";
+import { dateFr, euros, LIBELLE_TYPE, nombre } from "@/lib/format";
+import type { Action, ActionLegere, Constat, Evenement } from "@/lib/types";
 import { Gestes } from "./Gestes";
 import { ACTEUR_BUREAU, useRegistre } from "./Registre";
 
@@ -38,7 +38,7 @@ function telecharger(nom: string, contenu: string) {
   URL.revokeObjectURL(url);
 }
 
-export function FileDuJour({ donnees }: { donnees: PageFile }) {
+export function FileDuJour({ donnees, paiementApres180j }: { donnees: PageFile; paiementApres180j: Constat | null }) {
   const { etats, dictees, integrer, pret } = useRegistre();
   const [erreurExport, setErreurExport] = useState<string | null>(null);
   const { onglet, site, page, pages, total, comptes, lignes, exportables } = donnees;
@@ -109,7 +109,15 @@ export function FileDuJour({ donnees }: { donnees: PageFile }) {
       </div>
       {erreurExport && <p className="mt-2 text-sm text-vermillon">{erreurExport}</p>}
       {onglet === "contentieux" && (
-        <p className="mt-2 text-sm text-gris">Créances de plus de 180 jours : l’historique n’en a payé aucune. Décision attendue, pas d’encaissement compté.</p>
+        <p className="mt-2 text-sm text-gris">
+          Créances de plus de 180 jours : décision attendue, pas d’encaissement compté.
+          {paiementApres180j && (
+            <>
+              {" "}Historique mesuré : {nombre(paiementApres180j.chiffre)} {paiementApres180j.unite} payées ensuite. {paiementApres180j.definition}
+              {" "}Source : fuites.json, constat {paiementApres180j.id}.
+            </>
+          )}
+        </p>
       )}
 
       <table className="mt-2 w-full border-collapse text-sm">
