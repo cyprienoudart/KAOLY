@@ -4,7 +4,7 @@ import { cleRappel, debut, declenches, joursDuMois, lendemain, nouveaux, rappels
 import type { Rappel } from "./types.ts";
 
 const rappel = (action: string, date: string, euros_attendus: number) =>
-  ({ action, date, mois: date.slice(0, 7), euros_attendus }) as Rappel;
+  ({ id: `${action}@${date}`, action, date, mois: date.slice(0, 7), euros_attendus }) as Rappel;
 
 const tous = [
   rappel("BON-B", "2025-01-10", 50),
@@ -42,6 +42,6 @@ test("the clock runs day by day across months and stops after the last day", () 
   assert.equal(lendemain({ mois: "2025-01", jour: "2025-01-31" }, mois), null);
 });
 
-test("a reminder id tells apart two days of the same action", () => {
+test("the DOM id follows the unique reminder id, so two days of the same action differ", () => {
   assert.notEqual(cleRappel(rappel("BON-A", "2025-01-10", 1)), cleRappel(rappel("BON-A", "2025-02-10", 1)));
 });

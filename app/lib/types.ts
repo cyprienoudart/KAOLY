@@ -325,6 +325,8 @@ export interface Rattrapage {
 export type TypeRappel = "bon" | "relance" | "renouvellement";
 
 export interface Rappel {
+  /** Unique per reminder (action@date); `action` can come back from one term to the next. */
+  id: string;
   date: string;
   mois: string;
   type: TypeRappel;

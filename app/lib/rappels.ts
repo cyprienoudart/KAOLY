@@ -21,7 +21,7 @@ export function joursDuMois(mois: string): string[] {
 export function rappelsDuMois(rappels: Rappel[], mois: string): Rappel[] {
   return rappels
     .filter((r) => r.mois === mois)
-    .sort((x, y) => x.date.localeCompare(y.date) || y.euros_attendus - x.euros_attendus || x.action.localeCompare(y.action));
+    .sort((x, y) => x.date.localeCompare(y.date) || y.euros_attendus - x.euros_attendus || x.id.localeCompare(y.id));
 }
 
 /** Reminders already fired when the clock shows `jour`. */
@@ -49,5 +49,5 @@ export function lendemain(h: Horloge, mois: string[]): Horloge | null {
   return null;
 }
 
-/** Stable id of a reminder (an action can be reminded on several days). */
-export const cleRappel = (r: Pick<Rappel, "action" | "date">) => `rappel-${r.action}-${r.date}`;
+/** DOM id of a reminder, from its unique id in rappels.json (an action can be reminded on several days). */
+export const cleRappel = (r: Pick<Rappel, "id">) => `rappel-${r.id}`;
