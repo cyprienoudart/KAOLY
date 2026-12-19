@@ -203,6 +203,29 @@ def test_lot_refuse_un_playbook_aux_champs_differents(stock):
     assert appels == []
 
 
+def test_un_fait_des_regles_publiees_est_une_source():
+    action = "Passer le bon en P1 si le devis dépasse 20 000 €"
+    regles = V.faits("P1 : passage le jour même. Un devis de plus de 20 000 € HT passe par la présidente.")
+    assert not V.verifier(EVENEMENT, sortie(action_preparee=action), {POSTE})["ok"]
+    assert V.verifier(EVENEMENT, sortie(action_preparee=action), {POSTE}, regles)["ok"]
+    assert V.verifier(EVENEMENT, sortie(action_preparee="Passer en P4"), {POSTE}, regles)["rejets"] == [
+        "action_preparee : id P4 absent du dossier"]
+
+
+def test_lot_reverifie_le_cache_sans_rappeler_le_llm(stock):
+    action = "Ouvrir un bon P1"
+    appel, appels = appel_factice([json.dumps(sortie(action_preparee=action))] * 2)
+    lot.executer(stock, SOURCE, appel, {POSTE})
+    out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
+    assert not out["evenements"][0]["verification"]["ok"]
+    out["evenements"][0]["llm"] = {**sortie(), **SOURCE}
+    (stock / "rattrapage.json").write_text(json.dumps(out), encoding="utf-8")
+    lot.executer(stock, SOURCE, appel, {POSTE})
+    out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
+    assert len(appels) == 2
+    assert out["evenements"][0]["verification"]["ok"] and not out["evenements"][1]["verification"]["ok"]
+
+
 def test_euros_en_jeu_est_un_fait():
     ev = {**EVENEMENT, "euros_en_jeu": 2280.0}
     assert V.verifier(ev, sortie(brouillon="Montant en jeu : 2 280 €"), {POSTE})["ok"]
