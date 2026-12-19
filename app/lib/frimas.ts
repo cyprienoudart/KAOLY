@@ -62,9 +62,9 @@ export const REPLIQUES: Page[] = [
 
 /** Typewriter pace: a pause after punctuation so the sentence breathes like speech. */
 export function delaiApres(caractere: string): number {
-  if (".!?…".includes(caractere)) return 220;
-  if (",;:".includes(caractere)) return 120;
-  return 24;
+  if (".!?…".includes(caractere)) return 70;
+  if (",;:".includes(caractere)) return 36;
+  return 7;
 }
 
 /** How far back Frimas looks for reminders that fired and are still open: the week up to the reference day. */
@@ -144,4 +144,38 @@ export function sceneValide(d: Decide): Page[] {
 /** After a Valider whose item the data does not describe: the decision is in the journal, the amount is not told. */
 export function sceneValideSansDetail(message: string): Page[] {
   return [{ texte: `Validé, inscrit au journal. Je ne retrouve pas le détail : ${message}`, humeur: "surpris" }];
+}
+
+/** An open item of the day's queue, as the page suggestions need it. */
+export type Piste = { id: string; client: string; montant: number; base: "HT" | "TTC" };
+
+/** The largest open items of the queue, largest first, leaving out those already decided in the journal. */
+export function plusGros(actions: Piste[], decides: Set<string>, n = 3): Piste[] {
+  return actions.filter((a) => !decides.has(a.id)).sort((x, y) => y.montant - x.montant || x.id.localeCompare(y.id)).slice(0, n);
+}
+
+const ouvrir = (p: Piste): Choix => ({ libelle: `${p.client} · ${montantBase(p.montant, p.base)}`, href: `/action/${encodeURIComponent(p.id)}` });
+
+/**
+ * What Frimas offers on each page: a short line whose choices are the page's own useful actions, built from the
+ * day's open items. A page that is not in the table gets nothing.
+ */
+export const PROPOSITIONS: Record<string, (pistes: Piste[]) => Page | null> = {
+  "/": (pistes) =>
+    pistes.length === 0
+      ? null
+      : { texte: "Par où commencer ? Le plus gros dossier du jour, ou toute la file.", humeur: "neutre", choix: [ouvrir(pistes[0]), { libelle: "Ouvrir la file du jour", href: "/file" }] },
+  "/file": (pistes) =>
+    pistes.length === 0
+      ? null
+      : { texte: `Les ${enLettres(pistes.length).toLowerCase()} plus gros de la file, à relire puis valider :`, humeur: "neutre", choix: pistes.map(ouvrir) },
+  "/bras-droit": (pistes) =>
+    pistes.length === 0 ? null : { texte: "Je commencerais par celui-ci, c'est le plus gros :", humeur: "neutre", choix: [ouvrir(pistes[0])] },
+  "/terrain": () => ({ texte: "Dictez le bon au micro : je remplis la fiche, vous relisez avant d'envoyer.", humeur: "joie", choix: [{ libelle: "Dicter un bon", href: "/terrain" }] }),
+};
+
+/** The suggestion scene for a path, or none. */
+export function propositionPour(chemin: string, pistes: Piste[]): Page[] {
+  const page = PROPOSITIONS[chemin]?.(pistes);
+  return page ? [{ ...page, choix: [...(page.choix ?? []), { libelle: "Plus tard" }] }] : [];
 }

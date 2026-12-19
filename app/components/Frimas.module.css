@@ -327,10 +327,47 @@
   50% { transform: translateY(4px); }
 }
 
+/* "Masquer Frimas", and the small tab that brings it back. */
+.masquer {
+  margin-right: auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.masquer:hover,
+.masquer:focus-visible {
+  color: #fff;
+}
+.onglet {
+  position: fixed;
+  right: 0;
+  bottom: 120px;
+  z-index: 50;
+  width: 34px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: #2f7be0;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.onglet .badge {
+  top: -8px;
+  left: -8px;
+}
+
 /* ---------- Phone ----------
    Same breakpoint as the bottom tab bar (Tailwind md, 768 px): everything sits above that bar, never on it
    (its height: min-h-14 links, a 2 px top rule and the safe area). At rest, only a sliver of Frimas peeks out. */
 @media (max-width: 767px) {
+  .onglet {
+    bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom) + 24px);
+  }
   .bete,
   .boite {
     --frimas-sol: calc(3.5rem + 2px + env(safe-area-inset-bottom));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decouper, delaiApres, montantBase, oublisDuJour, PAGE_MAX, sceneBriefing, sceneOublis, sceneValide, versOubli } from "./frimas.ts";
+import { decouper, delaiApres, montantBase, oublisDuJour, PAGE_MAX, plusGros, propositionPour, PROPOSITIONS, sceneBriefing, sceneOublis, sceneValide, versOubli } from "./frimas.ts";
 import type { Rappel } from "./types.ts";
 
 const rappel = (id: string, date: string, action: string, montant: number, base: "HT" | "TTC", client: string) =>
@@ -74,4 +74,31 @@ test("after a Valider: the amount with its base and the customer, or no amount w
   assert.equal(sceneValide({ client: null, montant: 120, base: "HT" })[0].texte.replace(/\s/g, " "), "Et voilà, 120,00 € HT, inscrit au journal.");
   const [sans] = sceneValide({ client: "Primeur Express Bis 92", montant: null, base: "HT" });
   assert.equal(sans.texte, "Et voilà, validé pour Primeur Express Bis 92, inscrit au journal (aucun montant prouvé).");
+});
+
+test("the typewriter is fast: a page of the box types in well under two seconds", () => {
+  const page = "a".repeat(PAGE_MAX - 10) + ". Fin, la suite.";
+  const total = [...page].reduce((t, c) => t + delaiApres(c), 0);
+  assert.ok(total < 1500, String(total));
+});
+
+test("page suggestions: the largest open items, decided ones left out, links to their action", () => {
+  const actions = [
+    { id: "A", client: "Petit", montant: 100, base: "HT" as const },
+    { id: "B", client: "Gros TTC", montant: 9000, base: "TTC" as const },
+    { id: "C", client: "Décidé", montant: 50000, base: "HT" as const },
+    { id: "D", client: "Moyen", montant: 2000, base: "HT" as const },
+    { id: "E", client: "Mini", montant: 10, base: "HT" as const },
+  ];
+  const pistes = plusGros(actions, new Set(["C"]));
+  assert.deepEqual(pistes.map((p) => p.id), ["B", "D", "A"]);
+  const [file] = propositionPour("/file", pistes);
+  assert.match(file.texte, /trois plus gros/);
+  assert.deepEqual(file.choix?.map((c) => c.href), ["/action/B", "/action/D", "/action/A", undefined]);
+  assert.equal(file.choix?.[0].libelle.replace(/\s/g, " "), "Gros TTC · 9 000,00 € TTC");
+  assert.equal(propositionPour("/bras-droit", pistes)[0].choix?.[0].href, "/action/B");
+  assert.equal(propositionPour("/terrain", [])[0].choix?.[0].href, "/terrain");
+  assert.deepEqual(propositionPour("/file", []), []);
+  assert.deepEqual(propositionPour("/journal", pistes), []);
+  assert.ok(Object.keys(PROPOSITIONS).every((k) => k.startsWith("/")));
 });

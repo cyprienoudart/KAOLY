@@ -1,11 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ReponseOublis } from "@/app/api/frimas/route";
 import type { ReponseBriefing } from "@/lib/briefing";
 import {
   delaiApres,
+  plusGros,
+  propositionPour,
   REPLIQUES,
   sceneBriefing,
   sceneErreur,
@@ -15,6 +18,7 @@ import {
   type Decide,
   type Humeur,
   type Page,
+  type Piste,
 } from "@/lib/frimas";
 import { useRegistre } from "./Registre";
 import s from "./Frimas.module.css";
@@ -24,6 +28,8 @@ type Etat = "cache" | "guette" | "dehors";
 /** Once seen in this tab, the brief and the forgotten items wait behind the badge instead of opening on every reload. */
 const VU = "frimas-briefing-vu";
 const VU_OUBLIS = "frimas-oublis-vu";
+/** "Masquer" keeps Frimas hidden in this tab until its tab is clicked again. */
+const MASQUE = "frimas-masque";
 /** How long the short "and there you go" line stays once typed, before Frimas goes back by itself. */
 const JOIE_MS = 3200;
 
@@ -50,7 +56,19 @@ export function Frimas() {
   const replique = useRef(0);
   /** True while a bubble is open or about to open: new scenes then wait behind the badge. */
   const occupe = useRef(false);
-  const { pret, evenements } = useRegistre();
+  const { pret, evenements, etats } = useRegistre();
+  const chemin = usePathname();
+  const [pistes, setPistes] = useState<Piste[]>([]);
+  const [masque, setMasque] = useState(false);
+  /** The page whose suggestion was already opened: it does not come back on that page. */
+  const [proposeVu, setProposeVu] = useState<string | null>(null);
+  // Each page's useful actions wait quietly behind the badge, never as a bubble on navigation.
+  const proposition = useMemo(
+    () => (proposeVu === chemin ? [] : propositionPour(chemin, plusGros(pistes, new Set(etats.keys())))),
+    [chemin, pistes, etats, proposeVu],
+  );
+  const enAttente = file.length + (proposition.length > 0 ? 1 : 0);
+  const masqueRef = useRef(false);
   const vus = useRef<number | null>(null);
   const bete = useRef<HTMLButtonElement>(null);
   const boite = useRef<HTMLElement>(null);
@@ -83,7 +101,7 @@ export function Frimas() {
   /** Tells a scene now, or queues it behind the badge when a bubble is already open. */
   const annoncer = useCallback(
     (sc: Scene) => {
-      if (occupe.current) setFile((f) => [...f, sc]);
+      if (occupe.current || masqueRef.current) setFile((f) => [...f, sc]);
       else sortir(sc);
     },
     [sortir],
@@ -105,7 +123,7 @@ export function Frimas() {
         const sc = { pages, garder: true };
         if (sessionStorage.getItem(VU) === "1") return setFile((f) => [sc, ...f]);
         sessionStorage.setItem(VU, "1");
-        if (occupe.current) return setFile((f) => [sc, ...f]);
+        if (occupe.current || masqueRef.current) return setFile((f) => [sc, ...f]);
         occupe.current = true;
         minuteries.push(window.setTimeout(() => sortir(sc), 1200));
       });
@@ -122,6 +140,7 @@ export function Frimas() {
       .then(async (r) => {
         const corps = await r.json();
         if (!r.ok) throw new Error(corps.erreur ?? `HTTP ${r.status}`);
+        setPistes((corps as ReponseOublis).pistes);
         return sceneOublis((corps as ReponseOublis).oublis);
       })
       .catch((e: Error) => sceneErreur(e.message))
@@ -153,11 +172,20 @@ export function Frimas() {
       })
       .catch((e: Error) => sceneValideSansDetail(e.message))
       .then((pages) => {
+        if (masqueRef.current) return;
         const avant = sceneRef.current;
         if (occupe.current && avant?.garder) setFile((f) => [avant, ...f]);
         sortir({ pages, garder: false });
       });
   }, [pret, evenements, sortir]);
+
+  // Hidden in this tab by "Masquer": stays hidden on reload until its tab is clicked.
+  useEffect(() => {
+    if (sessionStorage.getItem(MASQUE) !== "1") return;
+    masqueRef.current = true;
+    const t = window.setTimeout(() => setMasque(true), 0);
+    return () => clearTimeout(t);
+  }, []);
 
   // Typewriter.
   useEffect(() => {
@@ -267,6 +295,21 @@ export function Frimas() {
     return () => window.removeEventListener("keydown", clavier);
   }, [ouverte, avancer, plusTard]);
 
+  function masquer() {
+    if (scene?.garder) setFile((f) => [scene, ...f]);
+    rentrer();
+    masqueRef.current = true;
+    setMasque(true);
+    sessionStorage.setItem(MASQUE, "1");
+  }
+
+  function revenir() {
+    masqueRef.current = false;
+    setMasque(false);
+    sessionStorage.removeItem(MASQUE);
+    setEtat("guette");
+  }
+
   function toucher() {
     if (!mouvementReduit()) setSecoue((n) => n + 1);
     setTouche("surpris");
@@ -277,6 +320,9 @@ export function Frimas() {
     if (suivant) {
       setFile(reste);
       sortir(suivant);
+    } else if (proposition.length) {
+      setProposeVu(chemin);
+      sortir({ pages: proposition, garder: false });
     } else {
       sortir({ pages: [REPLIQUES[replique.current % REPLIQUES.length]], garder: false });
       replique.current++;
@@ -293,15 +339,15 @@ export function Frimas() {
         ref={bete}
         type="button"
         className={`${s.bete} ${cligne ? s.cligne : ""} ${parle ? s.parle : ""}`}
-        data-etat={etat}
+        data-etat={masque ? "cache" : etat}
         data-humeur={humeur}
         onClick={toucher}
-        tabIndex={etat === "cache" ? -1 : 0}
-        aria-hidden={etat === "cache"}
-        aria-label={file.length ? `Frimas, votre bras droit : ${file.length} message${file.length > 1 ? "s" : ""} en attente` : "Frimas, votre bras droit"}
+        tabIndex={etat === "cache" || masque ? -1 : 0}
+        aria-hidden={etat === "cache" || masque}
+        aria-label={enAttente ? `Frimas, votre bras droit : ${enAttente} message${enAttente > 1 ? "s" : ""} en attente` : "Frimas, votre bras droit"}
       >
         <span key={`s${secoue}`} className={`${s.corps} ${secoue ? s.secoue : ""}`}>
-          {file.length > 0 && <span className={s.badge}>{file.length}</span>}
+          {enAttente > 0 && <span className={s.badge}>{enAttente}</span>}
           <svg viewBox="0 0 220 240" aria-hidden="true">
             <g className={s.respire}>
               {/* legs gripping the edge of the screen */}
@@ -354,6 +400,12 @@ export function Frimas() {
         </span>
       </button>
 
+      {masque && (
+        <button type="button" className={s.onglet} onClick={revenir} aria-label={`Rappeler Frimas${enAttente ? ` : ${enAttente} message${enAttente > 1 ? "s" : ""} en attente` : ""}`}>
+          F{enAttente > 0 && <span className={s.badge}>{enAttente}</span>}
+        </button>
+      )}
+
       <section ref={boite} className={`${s.boite} ${ouverte ? s.la : ""}`} aria-label="Frimas, votre bras droit" aria-hidden={!ouverte} onClick={avancer}>
         <p className={s.plaque}>
           FRIMAS <small>votre bras droit</small>
@@ -383,6 +435,9 @@ export function Frimas() {
           </ul>
         )}
         <div className={s.pied}>
+          <button type="button" className={s.masquer} onClick={(e) => (e.stopPropagation(), masquer())} tabIndex={ouverte ? 0 : -1}>
+            Masquer Frimas
+          </button>
           <span className="chiffre">
             {page + 1} / {scene?.pages.length ?? 1}
           </span>
