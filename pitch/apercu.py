@@ -16,7 +16,22 @@ PDF = PITCH / "apercu.pdf"
 CAPTURE = PITCH / "apercu-coulisses.png"
 CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 MOIS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-VERT, ROUGE, BLEU, VIOLET, GRIS = "#15803d", "#b91c1c", "#1d4ed8", "#6d28d9", "#94a3b8"
+GLOBALS = RACINE / "app" / "app" / "globals.css"
+FRIMAS = RACINE / "app" / "components" / "Frimas.tsx"
+POLICE = RACINE / "app" / "node_modules" / "@fontsource-variable" / "archivo" / "files" / "archivo-latin-wdth-normal.woff2"
+
+
+def palette():
+    jetons = dict(re.findall(r"--color-([a-z]+):\s*(#[0-9a-fA-F]{6});", GLOBALS.read_text(encoding="utf-8")))
+    corps = re.search(r'<circle cx="146" cy="144" r="84" fill="(#[0-9A-Fa-f]{6})"', FRIMAS.read_text(encoding="utf-8"))
+    if corps is None:
+        raise ValueError("couleur du corps de Frimas introuvable dans app/components/Frimas.tsx")
+    jetons["frimas"] = corps.group(1)
+    return jetons
+
+
+T = palette()
+VERT, ROUGE, BLEU, VIOLET, GRIS = T["billet"], T["vermillon"], T["froid"], T["frimas"], T["filet"]
 
 
 def lire(relatif):
@@ -154,7 +169,7 @@ def valeurs():
 CSS = """
 @page{size:A4;margin:14mm 14mm 12mm}
 *{box-sizing:border-box}
-body{margin:0;color:#0f172a;font:10.2pt/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+body{margin:0;color:var(--encre);font:10.2pt/1.45 "Archivo",Arial,sans-serif;
 -webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{max-width:182mm;margin:0 auto}
 .page{break-after:page}
@@ -163,25 +178,25 @@ h1{font-size:25pt;line-height:1.05;margin:0 0 4px;letter-spacing:-.02em}
 h2{font-size:14pt;margin:14px 0 6px;letter-spacing:-.01em}
 h3{font-size:11pt;margin:0 0 4px}
 p{margin:0 0 7px}
-.mute{color:#5b6475}
-.kicker{font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6d28d9;margin:0 0 6px}
-.lead{font-size:11.5pt;color:#334155;margin:6px 0 12px}
+.mute{color:var(--gris)}
+.kicker{font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--froid);margin:0 0 6px}
+.lead{font-size:11.5pt;color:var(--encre);margin:6px 0 12px}
 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
-.tile{border:1px solid #e3e8ef;border-radius:8px;padding:8px 10px;background:#f8fafc}
+.tile{border:1px solid var(--filet);border-radius:8px;padding:8px 10px;background:var(--papier)}
 .tile b{display:block;font-size:16pt;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.tile span{font-size:8.6pt;color:#475569;display:block;margin-top:3px}
-.bad b{color:#b91c1c}
+.tile span{font-size:8.6pt;color:var(--gris);display:block;margin-top:3px}
+.bad b{color:var(--vermillon)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
-.box{border:1px solid #e3e8ef;border-radius:8px;padding:10px 12px}
+.box{border:1px solid var(--filet);border-radius:8px;padding:10px 12px}
 .graphe{width:100%;height:auto;display:block;margin:4px 0}
-.graphe .lab{font-size:9.5px;font-weight:600;fill:#0f172a}
-.graphe .sm{font-size:8px;fill:#475569}
-.graphe .b{font-weight:700;fill:#0f172a}
-.legende{font-size:8pt;color:#475569;display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 0}
+.graphe .lab{font-size:9.5px;font-weight:600;fill:var(--encre)}
+.graphe .sm{font-size:8px;fill:var(--gris)}
+.graphe .b{font-weight:700;fill:var(--encre)}
+.legende{font-size:8pt;color:var(--gris);display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 0}
 .legende i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
-.src{font-size:7.6pt;color:#64748b;margin:4px 0 0}
+.src{font-size:7.6pt;color:var(--gris);margin:4px 0 0}
 .phases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
-.phase{border-radius:8px;padding:10px 12px;border-top:4px solid var(--c);background:#f8fafc}
+.phase{border-radius:8px;padding:10px 12px;border-top:4px solid var(--c);background:var(--papier)}
 .phase .num{font-size:8.5pt;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.08em}
 .phase b.big{display:block;font-size:14pt;margin:4px 0 2px;font-variant-numeric:tabular-nums}
 .phase ul{margin:6px 0 0;padding-left:16px;font-size:9pt}
@@ -190,15 +205,23 @@ p{margin:0 0 7px}
 .rule b{display:block;font-size:12.5pt}
 .rule span{font-size:8.8pt;opacity:.95}
 figure{margin:6px 0}
-figure img{width:100%;display:block;border:1px solid #e3e8ef;border-radius:6px}
-figcaption{font-size:8pt;color:#64748b;margin-top:3px}
+figure img{width:100%;display:block;border:1px solid var(--filet);border-radius:6px}
+figcaption{font-size:8pt;color:var(--gris);margin-top:3px}
 .offer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
-.offer div{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;padding:8px 10px}
-.offer b{display:block;font-size:14pt;color:#15803d}
-.offer span{font-size:8.6pt;color:#334155}
+.offer div{border:1px solid var(--filet);background:var(--papier);border-radius:8px;padding:8px 10px}
+.offer b{display:block;font-size:14pt;color:var(--billet)}
+.offer span{font-size:8.6pt;color:var(--encre)}
 ul.tight{margin:4px 0 8px;padding-left:16px}
 ul.tight li{margin:2px 0}
-footer{font-size:7.6pt;color:#64748b;border-top:1px solid #e3e8ef;padding-top:5px;margin-top:10px}
+footer{font-size:7.6pt;color:var(--gris);border-top:1px solid var(--filet);padding-top:5px;margin-top:10px}
+h1,h2,h3,.tile b,.phase b.big,.offer b,.rule b,.kicker,.phase .num{font-stretch:125%;font-weight:800}
+.tile b,.phase b.big,.offer b,.graphe text{font-variant-numeric:tabular-nums}
+.graphe text{font-family:"Archivo",Arial,sans-serif}
+.entete{display:grid;grid-template-columns:1fr 34mm;gap:10px;align-items:center}
+.entete img{width:100%}
+.frimas-bulle{display:grid;grid-template-columns:15mm 1fr;gap:10px;align-items:center;background:var(--jaune);
+border-radius:10px;padding:5px 12px;margin:6px 0}
+.frimas-bulle img{width:100%}
 """
 
 
@@ -234,17 +257,21 @@ def page(v):
                                           ("relances", "smarter dunning", VIOLET)])
     premier, dernier = treso["mois"][0]["mois"], treso["mois"][-1]["mois"]
 
+    racine_css = ":root{" + "".join(f"--{k}:{c};" for k, c in T.items()) + "}"
+    police = ("@font-face{font-family:Archivo;font-style:normal;font-weight:100 900;font-stretch:62% 125%;"
+              f"src:url({os.path.relpath(POLICE, PITCH)}) format('woff2')}}")
     return f"""<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><title>Weaver, overview</title><style>{CSS}</style></head>
+<html lang="en"><head><meta charset="utf-8"><title>Weaver, overview</title><style>{police}{racine_css}{CSS}</style></head>
 <body><main>
 
 <section class="page">
 <p class="kicker">KAOLY · Overview · {e(meta["date_reference"])}</p>
-<h1>Weaver, the right hand of a cold-chain SME</h1>
+<div class="entete"><div><h1>Weaver, the right hand of a cold-chain SME</h1>
 <p class="lead">Brévane Froid &amp; Cuisine services commercial refrigeration in Paris and Lyon and is under court
 safeguard. Weaver reads its own exports every morning and hands each person the next action worth money, with its
 amount, its proof and a one-click decision. No new software to learn, no hire, no investment above the court's
-{keur_rond(PRIX["seuil_tribunal"])} threshold.</p>
+{keur_rond(PRIX["seuil_tribunal"])} threshold.</p></div>
+<img src="frimas.svg" alt="Frimas, Weaver's mascot"></div>
 
 <h2>The problem, measured in Brévane's own data</h2>
 <p>We read {n(nb_sources)} raw files ({n(enregistrements)} records: invoices, interventions, contracts, mails, calls,
@@ -356,12 +383,15 @@ administrator's written consent. Full offer: pitch/offre.html.</p>
 </div>
 
 <h2>How AI built it, and how AI runs it</h2>
-<figure><img src="agent-built.png" alt="How AI built Weaver" style="max-height:58mm;object-fit:contain">
+<figure><img src="agent-built.png" alt="How AI built Weaver" style="max-height:48mm;object-fit:contain">
 <figcaption>Built: one orchestrator, parallel agent sessions, one task, one branch, one pull request, merged on
 green checks.</figcaption></figure>
 <figure><img src="agent-run.png" alt="How Weaver runs">
 <figcaption>Run: Brévane's exports, the rules, the AI drafts, the human decision.</figcaption></figure>
 
+<div class="frimas-bulle"><img src="frimas.svg" alt="Frimas">
+<p style="margin:0"><b>Frimas</b>, the blue spider on every screen, tells each person what they forgot today and
+cheers each signed action with its amount and customer.</p></div>
 <h2>Beyond Brévane</h2>
 <ul class="tight">
 <li>Every multi-site field-service SME (refrigeration, HVAC, lifts, fire safety) runs the same three exports:
@@ -389,6 +419,8 @@ def chrome(*args):
 
 
 def main():
+    if not POLICE.is_file():
+        raise FileNotFoundError(f"{POLICE.relative_to(RACINE)} absent : la police Archivo vient des dépendances de app/")
     chrome(f"--screenshot={CAPTURE}", "--window-size=1120,700", "--force-device-scale-factor=1",
            (PITCH / "coulisses.html").as_uri())
     ecrire(HTML, page(valeurs()))
