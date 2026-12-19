@@ -1,0 +1,89 @@
+"""Cash projection 2027-01 -> 2027-06 per lever (ESTIMATION), rates measured on the history.
+
+- relances: for each queued reminder (31-180 days past due), the monthly payment curve of historical
+  invoices still unpaid at the start of the same age band (detecteurs.courbe_paiement). Reminders
+  are assumed sent at the end of December 2026, so month 1 = January 2027.
+- contentieux (> 180 days): not projected — no such invoice was ever paid in the history.
+- bons: invoices assumed issued on 2026-12-15; paid along the observed delay invoice -> payment of the
+  site's intervention invoices (unpaid ones count as never paid). Amount TTC.
+- renouvellements: signed with the observed renewal rate of express contracts that received a proposal,
+  invoiced the day after the term, paid along the observed delay of contract invoices. Amount TTC.
+"""
+from datetime import date, timedelta
+
+import detecteurs as D
+
+MOIS = [f"2027-{m:02d}" for m in range(1, 7)]
+EMISSION_BONS = date(2026, 12, 15)
+
+
+def mois_de(d):
+    return f"{d.year}-{d.month:02d}"
+
+
+def ventiler(montant, emission, delais, n_obs, mois, levier):
+    for d in delais:
+        m = mois_de(emission + timedelta(days=d))
+        if m in mois:
+            mois[m][levier] += montant / n_obs
+
+
+def tresorerie(X, ctx, acts):
+    facts, tva, r = X["facts"], X["tva"], ctx["taux"]
+    mois = {k: dict(mois=k, relances=0.0, bons=0.0, renouvellements=0.0) for k in MOIS}
+    hyp = []
+
+    courbes, sans_par = {}, {}
+    for t in D.TRANCHES:
+        avec, n1 = D.courbe_paiement(facts, t, avec_relance=True)
+        sans, n0 = D.courbe_paiement(facts, t, avec_relance=False)
+        tout, n = D.courbe_paiement(facts, t)
+        courbes[t], sans_par[t] = tout, sans
+        hyp.append(dict(levier="relances" if t < D.SEUIL_CONTENTIEUX else "contentieux", taux=round(sum(tout), 3),
+                        justification=(f"Factures historiques encore impayées {t} j après échéance ({n}) : "
+                                       f"{100 * sum(tout):.1f} % payées dans les 6 mois suivants ; relancées "
+                                       f"{100 * sum(avec):.1f} % ({n1}), sans relance enregistrée {100 * sum(sans):.1f} % ({n0}).")))
+    rel_by_id = {f"REL-{f['numero']}": f for f in ctx["rel"]}
+    gain = du = 0.0
+    for a in acts:
+        if a["type"] != "relance":
+            continue
+        t = D.tranche(D.retard(rel_by_id[a["id"]]))
+        du += a["montant"]
+        gain += a["montant"] * (sum(courbes[t]) - sum(sans_par[t]))
+        for k, m in enumerate(MOIS):
+            mois[m]["relances"] += a["montant"] * courbes[t][k]
+    hyp.append(dict(levier="relances (écart relancées − non relancées)", taux=round(gain / du, 3) if du else 0.0,
+                    justification=(f"Mois 1 après la relance = janvier 2027. Écart mesuré appliqué à la file : "
+                                   f"{gain:.0f} € TTC sur {du:.0f} € dus ; la colonne « relances » est le cash attendu de "
+                                   "ces factures, qui serait en grande partie encaissé sans relance.")))
+
+    for site in ("Paris", "Lyon"):
+        delais, n = D.delais_paiement(facts, {"intervention"}, site)
+        hyp.append(dict(levier="bons", taux=round(len(delais) / n, 3),
+                        justification=(f"{site} : factures d'intervention émises le {EMISSION_BONS:%d/%m/%Y} (hypothèse), "
+                                       f"payées selon le délai observé sur {n} factures d'intervention du site "
+                                       f"({100 * len(delais) / n:.1f} % payées).")))
+        for a in acts:
+            if a["type"] == "bon" and a["site"] == site:
+                ventiler(a["montant"] * (1 + tva), EMISSION_BONS, delais, n, mois, "bons")
+
+    taux_ren = 1 - r["perte_avec"]
+    delais, n = D.delais_paiement(facts, {"contrat"})
+    hyp.append(dict(levier="renouvellements", taux=round(taux_ren, 3),
+                    justification=(f"Taux de renouvellement observé des contrats exprès arrivés à terme qui ont reçu une "
+                                   f"proposition : {100 * taux_ren:.1f} % ({r['perte'][True][1]} contrats). Facture émise le "
+                                   f"lendemain du terme, payée selon le délai observé sur {n} factures de contrat. Montant TTC.")))
+    for a in acts:
+        if a["type"] == "renouvellement":
+            emission = date.fromisoformat(a["date_limite"]) + timedelta(days=1)
+            ventiler(a["montant"] * (1 + tva) * taux_ren, emission, delais, n, mois, "renouvellements")
+
+    hyp.append(dict(levier="tous", taux=round(tva, 3),
+                    justification=f"TVA mesurée sur les factures Paris (TVA / HT le plus fréquent) : {100 * tva:g} %."))
+    for m in mois.values():
+        for k in ("relances", "bons", "renouvellements"):
+            m[k] = round(m[k], 2)
+    return dict(hypotheses=hyp, mois=list(mois.values()), nature="estimation",
+                note=("Estimation, pas une mesure : encaissements attendus si toute la file du 01/12/2026 est traitée "
+                      "en décembre. Les contentieux (> 180 j) ne sont pas projetés : l'historique n'en paie aucun."))

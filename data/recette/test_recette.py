@@ -1,0 +1,168 @@
+"""Tests of the Recette pipeline (pytest only, standard library otherwise)."""
+import csv
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import build  # noqa: E402
+import charge as C  # noqa: E402
+import detecteurs as D  # noqa: E402
+import grille as G  # noqa: E402
+import rejeu as RJ  # noqa: E402
+from chiffrage import chiffrer, total  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def file():
+    X = build.charger()
+    acts, ctx = build.file_actions(X)
+    return X, {a["id"]: a for a in acts}, ctx
+
+
+def test_tranches_anciennete():
+    assert D.tranche(31) == 30 and D.tranche(120) == 90 and D.tranche(181) == D.SEUIL_CONTENTIEUX
+
+
+def test_nombre_fr():
+    assert C.nombre_fr("1 140,00") == 1140.0
+    assert C.nombre_fr("1\u202f140,5") == 1140.5
+    assert C.nombre_fr("1\u00a0368,00") == 1368.0
+    assert C.nombre_fr("-69,00") == -69.0
+    assert C.nombre_fr("320.0") == 320.0
+    assert C.nombre_fr("") is None
+    with pytest.raises(ValueError):
+        C.nombre_fr("abc")
+
+
+def test_dates_et_durees():
+    assert C.date_fr("15/01/25") == date(2025, 1, 15)
+    assert C.date_fr("02/12/2024 08:20") == date(2024, 12, 2)
+    assert C.duree_min("1h16") == 76
+    assert C.duree_min("0h34") == 34
+
+
+def test_regle_42_jours():
+    cloture = G.conditions_contrats()["cloture_jours"]
+    assert cloture == 42
+    assert D.dans_fenetre(D.REF - timedelta(days=42), cloture)
+    assert not D.dans_fenetre(D.REF - timedelta(days=43), cloture)
+    assert not D.dans_fenetre(D.REF + timedelta(days=1), cloture)
+
+
+def test_grille_parsee():
+    g = G.grille_tarifaire()
+    assert g["Lyon"]["deplacement"] == 69 and g["Paris"]["main_oeuvre_h"] == 92
+    assert g["Lyon"]["pas_min"] == 30 and g["Lyon"]["minimum_min"] == 60
+
+
+def test_chiffrage_hors_contrat():
+    g, cond = G.grille_tarifaire(), G.conditions_contrats()
+    v = dict(site="Lyon", type="depannage", statut="terminee", minutes=149)
+    lignes = chiffrer(v, None, g, cond, [], {})
+    assert total(lignes) == 69 + 2.5 * 86
+    assert total(chiffrer(v, "Confort", g, cond, [], {})) == 0
+    retour = dict(v, type="revisite", minutes=20)
+    assert total(chiffrer(retour, None, g, cond, [], {})) == 86  # one-hour minimum, no travel
+
+
+def _facture(**kw):
+    base = dict(site="Lyon", numero="X", date=date(2026, 1, 1), echeance=date(2026, 2, 1), reglement=None,
+                ttc=100.0, relances=0.0)
+    base.update(kw)
+    return base
+
+
+def test_exclusion_factures_contestees():
+    ech = D.REF - timedelta(days=60)
+    f_ok, f_tort = _facture(numero="A", echeance=ech), _facture(numero="B", echeance=ech)
+    f_relancee = _facture(numero="C", relances=2.0, echeance=ech)
+    f_payee = _facture(numero="D", echeance=ech, reglement=D.REF - timedelta(days=1))
+    f_recente = _facture(numero="E", echeance=D.REF - timedelta(days=10))
+    f_vieille = _facture(numero="F", echeance=D.REF - timedelta(days=200), relances=3.0)
+    toutes = [f_ok, f_tort, f_relancee, f_payee, f_recente, f_vieille]
+    assert [f["numero"] for f in D.echues_sans_relance(toutes, {"B": 50.0})] == ["A"]
+    assert [f["numero"] for f in D.contentieux(toutes, {"B": 50.0})] == ["F"]
+
+
+def _ligne_brute(p):
+    with open(C.RACINE / p["fichier"], encoding="utf-8") as f:
+        return list(csv.reader(f))[p["ligne"] - 1]
+
+
+def test_creance_ancienne_passe_en_contentieux(file):
+    _, acts, _ = file
+    assert "REL-FA2025-015634" not in acts          # 382 days past due: no longer a reminder
+    a = acts["CTX-FA2025-015634"]
+    ligne = _ligne_brute(a["preuves"][0])
+    assert ligne[0] == "FA2025-015634" and ligne[-1] == "0" and ligne[-2] == ""
+    assert a["montant"] == float(ligne[9]) == 16922.04
+    assert a["nature"] == "a_decider" and a["euros_attendus"] == 0
+    assert "16 922,04 €" in a["brouillon"]["corps"]
+
+
+def test_relance_connue(file):
+    _, acts, _ = file
+    a = acts["REL-FA2026-015281"]
+    ligne = _ligne_brute(a["preuves"][0])
+    assert ligne[0] == "FA2026-015281" and ligne[-1] == "0" and ligne[-2] == ""
+    assert a["montant"] == float(ligne[9])
+    retard = (D.REF - date.fromisoformat(ligne[10])).days
+    assert 30 < retard <= 180
+
+
+def test_priorite_esperance_encaissable(file):
+    X, acts, ctx = file
+    r = ctx["taux"]
+    assert r["proba"][D.SEUIL_CONTENTIEUX] < r["proba"][90] < r["proba"][30]
+    for a in acts.values():
+        if a["type"] == "relance":
+            f = next(f for f in ctx["rel"] if f"REL-{f['numero']}" == a["id"])
+            p = sum(D.courbe_paiement(X["facts"], D.tranche(D.retard(f)))[0])
+            assert abs(a["euros_attendus"] - a["montant"] * p) < 0.01
+    ordre = sorted(acts.values(), key=lambda a: -a["euros_attendus"])
+    assert [a["priorite"] for a in ordre] == sorted((a["priorite"] for a in ordre), reverse=True)
+
+
+def test_bons_app_recents_hors_file(file):
+    X, acts, ctx = file
+    med, seuil, n = D.delai_app(X["visites"], X["facts"])
+    assert n > 0 and med <= seuil
+    assert ctx["surveiller"] and all(v["rapport"] == "app" and (D.REF - v["date"]).days <= seuil
+                                     for v in ctx["surveiller"])
+    assert not any(f"BON-{v['id']}" in acts for v in ctx["surveiller"])
+
+
+def test_rejeu_meme_detecteur_que_la_file(file):
+    X, acts, _ = file
+    (m,) = RJ.rejouer(X, [D.REF])
+    assert {f"BON-{v['id']}" for v in m["bons"]} == {k for k in acts if k.startswith("BON-")}
+    assert {f"CTX-{f['numero']}" for f in m["ctx"]} == {k for k in acts if k.startswith("CTX-")}
+
+
+def test_fins_de_mois():
+    d = RJ.fins_de_mois(date(2024, 12, 1), date(2025, 3, 1))
+    assert d == [date(2024, 12, 31), date(2025, 1, 31), date(2025, 2, 28)]
+
+
+def test_aucune_relance_sur_facture_a_tort(file):
+    _, acts, ctx = file
+    assert len(ctx["a_tort"]) > 0
+    assert not any(f"REL-{n}" in acts for n in ctx["a_tort"])
+
+
+def test_calcul_egal_montant(file):
+    _, acts, _ = file
+    for a in acts.values():
+        assert abs(sum(l["total"] for l in a["calcul"]) - a["montant"]) < 0.01, a["id"]
+        assert a["euros_attendus"] >= 0
+        assert 0 <= a["priorite"] <= 100
+
+
+def test_bons_dans_la_fenetre(file):
+    _, acts, _ = file
+    bons = [a for a in acts.values() if a["type"] == "bon"]
+    assert bons and all(0 <= a["jours_restants"] <= 42 for a in bons)

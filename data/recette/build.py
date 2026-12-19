@@ -1,0 +1,127 @@
+"""Build data/out/recette/*.json from the raw Paris and Lyon exports.
+
+Run from the repository root:  python3 data/recette/build.py
+"""
+import json
+import os
+import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import actions as A  # noqa: E402
+import charge as C  # noqa: E402
+import detecteurs as D  # noqa: E402
+import export  # noqa: E402
+import fuites as FU  # noqa: E402
+import grille as G  # noqa: E402
+import rejeu as RJ  # noqa: E402
+import tresorerie as T  # noqa: E402
+from chiffrage import Couverture  # noqa: E402
+
+SORTIE = C.RACINE / "data" / "out" / "recette"
+COMMANDE = "python3 data/recette/build.py"
+
+
+def ecrire(nom, obj):
+    """Write through a temporary file then rename (shared tree)."""
+    SORTIE.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, separators=(",", ":"), default=C.iso)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, SORTIE / nom)
+
+
+def charger():
+    """Everything the detectors need, loaded and prepared once."""
+    cat = C.catalogue()
+    parc = C.parc()
+    ctrs = C.contrats()
+    facts = C.factures()
+    pieces = C.pieces()
+    gr = G.grille_tarifaire()
+    cond = G.conditions_contrats()
+    couv = Couverture(ctrs, parc)
+    visites = D.preparer_visites(C.interventions(), couv, gr, cond, pieces, cat)
+    return dict(cat=cat, parc=parc, ctrs=ctrs, facts=facts, pieces=pieces, grille=gr, cond=cond,
+                couv=couv, visites=visites, clients=C.clients(), mails=C.courriels("contrats@"),
+                tva=C.taux_tva(facts))
+
+
+def taux_mesures(X):
+    """Rates measured on the history, shared by the priorities, the cash projection and the replay."""
+    perte = D.perte_contrats(X["ctrs"], X["mails"])
+    sans, avec = perte[False], perte[True]
+    proba, cohortes = {}, {}
+    for t in D.TRANCHES:
+        c, n = D.courbe_paiement(X["facts"], t)
+        proba[t], cohortes[t] = sum(c), n
+    return dict(tva=X["tva"], perte=perte, perte_sans=sans[0] / sans[1], perte_avec=avec[0] / avec[1],
+                delta_perte=sans[0] / sans[1] - avec[0] / avec[1], proba=proba, cohortes=cohortes,
+                paiement_bons={s: D.taux_paiement(X["facts"], {"intervention"}, s) for s in ("Paris", "Lyon")})
+
+
+def file_actions(X, r=None):
+    r = r or taux_mesures(X)
+    noms = {c["id"]: c["nom"] for c in X["clients"]}
+    cloture = X["cond"]["cloture_jours"]
+    non_fact, _ = D.visites_sans_facture(X["visites"], X["facts"])
+    bons, surveiller = D.bons_a_facturer(X["visites"], X["facts"], cloture)
+    a_tort = D.factures_a_tort(X["visites"], X["facts"])
+    par_id = {(v["site"], v["id"]): v for v in X["visites"]}
+    rel = D.echues_sans_relance(X["facts"], a_tort)
+    ctx_ = D.contentieux(X["facts"], a_tort)
+    ren = D.renouvellements_sans_proposition(X["ctrs"], X["mails"])
+    t_ctx = D.SEUIL_CONTENTIEUX
+    out = [A.action_bon(v, noms, X["pieces"], X["tva"], cloture) for v in bons]
+    out += [A.action_relance(f, noms, par_id.get((f["site"], f["ref"]))) for f in rel]
+    out += [A.action_contentieux(f, noms, par_id.get((f["site"], f["ref"])), r["proba"][t_ctx], r["cohortes"][t_ctx])
+            for f in ctx_]
+    out += [A.action_renouvellement(c, t, noms, X["tva"], X["cond"]) for c, t in ren]
+    D.priorites(out, r)
+    for a in out:
+        a.pop("_tranche", None)
+    out.sort(key=lambda a: (-a["euros_attendus"], a["jours_restants"] if a["jours_restants"] is not None else 9999, a["id"]))
+    return out, dict(non_fact=non_fact, a_tort=a_tort, rel=rel, ctx=ctx_, ren=ren, bons=bons,
+                     surveiller=surveiller, taux=r)
+
+
+def clients_json(X):
+    out = []
+    for c in X["clients"]:
+        k = X["couv"].contrat_client(c["id"], D.REF)
+        out.append(dict(id=c["id"], nom=c["nom"], site=c["site"], ville=c["ville"],
+                        contrat=None if k is None else dict(id=k["id"], formule=k["formule"],
+                                                            fin=(k["fin"] or D.terme_courant(k)).isoformat())))
+    return out
+
+
+def main():
+    t0 = datetime.now()
+    X = charger()
+    acts, ctx = file_actions(X)
+    ecrire("actions.json", acts)
+    ecrire("fuites.json", FU.fuites(X, ctx))
+    ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
+    ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
+    ecrire("grille.json", G.grille_json(X["cat"]))
+    ecrire("clients.json", clients_json(X))
+    ecrire("meta.json", dict(
+        genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=D.REF.isoformat(),
+        commande=COMMANDE, export_note=export.A_VALIDER,
+        sources=[dict(fichier=C.rel(p), lignes=C.compter_lignes(p)) for p in C.F.values()]))
+    resume = {}
+    for a in acts:
+        r = resume.setdefault(a["type"], [0, 0.0])
+        r[0] += 1
+        r[1] += a["montant"]
+    for k, (n, s) in sorted(resume.items()):
+        print(f"{k}: {n} actions, {s:,.2f} EUR")
+    print(f"done in {(datetime.now() - t0).total_seconds():.1f} s -> {C.rel(SORTIE)}")
+
+
+if __name__ == "__main__":
+    main()
