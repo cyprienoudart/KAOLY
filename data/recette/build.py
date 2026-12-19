@@ -106,6 +106,7 @@ def main():
     t0 = datetime.now()
     X = charger()
     acts, ctx = file_actions(X)
+    r = ctx["taux"]
     ecrire("actions.json", acts)
     ecrire("fuites.json", FU.fuites(X, ctx))
     ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
@@ -115,6 +116,8 @@ def main():
     ecrire("meta.json", dict(
         genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=D.REF.isoformat(),
         commande=COMMANDE, export_note=export.A_VALIDER,
+        # Rates the app reuses to value a dictated bon exactly like detecteurs.euros_attendus.
+        taux=dict(tva=r["tva"], paiement_bons=r["paiement_bons"]),
         sources=[dict(fichier=C.rel(p), lignes=C.compter_lignes(p)) for p in C.F.values()]))
     resume = {}
     for a in acts:

@@ -1,5 +1,6 @@
 "use client";
 
+import { TYPES_EXPORTABLES } from "@/lib/journal-regles";
 import Link from "next/link";
 import type { Action } from "@/lib/types";
 import { dateFr, euros, LIBELLE_NATURE, LIBELLE_TYPE, nombre } from "@/lib/format";
@@ -102,6 +103,7 @@ export function DetailAction({ action: a }: { action: Action }) {
         <div className="mt-2 border border-filet bg-white p-3"><Brouillon action={a} /></div>
       </section>
 
+      {TYPES_EXPORTABLES.has(a.type) && (
       <section>
         <h2 className="font-titre text-lg font-bold uppercase">Ligne d’export {a.export.format}</h2>
         <div className="mt-2 overflow-x-auto">
@@ -113,6 +115,7 @@ export function DetailAction({ action: a }: { action: Action }) {
           </table>
         </div>
       </section>
+      )}
     </article>
   );
 }

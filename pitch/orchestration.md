@@ -34,7 +34,7 @@ Rules that hold everywhere: no LLM ever computes an amount; every amount links b
 
 ```mermaid
 flowchart TD
-    subgraph PM["Method (set up before 10:00, not product code)"]
+    subgraph PM["Method tooling (10:00–10:20, not product code)"]
         CU["ClickUp: one task = one branch = one PR<br/>journal markers, checklists"]
         GARDE["git hooks: no secrets, no force,<br/>one heavy build per machine"]
     end

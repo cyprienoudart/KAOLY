@@ -10,8 +10,10 @@ import {
   type Extraction,
 } from "@/lib/chiffrage";
 import { bornesDictee } from "@/lib/bornes";
+import { randomUUID } from "node:crypto";
+import { lireContrats, SOURCE_CONTRATS } from "@/lib/contrats";
 import { lireActions, lireClients, lireGrille, lireMeta } from "@/lib/data";
-import { controlerExtraction } from "@/lib/dictee-regles";
+import { contratActifLe, controlerDateFenetre, controlerExtraction, eurosAttendusBon } from "@/lib/dictee-regles";
 import { ajouter, ConflitChaine, redisOuNull } from "@/lib/journal";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { euros } from "@/lib/format";
@@ -75,9 +77,25 @@ export async function POST(req: Request) {
     return Response.json({ erreur: `Extraction en échec (${MODELE}), aucun bon créé : ${(e as Error).message}` }, { status: 502 });
   }
 
-  const [grille, clients, actions, meta, bornes] = await Promise.all([lireGrille(), lireClients(), lireActions(), lireMeta(), bornesDictee()]);
+  const [grille, clients, actions, meta, bornes, contrats] = await Promise.all([
+    lireGrille(),
+    lireClients(),
+    lireActions(),
+    lireMeta(),
+    bornesDictee(),
+    lireContrats(),
+  ]);
 
   const problemes = controlerExtraction(extraction, bornes);
+  if (extraction.date_intervention !== null && problemes.length === 0) {
+    const horsFenetre = controlerDateFenetre(
+      extraction.date_intervention,
+      meta.date_reference,
+      grille.regles_contrat.cloture_jours,
+      new Date().toISOString().slice(0, 10),
+    );
+    if (horsFenetre) problemes.push(horsFenetre);
+  }
   if (problemes.length > 0) {
     return Response.json({ erreur: `À vérifier, rien n'est chiffré : ${problemes.join(" ")}`, extraction, bornes }, { status: 422 });
   }
@@ -103,14 +121,19 @@ export async function POST(req: Request) {
     else piecesInconnues.push(`${p.designation}${p.ref ? ` (${p.ref})` : ""} : absente du catalogue, non chiffrée`);
   }
 
-  const dateInterv = extraction.date_intervention ?? new Date().toISOString().slice(0, 10);
-  const contratActif = client.contrat && client.contrat.fin >= dateInterv ? client.contrat : null;
+  const dateInterv = extraction.date_intervention;
+  if (dateInterv === null) throw new Error("Unreachable: controlerExtraction refuses a dictation without a date (422).");
+  // Candidates: the contract clients.json attaches to the customer (the pipeline also follows same-SIRET
+  // twins), then the customer's own contracts; the one in force on the visit date applies.
+  const candidats = contrats.filter((k) => (client.contrat !== null && k.id === client.contrat.id) || k.client === client.id);
+  const contratActif = contratActifLe(candidats, dateInterv);
   const c = chiffrer(grille, client.site, contratActif?.formule ?? null, extraction, pieces);
 
   const reference = actions.find((a) => a.type === "bon" && a.site === client.site);
   if (!reference) return Response.json({ erreur: `Aucun bon ${client.site} dans actions.json pour le format d'export.` }, { status: 500 });
 
-  const id = `BON-DIC-${Date.now().toString(36).toUpperCase()}`;
+  const id = `BON-DIC-${randomUUID()}`;
+  if (actions.some((a) => a.id === id)) return Response.json({ erreur: `Identifiant ${id} déjà présent dans actions.json.` }, { status: 409 });
   const dateLimite = ajouterJours(dateInterv, grille.regles_contrat.cloture_jours);
   const depart = dateInterv > meta.date_reference ? dateInterv : meta.date_reference;
   const libelle = `Intervention ${extraction.bon_papier ?? id} ${dateInterv.split("-").reverse().join("/")}`;
@@ -124,6 +147,7 @@ export async function POST(req: Request) {
     client: { id: client.id, nom: client.nom },
     montant: c.total,
     montant_base: "HT",
+    euros_attendus: eurosAttendusBon(c.total, client.site, meta.taux),
     nature: "a_facturer",
     date_limite: dateLimite,
     jours_restants: joursEntre(depart, dateLimite),
@@ -146,7 +170,9 @@ export async function POST(req: Request) {
           equipement: extraction.equipement,
           travaux: extraction.travaux,
           duree_minutes: extraction.duree_minutes === null ? "non dite" : String(extraction.duree_minutes),
-          contrat: contratActif ? `${contratActif.id} ${contratActif.formule}, fin ${contratActif.fin}` : "aucun contrat actif",
+          contrat: contratActif
+            ? `${contratActif.id} ${contratActif.formule}, du ${contratActif.debut} au ${contratActif.fin ?? "sans fin"} (${SOURCE_CONTRATS})`
+            : `aucun contrat actif le ${dateInterv} (${SOURCE_CONTRATS})`,
           inclus: c.inclus.join(" · ") || "rien",
           non_chiffre: [...c.non_chiffre, ...piecesInconnues].join(" · ") || "rien",
         },
@@ -178,10 +204,14 @@ export async function POST(req: Request) {
   const redis = redisOuNull();
   if (!redis) return Response.json({ ...reponse, journal: "non_connecte" });
   try {
-    const r = await ajouter(redis, () => ({
+    const r = await ajouter(redis, (entrees) =>
+      entrees.some((e) => e.action_id === id)
+        ? { ok: false, statut: 409, erreur: `Identifiant ${id} déjà présent dans le journal.` }
+        : {
       ok: true,
       demande: { acteur: parse.data.acteur + ACTEUR_DICTEE_SUFFIXE, action_id: id, decision: "dictee", montant: c.total, payload: action },
-    }));
+          },
+    );
     if (!r.ok) return Response.json({ erreur: r.erreur }, { status: r.statut });
     return Response.json({ ...reponse, journal: "ecrit", entree: r.entree });
   } catch (e) {
