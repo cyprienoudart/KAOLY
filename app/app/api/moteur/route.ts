@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { lirePlaybook, lireRattrapage } from "@/lib/data";
+import { DonneesAbsentes, lirePlaybook, lireRattrapage } from "@/lib/data";
 import { ErreurLlm, genererJson } from "@/lib/llm";
 import { message, postesDu, schemaSortie, typesDu, verifier } from "@/lib/moteur";
 import type { EvenementMoteur, Playbook, Site } from "@/lib/types";
@@ -52,6 +52,15 @@ function router(e: EvenementMoteur, type: string, playbook: Playbook): Evenement
 }
 
 export async function POST(req: Request) {
+  try {
+    return await executer(req);
+  } catch (e) {
+    if (e instanceof DonneesAbsentes) return Response.json({ erreur: `Moteur en direct indisponible : ${e.message}` }, { status: 503 });
+    throw e;
+  }
+}
+
+async function executer(req: Request): Promise<Response> {
   let corps: unknown;
   try {
     corps = await req.json();
