@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
+import { aRecuperer, clePoste, equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
 import type { Action, Equipe } from "./types.ts";
 
 const lire = <T>(f: string): T => JSON.parse(readFileSync(new URL(`../../data/out/recette/${f}`, import.meta.url), "utf8")) as T;
@@ -14,9 +14,10 @@ const params = (url: string) => Object.fromEntries(new URL(url, "http://x").sear
 test("each post sees only its actions, with the totals of equipes.json", () => {
   for (const e of table) {
     const p = paginer(actions, { onglet: "courantes", site: "tous", equipe: e.equipe, poste: e.poste }, 1);
-    assert.equal(p.totaux.nb, e.nb_actions, e.poste);
+    const recup = aRecuperer(actions.filter((a) => e.actions.includes(a.id)));
+    assert.equal(p.totaux.nb, recup.length, e.poste);
     assert.equal(p.totaux.euros_attendus, e.euros_attendus, e.poste);
-    if (e.montant_base) assert.deepEqual(p.totaux.montants, [{ base: e.montant_base, montant: e.montant }], e.poste);
+    if (recup.length && e.montant_base) assert.deepEqual(p.totaux.montants, [{ base: e.montant_base, montant: e.montant }], e.poste);
     for (const a of p.lignes) assert.equal(a.poste, e.poste);
     const ids = new Set(e.actions);
     for (const id of p.exportables) assert.ok(ids.has(id), `${id} exportable outside ${e.poste}`);
@@ -26,11 +27,23 @@ test("each post sees only its actions, with the totals of equipes.json", () => {
 test("a team sees the sum of its posts", () => {
   for (const g of equipes) {
     const p = paginer(actions, { onglet: "courantes", site: "tous", equipe: g.equipe, poste: null }, 1);
-    const nb = table.filter((e) => e.equipe === g.equipe).reduce((s, e) => s + e.nb_actions, 0);
-    assert.equal(p.totaux.nb, nb, g.equipe);
+    assert.equal(p.totaux.nb, aRecuperer(actions.filter((a) => a.equipe === g.equipe)).length, g.equipe);
   }
   const tous = paginer(actions, { onglet: "courantes", site: "tous", equipe: null, poste: null }, 1);
-  assert.equal(tous.totaux.nb, actions.length);
+  assert.equal(tous.totaux.nb, aRecuperer(actions).length);
+});
+
+test("data fixes (R-DON) have their own tab and never count in the daily queue", () => {
+  const donnees = actions.filter((a) => a.type === "donnees");
+  assert.ok(donnees.length > 0, "actions.json carries R-DON actions");
+  const tous = paginer(actions, { onglet: "courantes", site: "tous", equipe: null, poste: null }, 1);
+  assert.equal(tous.totaux.nb, actions.length - donnees.length);
+  assert.equal(tous.comptes.courantes, actions.filter((a) => a.type !== "contentieux").length - donnees.length);
+  assert.equal(tous.comptes.donnees, donnees.length);
+  const onglet = paginer(actions, { onglet: "donnees", site: "tous", equipe: null, poste: null }, 1);
+  assert.equal(onglet.total, donnees.length);
+  assert.ok(onglet.lignes.every((a) => a.type === "donnees"));
+  assert.equal(aRecuperer(actions).length, actions.length - donnees.length);
 });
 
 test("the count next to each post follows the site filter, like the list", () => {
@@ -38,12 +51,13 @@ test("the count next to each post follows the site filter, like the list", () =>
     const p = paginer(actions, { onglet: "courantes", site: s, equipe: null, poste: null }, 1);
     for (const e of table) {
       const vue = paginer(actions, { onglet: "courantes", site: s, equipe: e.equipe, poste: e.poste }, 1);
-      assert.equal(p.parPoste[e.poste] ?? 0, vue.totaux.nb, `${e.poste} (${s})`);
+      // The picker counts every action of the post: recovery (totaux) plus data fixes (Données tab).
+      assert.equal(p.parPoste[clePoste(e.equipe, e.poste)] ?? 0, vue.totaux.nb + vue.comptes.donnees, `${e.equipe} · ${e.poste} (${s})`);
     }
   }
   // Lyon report entry has no Paris action: its count on Paris must be 0, not the all-sites figure.
   const paris = paginer(actions, { onglet: "courantes", site: "Paris", equipe: null, poste: null }, 1);
-  assert.equal(paris.parPoste["Assistante d'exploitation (saisie des rapports)"] ?? 0, 0);
+  for (const eq of ["Cash", "Données"]) assert.equal(paris.parPoste[clePoste(eq, "Assistante d'exploitation (saisie des rapports)")] ?? 0, 0);
 });
 
 test("team and post survive the URL, pagination included", () => {

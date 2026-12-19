@@ -1,6 +1,6 @@
 # Recette — Brévane 2.0
 
-> **One-line pitch:** every morning, Recette turns Brévane's own exports into a short queue of cash actions (unbilled visits, expiring contracts, disputes to decide), each with its proof down to the source line, validated by a human and written to a tamper-evident journal.
+> **One-line pitch:** Recette is the first module of Brévane's "right hand": every morning it turns Brévane's own exports into a ranked queue of cash actions (unbilled visits, overdue invoices, unsent quotes, expiring contracts, unclaimed warranties, disputes to decide), each proven down to the source line, signed by a human and written to a tamper-evident journal.
 
 | Field | Details |
 |---|---|
@@ -25,18 +25,21 @@
 
 ## 2. What We Built
 
-1. A deterministic Python pipeline reads the 15 raw exports (Paris and Lyon formats) and runs four rules: R-BON unbilled visits, R-REL overdue invoices, R-CTX disputes over 180 days, R-REN expiring contracts.
-2. Each action is ranked by **the euros the action itself brings** (measured rates), not by gross amount. Disputes carry 0 € of expected cash and go to the CFO as a decision.
-3. The web app shows the queue, the proof ("why this amount?"), a replay "if Recette had run since December 2024", and a mobile dictation screen for technicians.
+1. A deterministic Python pipeline reads Brévane's 20 raw files (Paris and Lyon formats, mails, Teams, calls, contracts, warranties), cleans them in one layer (schema check, exact duplicates dropped, duplicate customer ids merged, Lyon technician initials resolved, report in `data/out/qualite.json`) and runs six money rules: **R-BON** unbilled visits, **R-REL** overdue invoices, **R-DEV** quotes to send or follow up, **R-REN** expiring contracts, **R-GAR** unclaimed manufacturer warranties, **R-CTX** disputes over 180 days; plus **R-DON**, 0 € data fixes for the data team (duplicate customer accounts to close in their CRM, Lyon slips signed with shared initials).
+2. Each action is ranked by **the euros the action itself brings** (measured rates), not by gross amount. The morning page keeps **cash due** (bons, dunning) apart from **probable sales** (quotes, renewals) and never adds HT to TTC; warranties are counted apart; disputes carry 0 € of expected cash and are routed to the CFO (Directeur administratif et financier) as a decision.
+3. The web app shows the queue, the proof of every line ("why this amount?"), a replay "if Recette had run since December 2024", and a mobile dictation screen that closes and prices a field report.
 4. A human validates or dismisses (with a reason); every decision is appended to a SHA-256 hash-chained journal (Upstash Redis) with a one-click integrity check. If Redis is not connected the app says so with a red banner ("Journal non connecté") and keeps decisions in the browser only.
+5. Each action is routed to the team (Cash, Contrats et clients, Données) and the job that handles it (`data/out/recette/equipes.json`); the queue filters by team and by job with its totals, and the bon export is limited to the filter.
+6. **Rattrapage:** a rule-based catch-up engine reads the mails, Teams messages and calls, routes each unanswered event to its job with the euros at stake (`data/out/moteur/rattrapage.json`); `/api/moteur` drafts a reply for one event (or a pasted mail) through the LLM, and a code check shows any number, id, date or job of the draft that is absent from the facts.
+7. **On main, not yet on screen:** a CEO brief that keeps at most 3 decisions and dated "you forgot" reminders for the replay. The engine's LLM batch pass over the whole stock (`data/moteur/lot.py`) has not been run yet.
 
 ## 3. Test it in 60 Seconds
 
-1. Open **[Ce matin](https://kaoly-ruby.vercel.app)**: today's sentence, what the data proves, the replay.
-2. Open **[File du jour](https://kaoly-ruby.vercel.app/file)**, click any action: amount, source file and line, contract, draft. Try *Valider*.
-3. Open **[Rejeu](https://kaoly-ruby.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-ruby.vercel.app/terrain)** on a phone: *Exemple* loads real report LY26-5637 and prices it without any LLM; live dictation needs a working LLM key (an explicit error is shown if it is unavailable, no bon is created).
+1. Open **[Ce matin](https://kaoly-ruby.vercel.app)**: cash due vs probable sales, the 3 actions to sign first, the detected → validated → billed → collected funnel, the replay.
+2. Open **[File du jour](https://kaoly-ruby.vercel.app/file)** and filter by team, job or type (bon, relance, devis, renouvellement, garantie, contentieux); click any action: amount, source file and line, contract, draft. Try *Valider*, then see it in **[Journal](https://kaoly-ruby.vercel.app/journal)** and click *Vérifier l'intégrité*.
+3. Open **[Rejeu](https://kaoly-ruby.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-ruby.vercel.app/terrain)** on a phone: *Exemple* loads a real Lyon report and prices it without any LLM; live dictation needs a working LLM key (an explicit error is shown if it is unavailable, no bon is created).
 
-**Precomputed data, not hard-coded results:** the JSON files in `data/out/recette/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (≈ 9 s, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
+**Precomputed data, not hard-coded results:** the JSON files in `data/out/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (about 30 s on a laptop, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
 
 ## 4. Business Value & Bigger Vision
 
@@ -58,7 +61,7 @@ flowchart LR
 
 - **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; An LLM (Gemini 2.5 Flash by default) only structures the dictated text and drafts the catch-up replies at runtime, every draft checked by code; no LLM computes money.
 - **Orchestration:** parallel research agents, then data and app agents building against a frozen JSON contract; one ClickUp task = one branch = one PR per teammate. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
-- **Verification:** every figure reproduces from `build.py`; a red-team agent found 1 blocker and 6 major issues, each fixed at the root with a regression test.
+- **Verification:** every figure reproduces from `python3 data/recette/build.py`, checked by `python3 -m pytest data` and the CI rebuild of `data/out`.
 
 ## 6. Architecture, External APIs & Credits
 
