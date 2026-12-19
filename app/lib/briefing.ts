@@ -73,7 +73,7 @@ export function gabarit(b: Brief): string {
   });
   const actives = b.equipes.filter((e) => e.nb_actions > 0);
   if (actives.length > 0) {
-    const parts = actives.map((e) => `${e.equipe}, ${entier(e.nb_actions)} actions et ${entier(e.euros_attendus)} € attendus`);
+    const parts = actives.map((e) => `${e.equipe}, ${entier(e.nb_actions)} actions et ${entier(e.euros_attendus)} € TTC attendus`);
     phrases.push(`Côté équipes : ${parts.join(" ; ")}.`);
   }
   phrases.push("Le détail est dans la file du jour.");
@@ -127,26 +127,64 @@ export function nombresHorsBrief(texte: string, b: Brief): string[] {
   return [...new Set(nombresDuTexte(texte))].filter((k) => !permis.has(k));
 }
 
+// The unit written right after a number: euros with their base, percent, or nothing (a count, a date).
+const UNITE = /^[\s\u00a0\u202f]*(?:(€|euros?)(?:[\s\u00a0\u202f]+(HT|hors[\s\u00a0\u202f]+taxes|TTC|toutes[\s\u00a0\u202f]+taxes[\s\u00a0\u202f]+comprises)\b)?|(%|pour[\s\u00a0\u202f]+cent\b))/iu;
+
+function unite(suite: string): string {
+  const m = suite.match(UNITE);
+  if (!m) return "";
+  if (m[3]) return "%";
+  if (!m[2]) return "€";
+  return /^(HT|hors)/i.test(m[2]) ? "€ HT" : "€ TTC";
+}
+
+/** The figures of a text in reading order, each with its unit (« 498 553 € HT » → "498553 € HT"). */
+export function chiffresOrdonnes(texte: string): string[] {
+  return [...texte.matchAll(NOMBRE)].map((m) => {
+    const n = cle(Number(m[0].replace(/[\u00a0\u202f ]/g, "").replace(",", ".")));
+    const u = unite(texte.slice((m.index ?? 0) + m[0].length));
+    return u ? `${n} ${u}` : n;
+  });
+}
+
 // Numbers spelt in words would escape the digit check: the rewording must keep figures in digits.
 const NOMBRES_EN_LETTRES =
   /\b(z[ée]ro|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|onze|douze|treize|quatorze|quinze|seize|vingts?|trente|quarante|cinquante|soixante|cents?|mille|millions?|milliards?|demie?|moiti[ée]|double|triple|dizaines?|centaines?|milliers?)\b/iu;
 
+// Hedges turn an exact figure into an estimate. « plus de » and « moins de » belong to some data titles
+// (« plus de 180 jours ») : a hedge is refused only when the rewording says it more often than the template.
+const APPROXIMATIONS = [
+  "environ", "près de", "pres de", "presque", "quasi", "quasiment", "à peu près", "a peu pres", "approximativement",
+  "autour de", "aux alentours de", "de l'ordre de", "grosso modo", "un peu plus de", "un peu moins de", "plus de",
+  "moins de", "au moins", "au plus", "jusqu'à", "plus ou moins", "~", "≈",
+];
+
+function compter(texte: string, expression: string): number {
+  const echap = expression.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s\\u00a0\\u202f]+");
+  const bornes = /^\p{L}/u.test(expression) ? `(?<![\\p{L}])${echap}(?![\\p{L}])` : echap;
+  return (texte.match(new RegExp(bornes, "giu")) ?? []).length;
+}
+
 /**
- * Why an LLM rewording of the template is refused, or null if it is kept: it must say every figure
- * of the template, none other (hence only figures of brief.json), and none in words.
+ * Why an LLM rewording of the template is refused, or null if it is kept: it must say the template's
+ * figures in the same order with the same units (so each amount stays with its decision and its HT/TTC
+ * base), all of them from brief.json, none in words, and add no hedge (« environ »…).
  */
 export function verifierMiseEnPhrases(texte: string, reference: string, b: Brief): string | null {
   if (texte.trim().length === 0) return "texte vide";
   const horsBrief = nombresHorsBrief(texte, b);
   if (horsBrief.length > 0) return `chiffre${horsBrief.length > 1 ? "s" : ""} absent${horsBrief.length > 1 ? "s" : ""} de brief.json : ${horsBrief.join(", ")}`;
-  const attendus = new Set(nombresDuTexte(reference));
-  const dits = new Set(nombresDuTexte(texte));
-  const ajoutes = [...dits].filter((k) => !attendus.has(k));
-  if (ajoutes.length > 0) return `chiffre${ajoutes.length > 1 ? "s" : ""} ajouté${ajoutes.length > 1 ? "s" : ""} : ${ajoutes.join(", ")}`;
-  const omis = [...attendus].filter((k) => !dits.has(k));
-  if (omis.length > 0) return `chiffre${omis.length > 1 ? "s" : ""} omis : ${omis.join(", ")}`;
+  const attendus = chiffresOrdonnes(reference);
+  const dits = chiffresOrdonnes(texte);
+  const i = attendus.findIndex((c, k) => dits[k] !== c);
+  if (i >= 0 || dits.length !== attendus.length) {
+    const k = i >= 0 ? i : attendus.length;
+    return `chiffres différents du gabarit à partir du n° ${k + 1} : attendu « ${attendus[k] ?? "rien"} », lu « ${dits[k] ?? "rien"} »`;
+  }
   const lettres = texte.match(NOMBRES_EN_LETTRES);
   if (lettres) return `nombre écrit en lettres (« ${lettres[0]} »)`;
+  const approx = APPROXIMATIONS.find((a) => compter(texte, a) > compter(reference, a));
+  if (approx) return `approximation ajoutée (« ${approx} »)`;
   return null;
 }
 
@@ -154,7 +192,8 @@ export const CONSIGNE_MISE_EN_PHRASES =
   "Tu prépares le briefing oral du matin de la présidente d'une entreprise de froid commercial (Paris et Lyon). " +
   "On te donne un texte factuel. Réécris-le en phrases naturelles à dire à voix haute, en français, en vouvoyant, en restant bref. " +
   "Règles absolues : tu ne calcules rien ; tu reprends chaque nombre du texte tel quel, en chiffres et avec son unité, " +
-  "sans l'arrondir, le modifier, le convertir ni l'écrire en lettres ; tu n'ajoutes aucun nombre ; tu n'en retires aucun. " +
+  "dans le même ordre, sans l'arrondir, le modifier, le convertir ni l'écrire en lettres, sans « environ » ni « près de » ; " +
+  "tu gardes « HT » ou « TTC » après chaque montant ; tu n'ajoutes aucun nombre ; tu n'en retires aucun. " +
   "Si tu ne peux pas respecter ces règles, renvoie le texte inchangé.";
 
 export type OrigineBriefing =
