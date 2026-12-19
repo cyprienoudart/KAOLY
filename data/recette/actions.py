@@ -178,6 +178,15 @@ def action_renouvellement(c, terme, noms, tva, conditions):
     )
 
 
+def delai_tranche(t):
+    """Wording of a band of TRANCHES_DEVIS: 'moins de 7 jours', 'de 7 à 13 jours', '28 jours ou plus'."""
+    i = D.TRANCHES_DEVIS.index(t)
+    if i == len(D.TRANCHES_DEVIS) - 1:
+        return f"{t} jours ou plus"
+    fin = D.TRANCHES_DEVIS[i + 1]
+    return f"moins de {fin} jours" if t == 0 else f"de {t} à {fin - 1} jours"
+
+
 def action_devis(d, noms, tva, taux, fenetre):
     """R-DEV: a quote never sent (send it now) or sent and unanswered (follow it up)."""
     nom = client_de(d["client"], noms)
@@ -187,8 +196,8 @@ def action_devis(d, noms, tva, taux, fenetre):
         tranche = D.tranche_devis(attente)
         limite, reste = None, None
         raison = (f"Demande du {jj(d['demande'])}, devis jamais envoyé ({attente} jours d'attente). Historique : "
-                  f"{100 * taux[tranche][0]:.1f} % des devis envoyés {tranche} jours ou plus après la demande "
-                  f"sont acceptés ({taux[tranche][1]} devis) ; un devis jamais envoyé n'est jamais accepté.")
+                  f"{qte(round(100 * taux[tranche][0], 1))} % des devis envoyés {delai_tranche(tranche)} après la "
+                  f"demande sont acceptés ({taux[tranche][1]} devis) ; un devis jamais envoyé n'est jamais accepté.")
         titre = f"Envoyer le devis {d['id']} à {nom['nom']} ({eur(d['montant'])} HT)"
         objet = f"Devis {d['id']} — {d['objet']}"
         corps = (f"Bonjour,\n\nSuite à votre demande du {jj(d['demande'])}, veuillez trouver ci-joint notre proposition "

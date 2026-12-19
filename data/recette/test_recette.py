@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import actions as A  # noqa: E402
 import build  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
@@ -268,3 +269,8 @@ def test_file_triee_par_euros_attendus(file):
     _, acts, _ = file
     out = list(acts.values())
     assert [a["euros_attendus"] for a in out] == sorted((a["euros_attendus"] for a in out), reverse=True)
+
+
+def test_libelle_tranche_devis():
+    assert [A.delai_tranche(t) for t in D.TRANCHES_DEVIS] == [
+        "moins de 7 jours", "de 7 à 13 jours", "de 14 à 20 jours", "de 21 à 27 jours", "28 jours ou plus"]
