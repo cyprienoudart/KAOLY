@@ -156,6 +156,8 @@ export async function POST(req: Request) {
     titre: `Facturer le bon dicté ${extraction.bon_papier ?? id} (${euros(c.total)} HT)`,
     raison: `Dicté sur le terrain chez un client ${couverture} : ${extraction.travaux}`,
     regle: "R-DIC-1",
+    equipe: reference.equipe,
+    poste: reference.poste,
     calcul: c.lignes,
     preuves: [
       {

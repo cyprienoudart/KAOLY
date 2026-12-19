@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import actions as A  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
+import equipes as EQ  # noqa: E402
 import export  # noqa: E402
 import fuites as FU  # noqa: E402
 import grille as G  # noqa: E402
@@ -87,6 +88,7 @@ def file_actions(X, r=None):
     D.priorites(out, r)
     for a in out:
         a.pop("_tranche", None)
+    EQ.router(out)
     out.sort(key=lambda a: (-a["euros_attendus"], a["jours_restants"] if a["jours_restants"] is not None else 9999, a["id"]))
     return out, dict(non_fact=non_fact, a_tort=a_tort, rel=rel, ctx=ctx_, ren=ren, bons=bons,
                      surveiller=surveiller, taux=r)
@@ -108,6 +110,7 @@ def main():
     acts, ctx = file_actions(X)
     r = ctx["taux"]
     ecrire("actions.json", acts)
+    ecrire("equipes.json", EQ.equipes_json(acts))
     ecrire("fuites.json", FU.fuites(X, ctx))
     ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
     ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
