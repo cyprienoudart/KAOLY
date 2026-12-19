@@ -103,7 +103,7 @@ export function DetailAction({ action: a }: { action: Action }) {
         <div className="mt-2 border border-filet bg-white p-3"><Brouillon action={a} /></div>
       </section>
 
-      {TYPES_EXPORTABLES.has(a.type) && (
+      {TYPES_EXPORTABLES.has(a.type) && a.export && (
       <section>
         <h2 className="font-titre text-lg font-bold uppercase">Ligne d’export {a.export.format}</h2>
         <div className="mt-2 overflow-x-auto">

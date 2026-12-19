@@ -16,7 +16,7 @@ POSTES = {
     "R-REN": "Gestionnaire contrats de maintenance",
     "R-DEV": "Assistante administration des ventes (devis)",
     "R-GAR": "Acheteuse pièces et garanties",
-    "R-DON": "Contrôleur de gestion",
+    "R-DON": {"Paris": "Contrôleur de gestion", "Lyon": "Assistante d'exploitation (saisie des rapports)"},
 }
 
 

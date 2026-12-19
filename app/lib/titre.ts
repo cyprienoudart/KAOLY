@@ -38,3 +38,8 @@ export function construireTitre(actions: ActionTitre[]): Titre {
     contentieux: ligne(actions, ["a_decider"], "TTC", montantDansSaBase("TTC")),
   };
 }
+
+/** What the states bar counts: everything recoverable (a decision or a sale is not money owed). */
+export function montantsRecuperables(actions: Pick<Action, "id" | "nature" | "montant" | "montant_base">[]) {
+  return actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }));
+}
