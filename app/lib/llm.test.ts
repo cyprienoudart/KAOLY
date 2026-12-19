@@ -2,7 +2,9 @@
 import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { z } from "zod";
-import { ErreurLlm, genererJson, quotaAtteint } from "./llm.ts";
+import { ErreurLlm, genererJson, poster, quotaAtteint } from "./llm.ts";
+import { Detecteur, DonneePersonnelle, type Repertoire } from "./pseudo.ts";
+import { lireRepertoire } from "./data.ts";
 
 const SCHEMA = z.object({ type: z.enum(["panne", "autre"]), urgence: z.number() });
 const ENV = { ...process.env };
@@ -31,6 +33,7 @@ test("gemini is the default and its model label comes with the output", async ()
     sortie: { type: "panne", urgence: 3 },
     source: { fournisseur: "gemini", modele: "gemini-2.5-flash" },
     jetons: 812,
+    envoye: "txt",
   });
   assert.match(appels[0].url, /gemini-2\.5-flash:generateContent$/);
 });
@@ -39,7 +42,7 @@ test("openai-compatible endpoint: base URL, key, model and a strict JSON schema"
   Object.assign(process.env, { MOTEUR_LLM: "openai", MOTEUR_BASE_URL: "https://api.groq.com/openai/v1/", MOTEUR_CLE: "k", MOTEUR_MODELE: "m-1" });
   repondre(200, { choices: [{ message: { content: '{"type":"autre","urgence":1}' } }], usage: { total_tokens: 3120 } });
   const r = await genererJson("sys", "txt", SCHEMA);
-  assert.deepEqual(r, { sortie: { type: "autre", urgence: 1 }, source: { fournisseur: "groq", modele: "m-1" }, jetons: 3120 });
+  assert.deepEqual(r, { sortie: { type: "autre", urgence: 1 }, source: { fournisseur: "groq", modele: "m-1" }, jetons: 3120, envoye: "txt" });
   assert.equal(appels[0].url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(appels[0].entetes.Authorization, "Bearer k");
   assert.equal((appels[0].corps.response_format as { type: string }).type, "json_schema");
@@ -55,6 +58,7 @@ test("anthropic: the schema is a forced tool and its input is the output", async
     sortie: { type: "panne", urgence: 2 },
     source: { fournisseur: "anthropic", modele: "claude-haiku-5-5" },
     jetons: null,
+    envoye: "txt",
   });
   assert.deepEqual(appels[0].corps.tool_choice, { type: "tool", name: "sortie" });
 });
@@ -79,4 +83,34 @@ test("a quota error gives the wait in minutes when the provider says it", () => 
   assert.equal(quotaAtteint("16"), "quota gratuit atteint, réessayer dans 1 min (HTTP 429)");
   assert.equal(quotaAtteint("150"), "quota gratuit atteint, réessayer dans 3 min (HTTP 429)");
   assert.equal(quotaAtteint(null), "quota gratuit atteint, réessayer plus tard (HTTP 429)");
+});
+
+test("a prompt with an email is refused before any network call", async () => {
+  let reseau = 0;
+  globalThis.fetch = (async () => {
+    reseau += 1;
+    return new Response("{}");
+  }) as typeof fetch;
+  const detecteur = new Detecteur((await lireRepertoire()) as Repertoire);
+  await assert.rejects(
+    poster(detecteur, "https://fournisseur.example/v1", {}, { contents: "écrire à jeanne.martin@exemple.fr" }),
+    (e) => e instanceof DonneePersonnelle && /EMAIL/.test(e.message) && !e.message.includes("jeanne"),
+  );
+  assert.equal(reseau, 0);
+});
+
+test("names and contacts leave masked, both prompts, and come back reidentified", async () => {
+  process.env.GEMINI_API_KEY = "k";
+  delete process.env.MOTEUR_LLM;
+  delete process.env.MOTEUR_MODELE;
+  repondre(200, { candidates: [{ content: { parts: [{ text: '{"brouillon":"Bonjour [CLIENT_1], [PERSONNE_1] vous rappelle."}' }] } }] });
+  const r = await genererJson(
+    "Exemple de ton : Bien à vous, Pascal Roux",
+    "Panne chez Pausa Café Rungis, rappeler gerance@pausacaferungis.fr au 06 12 34 56 78.",
+    z.object({ brouillon: z.string() }),
+  );
+  const corps = JSON.stringify(appels[0].corps);
+  for (const clair of ["Pausa Café Rungis", "Pascal Roux", "gerance@", "06 12 34 56 78"]) assert.ok(!corps.includes(clair), clair);
+  assert.equal(r.envoye, "Panne chez [CLIENT_1], rappeler [EMAIL_1] au [TEL_1].");
+  assert.equal(r.sortie.brouillon, "Bonjour Pausa Café Rungis, Pascal Roux vous rappelle.");
 });
