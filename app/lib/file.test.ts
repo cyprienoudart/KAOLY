@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { aRecuperer, equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
+import { aRecuperer, clePoste, equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
 import type { Action, Equipe } from "./types.ts";
 
 const lire = <T>(f: string): T => JSON.parse(readFileSync(new URL(`../../data/out/recette/${f}`, import.meta.url), "utf8")) as T;
@@ -44,6 +44,20 @@ test("data fixes (R-DON) have their own tab and never count in the daily queue",
   assert.equal(onglet.total, donnees.length);
   assert.ok(onglet.lignes.every((a) => a.type === "donnees"));
   assert.equal(aRecuperer(actions).length, actions.length - donnees.length);
+});
+
+test("the count next to each post follows the site filter, like the list", () => {
+  for (const s of ["tous", "Paris", "Lyon"] as const) {
+    const p = paginer(actions, { onglet: "courantes", site: s, equipe: null, poste: null }, 1);
+    for (const e of table) {
+      const vue = paginer(actions, { onglet: "courantes", site: s, equipe: e.equipe, poste: e.poste }, 1);
+      // The picker counts every action of the post: recovery (totaux) plus data fixes (Données tab).
+      assert.equal(p.parPoste[clePoste(e.equipe, e.poste)] ?? 0, vue.totaux.nb + vue.comptes.donnees, `${e.equipe} · ${e.poste} (${s})`);
+    }
+  }
+  // Lyon report entry has no Paris action: its count on Paris must be 0, not the all-sites figure.
+  const paris = paginer(actions, { onglet: "courantes", site: "Paris", equipe: null, poste: null }, 1);
+  for (const eq of ["Cash", "Données"]) assert.equal(paris.parPoste[clePoste(eq, "Assistante d'exploitation (saisie des rapports)")] ?? 0, 0);
 });
 
 test("team and post survive the URL, pagination included", () => {

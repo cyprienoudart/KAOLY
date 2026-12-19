@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dansFiltre, lienFile, ONGLETS, SITES, type Equipes, type Onglet, type PageFile } from "@/lib/file";
+import { clePoste, dansFiltre, lienFile, ONGLETS, SITES, type Equipes, type Onglet, type PageFile } from "@/lib/file";
 import { dateFr, euros, LIBELLE_TYPE, nombre } from "@/lib/format";
 import type { Action, ActionLegere, Constat, Evenement } from "@/lib/types";
 import { Gestes } from "./Gestes";
@@ -33,7 +33,7 @@ function telecharger(nom: string, contenu: string) {
 export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: PageFile; equipes: Equipes; paiementApres180j: Constat | null }) {
   const { etats, dictees, integrer, pret } = useRegistre();
   const [erreurExport, setErreurExport] = useState<string | null>(null);
-  const { onglet, site, equipe, poste, page, pages, total, comptes, totaux, lignes, exportables } = donnees;
+  const { onglet, site, equipe, poste, page, pages, total, comptes, totaux, parPoste, lignes, exportables } = donnees;
   const filtre = { onglet, site, equipe, poste };
 
   // Dictated bons live in the journal: shown on top of the first page of matching tabs.
@@ -88,7 +88,7 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: P
                 aria-current={poste === p.poste ? "page" : undefined}
                 className={`${bouton(poste === p.poste)} text-xs`}
               >
-                {p.poste} <span className="chiffre">{p.nb_actions}</span>
+                {p.poste} <span className="chiffre">{parPoste[clePoste(g.equipe, p.poste)] ?? 0}</span>
               </Link>
             ))}
           </div>
