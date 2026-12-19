@@ -1,5 +1,6 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import type { Repertoire } from "./pseudo.ts";
 import type { Action, Brief, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
 
 // Repo layout: app/ (this Next project) next to data/out/ (the data contract).
@@ -15,8 +16,11 @@ const RECETTE: Source = { dossier: DATA_DIR, commande: "python3 data/recette/bui
 const MOTEUR: Source = { dossier: path.join(REPO_ROOT, "data", "out", "moteur"), commande: "python3 data/moteur/build.py" };
 
 export class DonneesAbsentes extends Error {
-  constructor(public fichier: string, commande: string) {
+  fichier: string;
+
+  constructor(fichier: string, commande: string) {
     super(`Fichier de données absent : ${fichier}. Lancer : ${commande}`);
+    this.fichier = fichier;
   }
 }
 
@@ -51,6 +55,7 @@ export const lireBrief = () => lire<Brief>(RECETTE, "brief.json");
 export const lireRejeu = () => lire<Rejeu>(RECETTE, "rejeu.json");
 export const lirePlaybook = () => lire<Playbook>(MOTEUR, "playbook.json");
 export const lireRattrapage = () => lire<Rattrapage>(MOTEUR, "rattrapage.json");
+export const lireRepertoire = () => lire<Repertoire>(MOTEUR, "repertoire.json");
 
 export async function lireAction(id: string): Promise<Action | undefined> {
   const actions = await lireActions();
