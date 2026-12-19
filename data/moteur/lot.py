@@ -34,9 +34,9 @@ def extraire(evenement, playbook, appel):
         return None, f"sortie LLM invalide : {e}"
 
 
-def appliquer(evenement, sortie, erreur, postes, source):
+def appliquer(evenement, sortie, erreur, postes, source, regles):
     evenement["llm"] = {**sortie, **source} if sortie else None
-    evenement["verification"] = V.verifier(evenement, sortie, postes) if sortie else {"ok": False, "rejets": [erreur]}
+    evenement["verification"] = V.verifier(evenement, sortie, postes, regles) if sortie else {"ok": False, "rejets": [erreur]}
     evenement["pre_calcule"] = True
 
 
@@ -65,12 +65,16 @@ def executer(dossier, source, appel, postes, limite=None, tout=False, parallele=
             e["verification"] = None
     stock.update(source)
     stock["prompt_hash"] = empreinte
+    regles = V.faits(playbook["prompt_systeme"])
+    for e in stock["evenements"]:
+        if e.get("llm"):
+            e["verification"] = V.verifier(e, e["llm"], postes, regles)
     a_faire = [e for e in stock["evenements"] if e.get("llm") is None][:limite]
     with ThreadPoolExecutor(max_workers=parallele) as pool:
         futurs = {pool.submit(extraire, e, playbook, appel): e for e in a_faire}
         try:
             for i, futur in enumerate(as_completed(futurs), 1):
-                appliquer(futurs[futur], *futur.result(), postes, source)
+                appliquer(futurs[futur], *futur.result(), postes, source, regles)
                 if i % ECRIRE_TOUS == 0:
                     ecrire(chemin, stock)
                     print(f"{i}/{len(a_faire)}", file=sys.stderr)
