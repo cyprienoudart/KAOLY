@@ -48,10 +48,6 @@ const requeteSchema = z.object({
   acteur: z.string().trim().min(1),
 });
 
-function cleGateway(): boolean {
-  return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
-}
-
 export async function POST(req: Request) {
   let corps: unknown;
   try {
@@ -61,13 +57,6 @@ export async function POST(req: Request) {
   }
   const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
-
-  if (!cleGateway()) {
-    return Response.json(
-      { erreur: "Extraction indisponible : ni AI_GATEWAY_API_KEY ni jeton OIDC Vercel. Aucun bon n'a été créé." },
-      { status: 503 },
-    );
-  }
 
   let extraction: Extraction;
   try {
@@ -81,7 +70,9 @@ export async function POST(req: Request) {
     });
     extraction = output;
   } catch (e) {
-    return Response.json({ erreur: `Extraction en échec (${MODELE}) : ${(e as Error).message}` }, { status: 502 });
+    // AI Gateway authenticates itself (AI_GATEWAY_API_KEY, or the per-request Vercel OIDC token):
+    // an auth failure surfaces here with the gateway's own message. No bon is created.
+    return Response.json({ erreur: `Extraction en échec (${MODELE}), aucun bon créé : ${(e as Error).message}` }, { status: 502 });
   }
 
   const [grille, clients, actions, meta, bornes] = await Promise.all([lireGrille(), lireClients(), lireActions(), lireMeta(), bornesDictee()]);
