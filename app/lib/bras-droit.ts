@@ -20,3 +20,12 @@ export function montantsEquipe(e: Pick<EquipeBrief, "montant_ht" | "montant_ttc"
 export function postesActifs(postes: PosteBrief[]): PosteBrief[] {
   return postes.filter((p) => p.nb_actions > 0).sort((a, b) => b.nb_actions - a.nb_actions);
 }
+
+export type ContenuCarte = { etat: "vide" } | { etat: "sans_montant" } | { etat: "montants"; montants: Montant[] };
+
+/** What a team card shows: nothing queued, actions without any amount (data fixes), or its HT and TTC totals. */
+export function contenuCarte(e: Pick<EquipeBrief, "nb_actions" | "montant_ht" | "montant_ttc">): ContenuCarte {
+  if (e.nb_actions === 0) return { etat: "vide" };
+  const montants = montantsEquipe(e);
+  return montants.length > 0 ? { etat: "montants", montants } : { etat: "sans_montant" };
+}

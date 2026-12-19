@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { BarreEtats } from "@/components/BarreEtats";
 import { lireActions, lireBrief } from "@/lib/data";
-import { montantsEquipe, postesActifs } from "@/lib/bras-droit";
+import { contenuCarte, postesActifs } from "@/lib/bras-droit";
 import { lienFile } from "@/lib/file";
 import { euros, jourFr, nombre } from "@/lib/format";
 import { montantsRecuperables } from "@/lib/titre";
@@ -76,7 +76,7 @@ function Decision({ d, rang }: { d: DecisionBrief; rang: number }) {
 
 function CarteEquipe({ e }: { e: EquipeBrief }) {
   const postes = postesActifs(e.postes);
-  const montants = montantsEquipe(e);
+  const contenu = contenuCarte(e);
   return (
     <li className="flex flex-col border border-encre bg-white">
       <Link href={lienFile({ equipe: e.equipe })} className="group block p-4 hover:bg-papier">
@@ -86,19 +86,16 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
             {nombre(e.nb_actions)} action{e.nb_actions > 1 ? "s" : ""}
           </span>
         </div>
-        {montants.length > 0 ? (
+        {contenu.etat === "vide" && <p className="mt-2 text-sm text-gris">Rien en file aujourd’hui.</p>}
+        {contenu.etat === "sans_montant" && <p className="mt-2 text-sm text-gris">Aucun montant : corrections de données.</p>}
+        {contenu.etat === "montants" && (
           <div className="mt-2 space-y-0.5">
-            {montants.map((m) => (
+            {contenu.montants.map((m) => (
               <div key={m.base} className="chiffre text-lg font-semibold">
                 {euros(m.valeur)} <span className="text-xs font-normal">{m.base}</span>
               </div>
             ))}
-            <div className="chiffre text-sm text-billet">
-              {euros(e.euros_attendus)} <span className="text-xs">TTC attendus (estimation)</span>
-            </div>
           </div>
-        ) : (
-          <p className="mt-2 text-sm text-gris">Rien en file aujourd’hui.</p>
         )}
       </Link>
       {postes.length > 0 && (

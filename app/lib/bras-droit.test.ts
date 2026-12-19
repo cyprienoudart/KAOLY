@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { montantsEquipe, postesActifs } from "./bras-droit.ts";
+import { contenuCarte, montantsEquipe, postesActifs } from "./bras-droit.ts";
 
 test("HT and TTC stay two amounts, never one sum", () => {
   assert.deepEqual(montantsEquipe({ montant_ht: 17289.24, montant_ttc: 961048.99 }), [
@@ -26,4 +26,10 @@ test("the recoverable bar leaves out decisions and sales", async () => {
     montantsRecuperables([a("1", "a_facturer"), a("2", "a_decider"), a("3", "a_vendre"), a("4", "a_renouveler")]).map((x) => x.id),
     ["1", "4"],
   );
+});
+
+test("a team with actions but no amount is not shown as an empty queue", () => {
+  assert.deepEqual(contenuCarte({ nb_actions: 124, montant_ht: 0, montant_ttc: 0 }), { etat: "sans_montant" });
+  assert.deepEqual(contenuCarte({ nb_actions: 0, montant_ht: 0, montant_ttc: 0 }), { etat: "vide" });
+  assert.deepEqual(contenuCarte({ nb_actions: 2, montant_ht: 10, montant_ttc: 0 }), { etat: "montants", montants: [{ valeur: 10, base: "HT" }] });
 });
