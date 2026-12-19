@@ -1,6 +1,6 @@
 # How Recette's AI works
 
-![From Brévane's exports to a human decision](pitch/agent.png)
+<img src="pitch/agent.png" alt="From Brévane's exports to a human decision" width="280">
 
 <details><summary>Same chart in Mermaid</summary>
 
