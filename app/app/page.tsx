@@ -6,37 +6,34 @@ import { Gestes } from "@/components/Gestes";
 import { BlocRejeu } from "@/components/BlocRejeu";
 import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
 import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
+import { construireTitre } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
 import { alleger, type Action, type Constat, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function phrase(toutes: Action[]): string {
-  // Litigation (a_decider) is a decision, not expected cash: counted apart, never in the euros to collect.
-  const actions = toutes.filter((a) => a.nature !== "a_decider");
-  const ctx = toutes.filter((a) => a.nature === "a_decider");
-  // Headline = what the actions themselves bring (euros_attendus, EUR TTC, measured rates), not gross amounts:
-  // a reminder on an invoice that gets paid anyway brings almost nothing.
-  const attendus = actions.reduce((s, a) => s + a.euros_attendus, 0);
-  const somme = (natures: string[]) => actions.filter((a) => natures.includes(a.nature)).reduce((s, a) => s + a.montant, 0);
-  const ht = somme(["a_facturer", "a_renouveler"]);
-  const ttc = somme(["a_encaisser"]);
-  const devis = actions.filter((a) => a.nature === "a_vendre");
-  const garanties = somme(["a_reclamer"]);
-  const urgents = actions.filter((a) => a.jours_restants !== null && a.jours_restants <= 7).length;
-  let p = `Ce matin, ${actions.length} actions à signer, qui rapportent ${euros(attendus)} TTC de plus que si on ne fait rien.`;
-  const bruts: string[] = [];
-  if (ht > 0) bruts.push(`${euros(ht)} HT à facturer ou renouveler`);
-  if (ttc > 0) bruts.push(`${euros(ttc)} TTC de factures échues, qui rentreraient pour l’essentiel sans relance`);
-  if (garanties > 0) bruts.push(`${euros(garanties)} HT de garanties fabricant à réclamer`);
-  if (devis.length > 0) bruts.push(`${devis.length} devis à envoyer ou relancer (${euros(devis.reduce((s, a) => s + a.montant, 0))} HT proposés, pas encore vendus)`);
-  if (bruts.length) p += ` En jeu : ${bruts.join(" ; ")}.`;
-  if (urgents > 0) p += ` ${urgents} expire${urgents > 1 ? "nt" : ""} dans les 7 jours.`;
-  if (ctx.length > 0) {
-    const ttcCtx = ctx.reduce((s, a) => s + a.montant, 0);
-    p += ` Et ${ctx.length} créances de plus de 180 jours (${euros(ttcCtx)} TTC) à trancher : injonction ou perte, pas d’encaissement attendu.`;
+function Titre({ actions }: { actions: Action[] }) {
+  const { du, ventes, garanties, contentieux } = construireTitre(actions);
+  const urgents = actions.filter((a) => a.nature !== "a_decider" && a.jours_restants !== null && a.jours_restants <= 7).length;
+  const suite: string[] = [];
+  if (garanties.actions > 0) suite.push(`${garanties.actions} garanties fabricant à réclamer (${euros(garanties.euros)} ${garanties.base}, avoirs sans TVA).`);
+  if (urgents > 0) suite.push(`${urgents} action${urgents > 1 ? "s expirent" : " expire"} dans les 7 jours.`);
+  if (contentieux.actions > 0) {
+    suite.push(`${contentieux.actions} créances de plus de 180 jours (${euros(contentieux.euros)} ${contentieux.base}) à trancher : injonction ou perte, pas d’encaissement attendu.`);
   }
-  return p;
+  return (
+    <>
+      <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">
+        <span className="block">
+          Argent dû : {du.actions} bons et relances qui rapportent {euros(du.euros)} {du.base} de plus que si on ne fait rien.
+        </span>
+        <span className="mt-1 block text-2xl sm:text-3xl">
+          Ventes probables : {ventes.actions} devis et renouvellements, {euros(ventes.euros)} {ventes.base} attendus.
+        </span>
+      </h1>
+      {suite.length > 0 && <p className="mt-2 max-w-4xl text-gris">{suite.join(" ")}</p>}
+    </>
+  );
 }
 
 function valeurConstat(c: Constat): string {
@@ -83,7 +80,7 @@ export default async function Accueil() {
     <div className="space-y-8">
       <section>
         <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 h · Marion, présidente · état des données à cette date</p>
-        <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">{phrase(actions)}</h1>
+        <Titre actions={actions} />
       </section>
 
       <BarreEtats
