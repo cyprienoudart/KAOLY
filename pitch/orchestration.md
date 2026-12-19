@@ -20,24 +20,25 @@ flowchart LR
     end
 
     subgraph ENG["Catch-up engine (data/moteur)"]
-        STOCK["mail / Teams / call ingestion,<br/>playbook.json → rattrapage.json<br/>(in progress, PR #16)"]
-        LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply<br/>(in progress: needs the stock)"]
+        STOCK["build.py: mail / Teams / call ingestion,<br/>rule-based type and job, linked facts,<br/>euros at stake → rattrapage.json + playbook.json"]
+        LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply<br/>(in progress: not run on the stock yet)"]
         VERIF["verificateur.py<br/>every number, id, date, time and job<br/>in the draft must exist in the facts"]
     end
 
     subgraph APP["Next.js on Vercel (app/)"]
-        UI["Ce matin · File du jour · Action (proof)<br/>Rejeu · Journal"]
+        UI["Ce matin · File du jour (filter by team and job)<br/>Action (proof) · Rejeu · Journal"]
         TER["Terrain (375 px)<br/>browser speech-to-text fr-FR"]
         DIC["/api/dictee: LLM (lib/llm.ts) only splits<br/>the dictation into client / parts / duration;<br/>amount priced by code"]
-        LIVE["/rattrapage + /api/moteur<br/>same LLM + same check, in TypeScript<br/>(needs the engine stock)"]
+        LIVE["/rattrapage: the stock, each event<br/>with its job and euros at stake<br/>/api/moteur: one event or a pasted mail,<br/>LLM + same check, in TypeScript"]
         EXP["/api/export<br/>Sage / EBP import file"]
-        RD["Bras droit view per job,<br/>CEO briefing, reminder pop-ups<br/>(in progress)"]
+        RD["CEO briefing, reminder pop-ups<br/>(in progress)"]
     end
 
     HUM["Human decision<br/>Valider / Écarter with reason"]
     LOG["Append-only journal<br/>Upstash Redis, SHA-256 hash chain,<br/>integrity check (/api/journal/verifier)"]
 
     RAW --> LOAD --> DET --> ACT --> ROUTE --> BRIEF
+    ROUTE --> UI
     PRICE --> DET
     LOAD --> HIST
     LOAD --> RAP
@@ -45,14 +46,15 @@ flowchart LR
     HIST --> UI
     TER --> DIC --> HUM
     UI --> EXP --> LOG
-    RAW -.-> STOCK -.-> LOT -.-> VERIF -.-> LIVE -.-> HUM
-    ROUTE -.-> RD
+    LOAD --> STOCK --> LIVE --> HUM
+    STOCK -.-> LOT -.-> VERIF
+    LIVE --> VERIF
     BRIEF -.-> RD
     RAP -.-> RD
     RD -.-> HUM
 
     classDef encours stroke-dasharray: 5 5,stroke:#888,color:#555
-    class STOCK,LOT,LIVE,RD encours
+    class LOT,RD encours
 ```
 
 Rules that hold everywhere: no LLM ever computes an amount (every euro comes from Python or TypeScript code reading `data/out/`); every amount links back to its source file and line; an LLM output is shown only after the code check passes, and the provider and model are shown next to it; nothing is sent to a customer without a human click.
