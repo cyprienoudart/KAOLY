@@ -28,16 +28,21 @@ test("gemini is the default and its model label comes with the output", async ()
   process.env.GEMINI_API_KEY = "k";
   delete process.env.MOTEUR_LLM;
   delete process.env.MOTEUR_MODELE;
-  repondre(200, { candidates: [{ content: { parts: [{ text: '{"type":"panne","urgence":3}' }] } }] });
-  assert.deepEqual(await genererJson("sys", "txt", SCHEMA), { sortie: { type: "panne", urgence: 3 }, source: { fournisseur: "gemini", modele: "gemini-2.5-flash" }, envoye: "txt" });
+  repondre(200, { candidates: [{ content: { parts: [{ text: '{"type":"panne","urgence":3}' }] } }], usageMetadata: { totalTokenCount: 812 } });
+  assert.deepEqual(await genererJson("sys", "txt", SCHEMA), {
+    sortie: { type: "panne", urgence: 3 },
+    source: { fournisseur: "gemini", modele: "gemini-2.5-flash" },
+    jetons: 812,
+    envoye: "txt",
+  });
   assert.match(appels[0].url, /gemini-2\.5-flash:generateContent$/);
 });
 
 test("openai-compatible endpoint: base URL, key, model and a strict JSON schema", async () => {
   Object.assign(process.env, { MOTEUR_LLM: "openai", MOTEUR_BASE_URL: "https://api.groq.com/openai/v1/", MOTEUR_CLE: "k", MOTEUR_MODELE: "m-1" });
-  repondre(200, { choices: [{ message: { content: '{"type":"autre","urgence":1}' } }] });
+  repondre(200, { choices: [{ message: { content: '{"type":"autre","urgence":1}' } }], usage: { total_tokens: 3120 } });
   const r = await genererJson("sys", "txt", SCHEMA);
-  assert.deepEqual(r, { sortie: { type: "autre", urgence: 1 }, source: { fournisseur: "groq", modele: "m-1" }, envoye: "txt" });
+  assert.deepEqual(r, { sortie: { type: "autre", urgence: 1 }, source: { fournisseur: "groq", modele: "m-1" }, jetons: 3120, envoye: "txt" });
   assert.equal(appels[0].url, "https://api.groq.com/openai/v1/chat/completions");
   assert.equal(appels[0].entetes.Authorization, "Bearer k");
   assert.equal((appels[0].corps.response_format as { type: string }).type, "json_schema");
@@ -49,7 +54,12 @@ test("anthropic: the schema is a forced tool and its input is the output", async
   Object.assign(process.env, { MOTEUR_LLM: "anthropic", MOTEUR_CLE: "k" });
   delete process.env.MOTEUR_MODELE;
   repondre(200, { content: [{ type: "tool_use", input: { type: "panne", urgence: 2 } }] });
-  assert.deepEqual(await genererJson("sys", "txt", SCHEMA), { sortie: { type: "panne", urgence: 2 }, source: { fournisseur: "anthropic", modele: "claude-haiku-5-5" }, envoye: "txt" });
+  assert.deepEqual(await genererJson("sys", "txt", SCHEMA), {
+    sortie: { type: "panne", urgence: 2 },
+    source: { fournisseur: "anthropic", modele: "claude-haiku-5-5" },
+    jetons: null,
+    envoye: "txt",
+  });
   assert.deepEqual(appels[0].corps.tool_choice, { type: "tool", name: "sortie" });
 });
 

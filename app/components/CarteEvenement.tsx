@@ -11,9 +11,11 @@ const URGENCE: Record<number, string> = { 1: "normale", 2: "gêne réelle", 3: "
 export interface Execution {
   evenement: EvenementMoteur;
   duree_ms: number;
+  jetons: number | null;
 }
 
-const enDirect = (x: Execution) => `en direct · ${(x.duree_ms / 1000).toFixed(1)} s`;
+const enDirect = (x: Execution) =>
+  `en direct · ${(x.duree_ms / 1000).toFixed(1)} s · ${x.jetons === null ? "jetons non comptés par le fournisseur" : `${x.jetons} jetons`}`;
 
 async function lancer(corps: { id: string } | { texte: string; site: Site }): Promise<Execution> {
   const r = await fetch("/api/moteur", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
@@ -110,8 +112,8 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
           ) : (
             <p className={`text-sm ${verification.ok ? "text-billet" : "text-vermillon"}`}>
               {verification.ok
-                ? "Vérifié par le code : chaque nombre, id, date et heure du texte existe dans le dossier."
-                : `Refusé par le vérificateur : ${verification.rejets.join(" · ")}`}
+                ? "Vérifié par le code : 0 nombre hors dossier (chaque nombre, id, date et heure du texte existe dans le dossier)."
+                : `Refusé par le vérificateur, ${verification.rejets.length} rejet${verification.rejets.length > 1 ? "s" : ""} : ${verification.rejets.join(" · ")}`}
             </p>
           )}
         </section>

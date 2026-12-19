@@ -16,7 +16,12 @@ function jetonsMax(): number {
   return n;
 }
 
-type Appel = (detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object) => Promise<string>;
+interface Reponse {
+  texte: string;
+  jetons: number | null;
+}
+
+type Appel = (detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object) => Promise<Reponse>;
 
 function variable(nom: string): string {
   const v = process.env[nom];
@@ -44,7 +49,7 @@ export async function poster(detecteur: Detecteur, url: string, entetes: Record<
   return JSON.parse(brut);
 }
 
-async function gemini(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function gemini(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
     detecteur,
     `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`,
@@ -54,14 +59,14 @@ async function gemini(detecteur: Detecteur, modele: string, systeme: string, tex
       contents: [{ role: "user", parts: [{ text: texte }] }],
       generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0.2 },
     },
-  )) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  )) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { totalTokenCount?: number } };
   const parties = reponse.candidates?.[0]?.content?.parts;
   if (!parties) throw new ErreurLlm(`Réponse sans texte : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return parties.map((p) => p.text ?? "").join("");
+  return { texte: parties.map((p) => p.text ?? "").join(""), jetons: reponse.usageMetadata?.totalTokenCount ?? null };
 }
 
 // Any OpenAI-compatible endpoint (OpenAI, Mistral, Groq, OpenRouter, a local server…).
-async function openai(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function openai(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const base = variable("MOTEUR_BASE_URL").replace(/\/+$/, "");
   const reponse = (await poster(detecteur, `${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
     model: modele,
@@ -72,14 +77,14 @@ async function openai(detecteur: Detecteur, modele: string, systeme: string, tex
       { role: "user", content: texte },
     ],
     response_format: { type: "json_schema", json_schema: { name: "sortie", schema, strict: true } },
-  })) as { choices?: { message?: { content?: string | null } }[] };
+  })) as { choices?: { message?: { content?: string | null } }[]; usage?: { total_tokens?: number } };
   const contenu = reponse.choices?.[0]?.message?.content;
   if (!contenu) throw new ErreurLlm(`Réponse sans contenu : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return contenu;
+  return { texte: contenu, jetons: reponse.usage?.total_tokens ?? null };
 }
 
 // Anthropic Messages API: the schema is a forced tool, its input is the JSON output.
-async function anthropic(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+async function anthropic(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
     detecteur,
     "https://api.anthropic.com/v1/messages",
@@ -93,10 +98,10 @@ async function anthropic(detecteur: Detecteur, modele: string, systeme: string, 
       tools: [{ name: "sortie", description: "Réponse structurée", input_schema: schema }],
       tool_choice: { type: "tool", name: "sortie" },
     },
-  )) as { content?: { type: string; input?: unknown }[] };
+  )) as { content?: { type: string; input?: unknown }[]; usage?: { input_tokens: number; output_tokens: number } };
   const outil = reponse.content?.find((c) => c.type === "tool_use");
   if (!outil) throw new ErreurLlm(`Réponse sans sortie structurée : ${JSON.stringify(reponse).slice(0, 300)}`);
-  return JSON.stringify(outil.input);
+  return { texte: JSON.stringify(outil.input), jetons: reponse.usage ? reponse.usage.input_tokens + reponse.usage.output_tokens : null };
 }
 
 const FOURNISSEURS: Record<string, { appel: Appel; defaut: string | null }> = {
@@ -145,17 +150,21 @@ export function schemaJson(schema: z.ZodType): object {
 }
 
 /**
- * One call, JSON output constrained by the schema and parsed by it, returned with its source. Any failure
+ * One call, JSON output constrained by the schema and parsed by it, returned with its source and the tokens the provider counted. Any failure
  * (configuration, provider, quota, off-schema answer) is an ErreurLlm naming the provider setting.
  */
-export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; source: SourceLlm; envoye: string }> {
+export async function genererJson<T>(
+  systeme: string,
+  texte: string,
+  schema: z.ZodType<T>,
+): Promise<{ sortie: T; source: SourceLlm; jetons: number | null; envoye: string }> {
   const reglage = `${process.env.MOTEUR_LLM ?? "gemini"}${process.env.MOTEUR_MODELE ? `/${process.env.MOTEUR_MODELE}` : ""}`;
   try {
     const { appel, source } = fournisseur();
     const detecteur = await detecteurCourant();
     const table = new Table(detecteur);
     const envoye = table.masquer(texte);
-    const brut = await appel(detecteur, source.modele, table.masquer(systeme), envoye, schemaJson(schema));
+    const { texte: brut, jetons } = await appel(detecteur, source.modele, table.masquer(systeme), envoye, schemaJson(schema));
     let valeur: unknown;
     try {
       valeur = JSON.parse(brut);
@@ -164,7 +173,7 @@ export async function genererJson<T>(systeme: string, texte: string, schema: z.Z
     }
     const p = schema.safeParse(table.reidentifier(valeur));
     if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
-    return { sortie: p.data, source, envoye };
+    return { sortie: p.data, source, jetons, envoye };
   } catch (e) {
     if (e instanceof ErreurLlm || e instanceof DonneePersonnelle) throw new ErreurLlm(`${reglage} : ${e.message}`);
     if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} injoignable ou réponse illisible : ${e.message}`);

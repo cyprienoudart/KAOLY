@@ -8,7 +8,7 @@
 | **Builders (2)** | Cyprien Oudart — [@cyprienoudart](https://github.com/cyprienoudart) · Amar Idinarene — [@Amaridi](https://github.com/Amaridi) |
 | **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-ruby.vercel.app](https://kaoly-ruby.vercel.app)** |
 | **Demo Link** | Video: *coming before 17:15* |
-| **AI Agent Orchestration Chart** | Section 5 below and [`pitch/orchestration.md`](pitch/orchestration.md) |
+| **AI Agent Orchestration Chart** | Section 5 below, [`pitch/orchestration.md`](pitch/orchestration.md) and [`agent.md`](agent.md) |
 
 > **Judge 1-Click Access:** no login required. Open the URL, everything is public.
 
@@ -62,6 +62,7 @@ flowchart LR
 - **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; An LLM (Gemini 2.5 Flash by default) only structures the dictated text and drafts the catch-up replies at runtime, every draft checked by code; no LLM computes money.
 - **Orchestration:** parallel research agents, then data and app sessions building against the `data/out/` JSON contract; one master thread launches the sessions, one ClickUp task = one session = one branch = one PR, merged only on green CI. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
 - **Verification:** every figure reproduces from `python3 data/recette/build.py`, checked by `python3 -m pytest data` and the CI rebuild of `data/out`.
+- **How the agents work, step by step:** [`agent.md`](agent.md) follows one piece of data from the raw export to the human decision, the journal and the learned instruction, with the code file and the test behind each step.
 
 ## 6. Architecture, External APIs & Credits
 
