@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
+import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { BarreEtats } from "@/components/BarreEtats";
 import { Courbe } from "@/components/Courbe";
 import { Gestes } from "@/components/Gestes";
@@ -195,6 +196,7 @@ export default async function Accueil() {
         </section>
       </div>
       {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} clotureJours={grille.regles_contrat.cloture_jours} /> : <Absent erreur={erreurRejeu} />}
+      <EtapeSuivante depuis="/" />
     </div>
   );
 }
