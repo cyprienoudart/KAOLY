@@ -1,6 +1,7 @@
 import type React from "react";
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
+import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { Courbe } from "@/components/Courbe";
 import { BlocRejeu } from "@/components/BlocRejeu";
 import { lireActions, lireEquipes, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
@@ -263,6 +264,7 @@ export default async function Accueil() {
         </section>
       </div>
       {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} clotureJours={grille.regles_contrat.cloture_jours} /> : <Absent erreur={erreurRejeu} />}
+      <EtapeSuivante depuis="/" />
     </div>
   );
 }

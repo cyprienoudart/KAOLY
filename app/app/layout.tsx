@@ -66,6 +66,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
                 <Link href="/rattrapage" className="hover:text-encre">Rattrapage</Link>
                 <Link href="/regles" className="hover:text-encre">Règles</Link>
                 <Link href="/croissance" className="hover:text-encre">Croissance</Link>
+                <Link href="/documents" className="hover:text-encre">Documents</Link>
                 <Link href="/terrain" className="hover:text-encre">Terrain</Link>
                 <Link href="/rejeu" className="hover:text-encre">Rejeu</Link>
                 <Link href="/journal" className="hover:text-encre">Journal</Link>

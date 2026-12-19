@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
+import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { lireConsignes } from "@/lib/consignes-serveur";
 import { lirePlaybook } from "@/lib/data";
 import { JOURNAL_NON_CONNECTE } from "@/lib/journal";
@@ -127,6 +128,7 @@ export default async function PageRegles() {
           <pre className="chiffre mt-2 whitespace-pre-wrap text-xs">{playbook.prompt_systeme}</pre>
         </details>
       </section>
+      <EtapeSuivante depuis="/regles" />
     </div>
   );
 }
