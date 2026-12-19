@@ -60,7 +60,7 @@ flowchart LR
 ```
 
 - **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; An LLM (Gemini 2.5 Flash by default) only structures the dictated text and drafts the catch-up replies at runtime, every draft checked by code; no LLM computes money.
-- **Orchestration:** parallel research agents, then data and app agents building against a frozen JSON contract; one ClickUp task = one branch = one PR per teammate. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
+- **Orchestration:** parallel research agents, then data and app sessions building against the `data/out/` JSON contract; one master thread launches the sessions, one ClickUp task = one session = one branch = one PR, merged only on green CI. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
 - **Verification:** every figure reproduces from `python3 data/recette/build.py`, checked by `python3 -m pytest data` and the CI rebuild of `data/out`.
 
 ## 6. Architecture, External APIs & Credits
