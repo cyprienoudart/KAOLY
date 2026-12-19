@@ -1,5 +1,6 @@
 """Tests of the Recette pipeline (pytest only, standard library otherwise)."""
 import csv
+import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import actions as A  # noqa: E402
+import brief as BR  # noqa: E402
 import build  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
@@ -396,3 +398,72 @@ def test_borner_garde_les_plus_gros():
     xs = [dict(mois="2025-01", type="bon", euros_attendus=e, date="2025-01-0%d" % (i + 1), action=f"BON-{i}")
           for i, e in enumerate([5, 50, 1, 30, 20, 40, 10])]
     assert sorted(x["euros_attendus"] for x in RP.borner(xs, 3)) == [30, 40, 50]
+
+
+# ---------------------------------------------------------------- brief.json (CEO)
+
+@pytest.fixture(scope="module")
+def le_brief(file):
+    X, acts, ctx = file
+    liste = list(acts.values())
+    eq = EQ.equipes_json(liste)
+    return BR.brief(X, liste, eq, build.FU.fuites(X, ctx), build.COMMANDE), eq
+
+
+def _dec(id_, enjeu, n=1):
+    return dict(id=id_, enjeu_ht=enjeu, nb_actions=n)
+
+
+def test_decisions_triees_par_enjeu_et_limitees_a_3():
+    cands = [_dec("a", 10.0), _dec("b", 500.0), _dec("vide", 9999.0, n=0), _dec("c", 50.0), _dec("d", 500.0),
+             _dec("e", 1.0)]
+    assert [d["id"] for d in BR.trier_decisions(cands)] == ["b", "d", "c"]
+    assert BR.MAX_DECISIONS == 3 and len(BR.trier_decisions(cands, n=10)) == 5
+
+
+def test_seuil_devis_lu_dans_entretien_presidente():
+    s = BR.SEUIL_DEVIS_CEO
+    assert s["valeur"] == 20000 and s["base"] == "HT"
+    with open(C.RACINE / s["fichier"], encoding="utf-8") as f:
+        assert "signer les devis > 20 k€" in f.read().split("\n")[s["ligne"] - 1]
+
+
+def test_delai_proposition_et_mois_avant():
+    texte = open(C.F["conditions"], encoding="utf-8").read()
+    assert BR.delai_proposition_mois(texte) == 1
+    assert BR.mois_avant(date(2027, 3, 31), 1) == date(2027, 2, 28)
+    assert BR.mois_avant(date(2027, 1, 15), 1) == date(2026, 12, 15)
+
+
+def test_brief_decisions(le_brief, file):
+    _, acts, _ = file
+    b, _ = le_brief
+    dec = b["decisions"]
+    assert 0 < len(dec) <= BR.MAX_DECISIONS
+    assert [d["enjeu_ht"] for d in dec] == sorted((d["enjeu_ht"] for d in dec), reverse=True)
+    for d in dec:
+        assert d["montant"] == pytest.approx(sum(a["montant"] for a in d["actions"]), abs=0.01)
+        for a in d["actions"]:
+            src = acts[a["id"]]
+            assert a["montant"] == src["montant"] and a["montant_base"] == d["montant_base"] == src["montant_base"]
+            assert a["raison"] and a["source"]["ligne"] > 1
+            assert (C.RACINE / a["source"]["fichier"]).exists()
+    par_id = {d["id"]: d for d in dec}
+    ctx = max((a for a in acts.values() if a["type"] == "contentieux"), key=lambda a: a["montant"])
+    assert [a["id"] for a in par_id["plus_gros_contentieux"]["actions"]] == [ctx["id"]]
+    assert all(acts[a["id"]]["type"] == "devis" and a["montant"] > 20000 for a in par_id["devis_a_signer"]["actions"])
+    assert all(acts[a["id"]]["jours_restants"] < 31 for a in par_id["renouvellements_en_retard"]["actions"])
+
+
+def test_brief_equipes_reprend_equipes_json(le_brief):
+    b, eq = le_brief
+    for t in b["equipes"]:
+        lignes = [e for e in eq if e["equipe"] == t["equipe"]]
+        assert t["nb_actions"] == sum(e["nb_actions"] for e in lignes)
+        assert t["montant_ht"] == pytest.approx(sum(e["montant"] for e in lignes if e["montant_base"] == "HT"), abs=0.01)
+        assert t["montant_ttc"] == pytest.approx(sum(e["montant"] for e in lignes if e["montant_base"] == "TTC"), abs=0.01)
+
+
+def test_brief_regenere_par_build():
+    b = json.load(open(build.SORTIE / "brief.json", encoding="utf-8"))
+    assert b["commande"] == build.COMMANDE and len(b["decisions"]) <= BR.MAX_DECISIONS

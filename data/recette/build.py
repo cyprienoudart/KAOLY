@@ -12,6 +12,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import actions as A  # noqa: E402
+import brief as BR  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
 import equipes as EQ  # noqa: E402
@@ -126,8 +127,10 @@ def main():
     acts, ctx = file_actions(X)
     r = ctx["taux"]
     ecrire("actions.json", acts)
-    ecrire("equipes.json", EQ.equipes_json(acts))
-    ecrire("fuites.json", FU.fuites(X, ctx))
+    equipes, fuites = EQ.equipes_json(acts), FU.fuites(X, ctx)
+    ecrire("equipes.json", equipes)
+    ecrire("fuites.json", fuites)
+    ecrire("brief.json", BR.brief(X, acts, equipes, fuites, COMMANDE))
     ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
     ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
     ecrire("rappels.json", RP.rappels(X, ctx["taux"]))
