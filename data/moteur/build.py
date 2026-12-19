@@ -8,6 +8,7 @@ from pathlib import Path
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
 
+import croissance as K  # noqa: E402
 import dossier as DO  # noqa: E402
 import evenements as E  # noqa: E402
 import llm as L  # noqa: E402
@@ -20,11 +21,11 @@ SORTIE = C.RACINE / "data" / "out" / "moteur"
 COMMANDE = "python3 data/moteur/build.py"
 
 
-def ecrire(nom, obj):
+def ecrire(nom, obj, indent=1):
     SORTIE.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump(obj, f, ensure_ascii=False, indent=1, default=C.iso)
+        json.dump(obj, f, ensure_ascii=False, indent=indent, separators=None if indent else (",", ":"), default=C.iso)
         f.write("\n")
     os.chmod(tmp, 0o644)
     os.replace(tmp, SORTIE / nom)
@@ -129,13 +130,16 @@ def construire(ancien=None):
         volumes=dict(evenements=len(evs), stock_7j=volumes(evs, 7), stock_30j=volumes(evs, 30)),
         totaux=dict(par_poste=totaux(cartes, ("poste", "site")), par_type=totaux(cartes, ("type_regle",))),
         evenements=cartes)
-    return publie, reprendre_lot(rattrapage, ancien), evs
+    croissance = K.construire(E.postes_par_type(pb)[K.TYPE], E.equipes_par_type(pb, salaries)[K.TYPE],
+                              genere_le=rattrapage["genere_le"])
+    return publie, reprendre_lot(rattrapage, ancien), evs, croissance
 
 
 def main():
-    publie, rattrapage, evs = construire(lire_sortie("rattrapage.json"))
+    publie, rattrapage, evs, croissance = construire(lire_sortie("rattrapage.json"))
     ecrire("playbook.json", publie)
     ecrire("rattrapage.json", rattrapage)
+    ecrire("croissance.json", croissance, indent=None)
     v = rattrapage["volumes"]
     print(f"{v['evenements']} événements lus ; stock au {rattrapage['date_reference']} : "
           f"{len(rattrapage['evenements'])} sur {rattrapage['fenetre_jours']} jours")
@@ -143,6 +147,9 @@ def main():
         print(j, {s: sum(t.values()) for s, t in v[j].items()}, v[j])
     for t in rattrapage["totaux"]["par_type"]:
         print(f"  {t['type_regle']:<22} {t['nb']:>4}  {t['nb_chiffres']:>4} chiffrés  {t['euros_en_jeu']:>12,.2f} € HT")
+    t = croissance["totaux"]
+    print(f"croissance : {t['clients']} clients, {t['equipements']} équipements, potentiel {t['potentiel_ht']:,.2f} € HT/an, "
+          f"attendu {t['attendu_ht']:,.2f} € HT/an ({t['base']}) ; {t['par_site']}")
 
 
 if __name__ == "__main__":

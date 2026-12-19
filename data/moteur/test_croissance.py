@@ -54,16 +54,15 @@ def test_prix_egal_formule_du_catalogue(conditions):
 
 
 def test_aucun_client_sous_contrat_actif_propose(conditions):
-    parc = [equipement("EQ-1", "A"), equipement("EQ-2", "B"), equipement("EQ-3", "C"),
+    parc = [equipement("EQ-1", "A"), equipement("EQ-3", "C"),
             equipement("EQ-4", "D", contrat="CT-D"), equipement("EQ-5", "L", agence="Vénissieux"),
             equipement("EQ-6", "E")]
-    clients = [dict(id="A", nom="Actif sous contrat", siret="1"), dict(id="B", nom="Jumeau", siret="2"),
-               dict(id="B2", nom="Jumeau titulaire", siret="2"), dict(id="C", nom="Libre", siret="3"),
+    clients = [dict(id="A", nom="Actif sous contrat", siret="1"), dict(id="C", nom="Libre", siret="3"),
                dict(id="D", nom="Equipement sous contrat", siret="4"), dict(id="L", nom="Lyon libre", siret="5"),
                dict(id="E", nom="Ancien contrat", siret="6")]
-    contrats = [contrat("CT-A", "A"), contrat("CT-B2", "B2"), contrat("CT-D", "Z"),
+    contrats = [contrat("CT-A", "A"), contrat("CT-D", "Z"),
                 contrat("CT-E", "E", debut=date(2024, 1, 1), fin=date(2025, 12, 31))]
-    visites = [visite(f"V-{c}", c) for c in "ABCDE"] + [visite("V-L", "L", site="Lyon")]
+    visites = [visite(f"V-{c}", c) for c in "ACDE"] + [visite("V-L", "L", site="Lyon")]
     r = K.construire(POSTES, EQUIPES, sources=sources(conditions, parc, contrats, clients, visites))
     assert sorted(ev["client_id"] for ev in r["evenements"]) == ["C", "E", "L"]
     assert {ev["site"] for ev in r["evenements"]} == {"Paris", "Lyon"}
@@ -95,7 +94,7 @@ def test_formule_au_cout_le_plus_bas_pour_le_client(conditions):
     r = K.construire(POSTES, EQUIPES, sources=sources(conditions, parc, interventions=longues))
     p = r["evenements"][0]
     assert p["proposition"]["formule"] == "Confort"
-    couts = {c["formule"]: c["cout_total_client_ht"] for c in p["dossier"]["comparaison_formules"]}
+    couts = p["dossier"]["cout_annuel_client_ht"]
     assert couts["Confort"] == min(couts.values())
 
 

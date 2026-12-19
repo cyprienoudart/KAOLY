@@ -1,7 +1,6 @@
 import re
-from collections import Counter
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, timedelta
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "recette"))
@@ -59,6 +58,7 @@ def taux_signature(devis, ref=REF):
                 definition=f"devis « {OBJET_DEVIS_CONTRAT} » envoyés à l'initiative de Brévane "
                            f"(origine {' ou '.join(ORIGINES_BREVANE)}) et décidés au {ref:%d/%m/%Y} : "
                            f"{acceptes} acceptés sur {len(cohorte)}",
+                euros_en_jeu="prix annuel HT de la formule proposée × valeur",
                 source=C.rel(C.F["devis"]))
 
 
@@ -82,7 +82,7 @@ def choisir_formule(visites, nb_equipements, conditions, grille, pieces, catalog
 class Parc:
     def __init__(self, contrats, parc, clients, interventions, ref=REF):
         self.ref = ref
-        self.couverture = Couverture(contrats, parc, clients)
+        self.couverture = Couverture(contrats, parc)
         self.clients = {c["id"]: c for c in clients}
         self.equipements = {}
         for e in parc.values():
@@ -126,29 +126,24 @@ def reglementaire(eqs, obligations, forfait):
         elif n:
             soumis += 1
             controles += n
-            lignes.append(dict(id=e["id"], type=e["champs"]["type"], fluide=e["champs"]["fluide"],
-                               charge_kg=C.nombre_fr(e["champs"]["charge_kg"]), t_eq_co2=teq, controles_par_an=n,
-                               ligne=e["ligne"]))
-    return lignes, dict(equipements_soumis=soumis, par_an=controles, forfait_ht=forfait,
-                        valeur_hors_contrat_ht=round(controles * forfait, 2), fluide_ou_charge_inconnus=inconnus)
+            lignes.append(dict(id=e["id"], t_eq_co2=teq, controles_par_an=n))
+    return lignes, dict(equipements_soumis=soumis, par_an=controles, valeur_hors_contrat_ht=round(controles * forfait, 2),
+                        fluide_ou_charge_inconnus=inconnus)
 
 
 def calcul_prix(formule, nb_equipements, conditions):
     f = conditions["formules"][formule]
-    return [dict(libelle=f"{formule} : prix de base annuel", quantite=1, prix_unitaire=f["prix_base"],
-                 total=f["prix_base"], source=conditions["source"]),
-            dict(libelle=f"{formule} : par équipement au parc", quantite=nb_equipements,
-                 prix_unitaire=f["prix_par_equipement"], total=round(f["prix_par_equipement"] * nb_equipements, 2),
-                 source=conditions["source"])]
+    return [dict(libelle="Prix de base annuel", quantite=1, prix_unitaire=f["prix_base"], total=f["prix_base"]),
+            dict(libelle="Par équipement au parc", quantite=nb_equipements,
+                 prix_unitaire=f["prix_par_equipement"], total=round(f["prix_par_equipement"] * nb_equipements, 2))]
 
 
 def par_type(visites, montants):
     out = {}
     for v in visites:
-        t = out.setdefault(v["type"], dict(type=v["type"], nb=0, montant_hors_contrat_ht=0.0, ids=[]))
+        t = out.setdefault(v["type"], dict(type=v["type"], nb=0, montant_hors_contrat_ht=0.0))
         t["nb"] += 1
         t["montant_hors_contrat_ht"] = round(t["montant_hors_contrat_ht"] + montants[v["id"]], 2)
-        t["ids"].append(v["id"])
     return sorted(out.values(), key=lambda t: (-t["nb"], t["type"]))
 
 
@@ -162,32 +157,24 @@ def evenement(client, parc, conditions, grille, pieces, catalogue, obligations, 
                 for v in visites}
     hors_contrat = round(sum(montants.values()), 2)
     client_nom = parc.clients[client]["nom"] if client in parc.clients else None
-    raison = (f"{len(eqs)} équipements au parc, aucun contrat en vigueur au {parc.ref:%d/%m/%Y}, "
-              f"{len(visites)} interventions en 12 mois ({hors_contrat:.2f} € HT hors contrat). "
-              f"{choix['formule']} est la formule au coût annuel le plus bas pour le client "
-              f"({choix['cout_total_client_ht']:.2f} € HT : contrat + reste facturé sur ces interventions).")
-    if controles["equipements_soumis"]:
-        raison += (f" {controles['equipements_soumis']} équipements soumis au contrôle d'étanchéité réglementaire, "
-                   f"{controles['par_an']} contrôles par an inclus dans le contrat.")
+    raison = (f"{choix['formule']} : coût annuel le plus bas pour le client, {choix['cout_total_client_ht']:.2f} € HT "
+              f"(contrat + reste facturé sur ses {len(visites)} interventions des 12 derniers mois, "
+              f"{hors_contrat:.2f} € HT hors contrat).")
     return dict(
         id=f"PROP-{client}", source="parc", date=parc.ref.isoformat(), site=site, fil=None,
         client_id=client, client_nom=client_nom, ids_cites=[],
-        texte=f"{client_nom or client} : proposition {choix['formule']}, {choix['prix_annuel_ht']:.2f} € HT par an "
-              f"pour {len(eqs)} équipements.",
+        texte=f"Proposer le contrat {choix['formule']}.",
         type_regle=TYPE, poste=postes[site], equipe=equipes[site],
         proposition=dict(formule=choix["formule"], prix_annuel_ht=choix["prix_annuel_ht"], equipements=len(eqs),
                          controles_obligatoires=controles,
                          calcul=calcul_prix(choix["formule"], len(eqs), conditions), raison=raison),
         dossier=dict(
             contrat=None, facture=None, devis=None, fil=[],
-            interventions=par_type(visites, montants), hors_contrat_12_mois_ht=hors_contrat,
-            interventions_fichiers=sorted({v["fichier"] for v in visites}),
-            parc=dict(par_type=dict(sorted(Counter(e["champs"]["type"] for e in eqs).items())),
-                      soumis_au_controle=lignes_parc, fichier=eqs[0]["fichier"]),
-            comparaison_formules=comparaison),
+            interventions=par_type(visites, montants),
+            parc_soumis_au_controle=lignes_parc,
+            cout_annuel_client_ht={c["formule"]: c["cout_total_client_ht"] for c in comparaison}),
         euros_en_jeu=round(choix["prix_annuel_ht"] * taux["valeur"], 2),
-        euros_detail=dict(formule="prix annuel HT de la formule proposée × taux_conversion",
-                          prix_annuel_ht=choix["prix_annuel_ht"], taux=taux["valeur"], base="chiffre_affaires"),
+        euros_detail=dict(prix_annuel_ht=choix["prix_annuel_ht"], taux=taux["valeur"]),
         llm=None, verification=None, pre_calcule=True,
         preuve=dict(fichier=eqs[0]["fichier"], ligne=eqs[0]["ligne"]))
 
@@ -233,7 +220,7 @@ def compteur(tot, objectif, taux):
              source=f"{COMMANDE} · croissance.json totaux.attendu_ht ; taux : {taux['source']}")])
 
 
-def construire(postes, equipes, ref=REF, sources=None):
+def construire(postes, equipes, genere_le=None, ref=REF, sources=None):
     s = sources or dict(contrats=C.contrats(), parc=C.parc(), clients=C.clients(), interventions=C.interventions(),
                         pieces=C.pieces(), catalogue=C.catalogue(), devis=C.devis(), grille=G.grille_tarifaire(),
                         conditions=G.conditions_contrats(), obligations=obligations_fluides(),
@@ -244,6 +231,10 @@ def construire(postes, equipes, ref=REF, sources=None):
                      postes, equipes) for c in parc.candidats()]
     evs.sort(key=lambda ev: (-ev["euros_en_jeu"], ev["id"]))
     tot = totaux(evs, s["conditions"], s["obligations"])
-    return dict(genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=ref.isoformat(),
-                commande=COMMANDE, type=TYPE, taux_conversion=taux, totaux=tot,
+    return dict(genere_le=genere_le, date_reference=ref.isoformat(),
+                commande=COMMANDE, type=TYPE, taux_conversion=taux,
+                sources=dict(prix=s["conditions"]["source"], controles=s["obligations"]["source"],
+                             forfait_controle_ht={site: g["controle_etancheite"] for site, g in s["grille"].items()},
+                             parc=C.rel(C.F["parc"]), interventions=[C.rel(C.F["int_idf"]), C.rel(C.F["int_ly"])]),
+                totaux=tot,
                 compteur=compteur(tot, s["objectif"], taux), evenements=evs)

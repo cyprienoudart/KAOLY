@@ -44,8 +44,8 @@ CLES_DOSSIER = {"contrat", "interventions", "facture", "devis", "fil"}
 
 @pytest.fixture(scope="module")
 def moteur():
-    publie, rattrapage, evs = build.construire()
-    return publie, rattrapage, {e["id"]: e for e in evs}
+    publie, rattrapage, evs, croissance = build.construire()
+    return publie, rattrapage, {e["id"]: e for e in evs}, croissance
 
 
 def ligne_source(fichier, ligne):
@@ -77,7 +77,7 @@ def test_postes_alignes_sur_equipes():
 
 
 def test_prototype_classe_comme_a_la_main(moteur):
-    _, _, evs = moteur
+    _, _, evs, _ = moteur
     faux = {i: (evs[i]["type_regle"], t) for i, t in PROTOTYPE.items() if evs[i]["type_regle"] != t}
     assert len(PROTOTYPE) == 50 and not faux
 
@@ -92,7 +92,7 @@ def test_nouvelle_panne_sous_un_objet_de_reponse_reste_une_panne():
 
 
 def test_chaque_evenement_du_stock_a_un_type(moteur):
-    publie, rattrapage, _ = moteur
+    publie, rattrapage, _, _ = moteur
     types = {t["id"]: t for t in publie["types"]}
     assert rattrapage["evenements"]
     for e in rattrapage["evenements"]:
@@ -102,7 +102,7 @@ def test_chaque_evenement_du_stock_a_un_type(moteur):
 
 
 def test_contrat_de_la_section_7(moteur):
-    publie, rattrapage, _ = moteur
+    publie, rattrapage, _, _ = moteur
     assert {"version", "prompt_systeme", "types", "postes"} <= set(publie)
     assert {"genere_le", "date_reference", "modele", "prompt_hash", "evenements", "totaux"} <= set(rattrapage)
     assert rattrapage["date_reference"] == "2026-12-01"
@@ -114,7 +114,7 @@ def test_contrat_de_la_section_7(moteur):
 
 
 def test_le_prompt_n_existe_qu_une_fois(moteur):
-    publie, rattrapage, _ = moteur
+    publie, rattrapage, _, _ = moteur
     assert rattrapage["prompt_hash"] == hashlib.sha256(publie["prompt_systeme"].encode("utf-8")).hexdigest()[:16]
     for t in publie["types"]:
         assert t["id"] in publie["prompt_systeme"]
@@ -122,7 +122,7 @@ def test_le_prompt_n_existe_qu_une_fois(moteur):
 
 
 def test_stock_sans_reponse_dans_la_fenetre(moteur):
-    _, rattrapage, evs = moteur
+    _, rattrapage, evs, _ = moteur
     debut, fin = "2026-11-01", "2026-12-01"
     for e in rattrapage["evenements"]:
         assert not evs[e["id"]]["repondu"]
@@ -132,7 +132,7 @@ def test_stock_sans_reponse_dans_la_fenetre(moteur):
 
 
 def test_euros_en_jeu_recalcules_depuis_les_sources(moteur):
-    _, rattrapage, _ = moteur
+    _, rattrapage, _, _ = moteur
     taux = D.acceptation_devis(C.devis())
     vus = set()
     for e in rattrapage["evenements"]:
@@ -157,7 +157,7 @@ def test_euros_en_jeu_recalcules_depuis_les_sources(moteur):
 
 
 def test_totaux_par_poste_et_par_type(moteur):
-    _, rattrapage, _ = moteur
+    _, rattrapage, _, _ = moteur
     ev = rattrapage["evenements"]
     for cle, champs in (("par_poste", ("poste", "site")), ("par_type", ("type_regle",))):
         lignes = rattrapage["totaux"][cle]
@@ -170,7 +170,7 @@ def test_totaux_par_poste_et_par_type(moteur):
 
 
 def test_build_garde_le_lot_llm_du_meme_prompt(moteur):
-    _, rattrapage, _ = moteur
+    _, rattrapage, _, _ = moteur
     e = rattrapage["evenements"][0]
     llm = {"type": e["type_regle"], "urgence": 1, "equipement": "", "demande": "", "brouillon": "",
            "action_preparee": ""}
@@ -180,3 +180,14 @@ def test_build_garde_le_lot_llm_du_meme_prompt(moteur):
     assert all(x["llm"] is None for x in neuf["evenements"][1:])
     autre = build.reprendre_lot(dict(rattrapage, evenements=[dict(e)]), dict(ancien, prompt_hash="autre"))
     assert autre["evenements"][0]["llm"] is None and autre["modele"] is None
+
+
+def test_croissance_au_contrat_des_evenements(moteur):
+    publie, _, _, croissance = moteur
+    type_ = next(t for t in publie["types"] if t["id"] == "proposition_contrat")
+    assert croissance["evenements"] and croissance["genere_le"]
+    for ev in croissance["evenements"]:
+        assert CLES_EVENEMENT <= set(ev) and CLES_DOSSIER <= set(ev["dossier"])
+        assert ev["source"] == "parc" and ev["type_regle"] == "proposition_contrat"
+        assert ev["poste"] == type_["poste"][ev["site"]] and ev["equipe"] == type_["equipe"][ev["site"]]
+    assert croissance["totaux"]["base"] == "chiffre_affaires" and croissance["compteur"]["base"] == "resultat"
