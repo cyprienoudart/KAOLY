@@ -5,15 +5,15 @@ export interface Etape {
 }
 
 export const PARCOURS: readonly Etape[] = [
-  { chemin: "/", libelle: "Ce matin", geste: "voir l’argent en jeu et les 3 à signer" },
-  { chemin: "/bras-droit", libelle: "Bras droit", geste: "signer les décisions du jour" },
-  { chemin: "/rattrapage", libelle: "Rattrapage", geste: "relire brouillon et vérificateur, puis valider ou écarter" },
-  { chemin: "/regles", libelle: "Règles", geste: "voir le motif d’écart devenu consigne du moteur" },
-  { chemin: "/croissance", libelle: "Croissance", geste: "suivre le compteur vers l’objectif" },
+  { chemin: "/", libelle: "This morning", geste: "see the money at stake and the 3 to sign" },
+  { chemin: "/bras-droit", libelle: "Right hand", geste: "sign today’s decisions" },
+  { chemin: "/rattrapage", libelle: "Catch-up", geste: "read the draft and the checker, then approve or dismiss" },
+  { chemin: "/regles", libelle: "Rules", geste: "see a dismissal reason become an engine instruction" },
+  { chemin: "/croissance", libelle: "Growth", geste: "track the counter towards the target" },
 ];
 
 export function etapeSuivante(chemin: string): Etape | null {
   const i = PARCOURS.findIndex((e) => e.chemin === chemin);
-  if (i < 0) throw new Error(`${chemin} n’est pas une étape du parcours`);
+  if (i < 0) throw new Error(`${chemin} is not a step of the demo path`);
   return PARCOURS[i + 1] ?? null;
 }

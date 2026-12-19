@@ -5,13 +5,13 @@ import type { Etat } from "@/lib/types";
 import { useRegistre } from "./Registre";
 
 export const LIBELLE_ETAT: Record<Etat, string> = {
-  detecte: "Détecté",
-  valide: "Validé",
-  ecarte: "Écarté",
-  facture: "Facturé",
-  encaisse: "Encaissé (simulé en démo)",
-  injonction: "Injonction",
-  perte: "Perte",
+  detecte: "Detected",
+  valide: "Approved",
+  ecarte: "Dismissed",
+  facture: "Invoiced",
+  encaisse: "Collected (simulated in the demo)",
+  injonction: "Court order",
+  perte: "Write-off",
 };
 
 const COULEUR_ETAT: Record<Etat, string> = {
@@ -25,15 +25,15 @@ const COULEUR_ETAT: Record<Etat, string> = {
 };
 
 export function Tampon({ etat }: { etat: Etat }) {
-  if (etat === "detecte") return <span className="text-xs uppercase text-gris">détecté</span>;
+  if (etat === "detecte") return <span className="text-xs uppercase text-gris">detected</span>;
   return <span className={`tampon ${COULEUR_ETAT[etat]}`}>{LIBELLE_ETAT[etat]}</span>;
 }
 
 // A positive decision and a negative one that needs a reason. Litigation (contentieux)
 // never offers a reminder: the history shows no claim over 180 days was ever paid.
 const GESTES = {
-  courant: { oui: "valider", ouiLibelle: "Valider", non: "ecarter", nonLibelle: "Écarter" },
-  contentieux: { oui: "injonction", ouiLibelle: "Injonction de payer", non: "perte", nonLibelle: "Passer en perte" },
+  courant: { oui: "valider", ouiLibelle: "Approve", non: "ecarter", nonLibelle: "Dismiss" },
+  contentieux: { oui: "injonction", ouiLibelle: "Order for payment", non: "perte", nonLibelle: "Write off" },
 } as const;
 
 export interface Decidable {
@@ -106,15 +106,15 @@ export function Gestes({ action, compact = false }: { action: Decidable; compact
             required
             value={motif}
             onChange={(e) => setMotif(e.target.value)}
-            placeholder="Motif (obligatoire)"
-            aria-label={`Motif : ${g.nonLibelle}`}
+            placeholder="Reason (required)"
+            aria-label={`Reason: ${g.nonLibelle}`}
             className="w-56 border border-encre bg-white px-2 py-1 text-sm"
           />
           <button type="submit" disabled={!motif.trim() || envoi || !pret} className="border border-encre bg-encre px-3 py-1 text-sm text-white disabled:opacity-40">
             {g.nonLibelle}
           </button>
           <button type="button" onClick={() => setEcart(false)} className="px-2 py-1 text-sm underline">
-            Annuler
+            Cancel
           </button>
         </form>
       )}

@@ -14,9 +14,9 @@ function phrases(parole: string): string[] {
   return parole.split(/(?<=[.:])\s+/).filter((p) => p.trim().length > 0);
 }
 
-function voixFrancaise(): SpeechSynthesisVoice | undefined {
+function voixAnglaise(): SpeechSynthesisVoice | undefined {
   const voix = window.speechSynthesis.getVoices();
-  return voix.find((v) => v.lang === "fr-FR") ?? voix.find((v) => v.lang.toLowerCase().startsWith("fr"));
+  return voix.find((v) => v.lang === "en-GB") ?? voix.find((v) => v.lang.toLowerCase().startsWith("en"));
 }
 
 /** « Écouter le briefing » : the CEO's morning brief, read aloud by the browser (Web Speech API) or, behind the « Voix premium » switch, by ElevenLabs, and shown as text. */
@@ -45,7 +45,7 @@ export function BriefingVocal() {
         const corps = (await r.json()) as Premium;
         if (actif) setPremiumDispo(r.ok && corps.premium);
       })
-      .catch((e: Error) => actif && setAvis(`Voix premium injoignable : ${e.message}`));
+      .catch((e: Error) => actif && setAvis(`Premium voice unreachable: ${e.message}`));
     return () => {
       actif = false;
       audio.current?.pause();
@@ -57,11 +57,11 @@ export function BriefingVocal() {
     const synth = window.speechSynthesis;
     synth.cancel();
     const jeton = ++enCours.current;
-    const voix = voixFrancaise();
+    const voix = voixAnglaise();
     const liste = phrases(parole);
     liste.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
-      u.lang = "fr-FR";
+      u.lang = "en-GB";
       if (voix) u.voice = voix;
       if (i === liste.length - 1) u.onend = () => jeton === enCours.current && setLecture(false);
       u.onerror = () => jeton === enCours.current && setLecture(false);
@@ -79,7 +79,7 @@ export function BriefingVocal() {
       if (jeton !== enCours.current) return;
       if (!r.ok) {
         const corps = await r.json();
-        setAvis(`Voix premium indisponible, voix du navigateur à la place : ${corps.erreur ?? `HTTP ${r.status}`}`);
+        setAvis(`Premium voice unavailable, browser voice instead: ${corps.erreur ?? `HTTP ${r.status}`}`);
         if (supporte) ecouter(parole);
         else setLecture(false);
         return;
@@ -95,12 +95,12 @@ export function BriefingVocal() {
       a.onended = fin;
       a.onerror = () => {
         fin();
-        setAvis("Lecture du son premium impossible dans ce navigateur.");
+        setAvis("Premium audio cannot play in this browser.");
       };
       await a.play();
     } catch (e) {
       if (jeton !== enCours.current) return;
-      setAvis(`Voix premium interrompue, voix du navigateur à la place : ${(e as Error).message}`);
+      setAvis(`Premium voice interrupted, browser voice instead: ${(e as Error).message}`);
       if (supporte) ecouter(parole);
       else setLecture(false);
     }
@@ -117,13 +117,13 @@ export function BriefingVocal() {
   return (
     <section className="border border-encre bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-titre text-lg font-bold uppercase">Briefing du matin</h2>
+        <h2 className="font-titre text-lg font-bold uppercase">Morning brief</h2>
         {etat.phase === "pret" && (supporte || premiumDispo) && (
           <div className="flex flex-wrap items-center gap-3">
           {premiumDispo && (
             <label className="flex items-center gap-2 text-sm uppercase">
               <input type="checkbox" role="switch" checked={premium} onChange={(e) => setPremium(e.target.checked)} disabled={lecture} />
-              Voix premium
+              Premium voice
             </label>
           )}
           <button
@@ -132,22 +132,22 @@ export function BriefingVocal() {
             aria-pressed={lecture}
             className={`font-titre px-4 py-2 font-bold uppercase text-papier ${lecture ? "bg-vermillon" : "bg-encre"}`}
           >
-            {lecture ? "■ Arrêter" : "▶ Écouter le briefing"}
+            {lecture ? "■ Stop" : "▶ Listen to the brief"}
           </button>
           </div>
         )}
       </div>
       {avis && <p role="status" className="mt-2 text-sm text-vermillon">{avis}</p>}
-      {etat.phase === "chargement" && <p className="mt-2 text-sm text-gris">Préparation du briefing…</p>}
+      {etat.phase === "chargement" && <p className="mt-2 text-sm text-gris">Preparing the brief…</p>}
       {etat.phase === "erreur" && <p className="chiffre mt-2 text-sm text-vermillon">{etat.message}</p>}
       {etat.phase === "pret" && (
         <>
-          {!supporte && !premium && <p className="mt-2 text-sm text-vermillon">Lecture vocale indisponible dans ce navigateur : le texte est ci-dessous.</p>}
+          {!supporte && !premium && <p className="mt-2 text-sm text-vermillon">Speech is not available in this browser: the text is below.</p>}
           <p className="mt-2 max-w-4xl">{etat.briefing.texte}</p>
           <p className="mt-2 text-xs text-gris">
             {etat.briefing.source.origine === "llm"
-              ? `Mis en phrases par ${etat.briefing.source.fournisseur} · ${etat.briefing.source.modele} ; chaque chiffre vérifié contre brief.json.`
-              : `Texte du gabarit, chiffres de brief.json sans retouche ; ${etat.briefing.source.motif}.`}
+              ? `Phrased by ${etat.briefing.source.fournisseur} · ${etat.briefing.source.modele}; every figure checked against brief.json.`
+              : `Template text, figures from brief.json untouched; ${etat.briefing.source.motif}.`}
           </p>
         </>
       )}

@@ -55,7 +55,7 @@ test("a draft faithful to the dossier passes", () => {
 });
 
 test("a number absent from the dossier is rejected", () => {
-  assert.deepEqual(rejets({ brouillon: "Bonjour, un avoir de 450 € vous sera adressé. Cdt" }), ["brouillon : nombre 450 absent du dossier"]);
+  assert.deepEqual(rejets({ brouillon: "Bonjour, un avoir de 450 € vous sera adressé. Cdt" }), ["brouillon: number 450 not in the file"]);
 });
 
 test("French-formatted numbers compare by value", () => {
@@ -64,31 +64,31 @@ test("French-formatted numbers compare by value", () => {
 });
 
 test("an invented id is rejected", () => {
-  assert.deepEqual(rejets({ brouillon: "Votre facture LY-F2026-09999 est annulée." }), ["brouillon : id LY-F2026-09999 absent du dossier"]);
+  assert.deepEqual(rejets({ brouillon: "Votre facture LY-F2026-09999 est annulée." }), ["brouillon: id LY-F2026-09999 not in the file"]);
 });
 
 test("an absent date is rejected, a date without year matches the day", () => {
   assert.deepEqual(rejets({ brouillon: "Passage prévu le 28/11." }), []);
   assert.deepEqual(rejets({ brouillon: "Passage prévu le 15 octobre." }), []);
-  assert.deepEqual(rejets({ brouillon: "Passage prévu le 3 décembre 2026." }), ["brouillon : date 03/12/2026 absent du dossier"]);
+  assert.deepEqual(rejets({ brouillon: "Passage prévu le 3 décembre 2026." }), ["brouillon: date 03/12/2026 not in the file"]);
 });
 
 test("an absent time is rejected", () => {
   assert.deepEqual(rejets({ brouillon: "Le technicien passera à 9h14." }), []);
-  assert.deepEqual(rejets({ brouillon: "Le technicien passera à 14h30." }), ["brouillon : heure 14h30 absent du dossier"]);
+  assert.deepEqual(rejets({ brouillon: "Le technicien passera à 14h30." }), ["brouillon: time 14h30 not in the file"]);
 });
 
 test("every text field is checked", () => {
-  assert.deepEqual(rejets({ action_preparee: "Émettre un avoir de 80 €" }), ["action_preparee : nombre 80 absent du dossier"]);
+  assert.deepEqual(rejets({ action_preparee: "Émettre un avoir de 80 €" }), ["action_preparee: number 80 not in the file"]);
 });
 
 test("a job title outside the playbook is rejected", () => {
   const e = { ...EVENEMENT, poste: "Chargée de clientèle SAV (Vénissieux)" };
-  assert.deepEqual(rejets({}, e), ["poste « Chargée de clientèle SAV (Vénissieux) » absent des postes du playbook (salaries.csv)"]);
+  assert.deepEqual(rejets({}, e), ["role “Chargée de clientèle SAV (Vénissieux)” missing from the playbook roles (salaries.csv)"]);
 });
 
 test("a type disagreement goes to a human; a pasted mail has no rule type to disagree with", () => {
-  assert.deepEqual(rejets({ type: "panne" }), ["type LLM panne ≠ type règle litige_facture : à revoir par un humain"]);
+  assert.deepEqual(rejets({ type: "panne" }), ["LLM type panne ≠ rule type litige_facture: to be reviewed by a human"]);
   assert.deepEqual(rejets({ type: "panne" }, { ...EVENEMENT, type_regle: null }), []);
 });
 

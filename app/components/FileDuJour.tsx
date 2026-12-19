@@ -13,13 +13,13 @@ import { ACTEUR_BUREAU, useRegistre } from "./Registre";
 import { Repli } from "./Repli";
 
 const LIBELLE_ONGLET: Record<Onglet, string> = {
-  courantes: "À traiter",
+  courantes: "To handle",
   bon: LIBELLE_TYPE.bon,
   relance: LIBELLE_TYPE.relance,
   renouvellement: LIBELLE_TYPE.renouvellement,
   devis: LIBELLE_TYPE.devis,
   garantie: LIBELLE_TYPE.garantie,
-  contentieux: "Contentieux",
+  contentieux: "Debt recovery",
   donnees: LIBELLE_TYPE.donnees,
 };
 
@@ -27,7 +27,7 @@ const LIBELLE_ONGLET: Record<Onglet, string> = {
 const JOURS_URGENT = 7;
 
 const EXPLICATION_ATTENDU =
-  "Encaissement attendu si l’action est faite aujourd’hui : montant × taux mesuré sur l’historique (paiement des bons, acceptation des devis, gain de la relance…). Détail dans chaque action.";
+  "Expected collection if the action is done today: amount × rate measured on the history (job payment, quote acceptance, reminder gain…). Details in each action.";
 
 function telecharger(nom: string, contenu: string) {
   // BOM so that Excel / Sage / EBP read the accents as UTF-8.
@@ -64,12 +64,12 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
         body: JSON.stringify({ format, ids: validees, acteur: ACTEUR_BUREAU }),
       });
       const corps = await r.json();
-      if (!r.ok) throw new Error(corps.erreur ?? `Export : erreur ${r.status}`);
+      if (!r.ok) throw new Error(corps.erreur ?? `Export: error ${r.status}`);
       // The server already wrote one "exporter" entry per line in the file.
       integrer(...(corps.entrees as Evenement[]));
       telecharger(corps.nom, corps.csv);
       const refusees = corps.refusees as { id: string; erreur: string }[];
-      if (refusees.length > 0) setErreurExport(`${refusees.length} ligne(s) non exportée(s) : ${refusees.map((x) => `${x.id} (${x.erreur})`).join(" · ")}`);
+      if (refusees.length > 0) setErreurExport(`${refusees.length} line(s) not exported: ${refusees.map((x) => `${x.id} (${x.erreur})`).join(" · ")}`);
     } catch (e) {
       setErreurExport((e as Error).message);
     }
@@ -92,12 +92,12 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
       </nav>
       <div className="flex flex-col gap-2 border-b border-encre pb-3 md:flex-row md:flex-wrap md:items-center md:gap-3">
         <label className="flex flex-col gap-1 text-xs text-gris md:flex-row md:items-center md:gap-2">
-          Équipe
-          <select aria-label="Équipe ou poste" value={valeurDestinataire} onChange={(e) => router.push(e.target.value)} className={menu}>
-            <option value={lienFile({ onglet, site })}>Toutes les équipes</option>
+          Team
+          <select aria-label="Team or role" value={valeurDestinataire} onChange={(e) => router.push(e.target.value)} className={menu}>
+            <option value={lienFile({ onglet, site })}>All teams</option>
             {equipes.map((g) => (
               <optgroup key={g.equipe} label={g.equipe}>
-                <option value={lienFile({ onglet, site, equipe: g.equipe })}>Toute l’équipe {g.equipe}</option>
+                <option value={lienFile({ onglet, site, equipe: g.equipe })}>Whole {g.equipe} team</option>
                 {g.postes.map((p) => (
                   <option key={p.poste} value={lienFile({ onglet, site, equipe: g.equipe, poste: p.poste })}>
                     {p.poste} ({nombre(parPoste[clePoste(g.equipe, p.poste)] ?? 0)})
@@ -112,7 +112,7 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
           <select value={lienFile({ ...filtre })} onChange={(e) => router.push(e.target.value)} className={menu}>
             {SITES.map((s) => (
               <option key={s} value={lienFile({ ...filtre, site: s })}>
-                {s === "tous" ? "Les deux sites" : s}
+                {s === "tous" ? "Both sites" : s}
               </option>
             ))}
           </select>
@@ -120,8 +120,8 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
         {ongletExportable && (
           <div className="flex gap-2 md:ml-auto">
             {validees.length === 0 ? (
-              <button type="button" disabled title="Validez des bons pour les exporter." className="min-h-11 flex-1 cursor-not-allowed border border-filet px-3 text-sm text-gris md:min-h-9 md:flex-none">
-                Exporter
+              <button type="button" disabled title="Approve jobs to export them." className="min-h-11 flex-1 cursor-not-allowed border border-filet px-3 text-sm text-gris md:min-h-9 md:flex-none">
+                Export
               </button>
             ) : (
               (["Sage", "EBP"] as const).map((f) => (
@@ -132,7 +132,7 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
                   onClick={() => exporter(f)}
                   className="min-h-11 flex-1 border border-froid px-3 text-sm font-bold text-froid hover:bg-froid hover:text-white disabled:opacity-50 md:min-h-9 md:flex-none"
                 >
-                  Exporter {f === "Sage" ? "Sage (Paris)" : "EBP (Lyon)"} · <span className="chiffre">{validees.length}</span>
+                  Export {f === "Sage" ? "Sage (Paris)" : "EBP (Lyon)"} · <span className="chiffre">{validees.length}</span>
                 </button>
               ))
             )}
@@ -142,24 +142,24 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: V
       {equipe !== null && (
         <p className="mt-2 text-sm">
           <span className="chiffre font-bold">{nombre(totaux.nb)}</span> actions
-          {site !== "tous" && <> à {site}</>} · <span className="chiffre font-bold">{euros(totaux.euros_attendus)}</span> TTC attendus
+          {site !== "tous" && <> in {site}</>} · <span className="chiffre font-bold">{euros(totaux.euros_attendus)}</span> inc VAT expected
           <Estime explication={EXPLICATION_ATTENDU} />
         </p>
       )}
       {erreurExport && <p className="mt-2 text-sm text-vermillon">{erreurExport}</p>}
       {onglet === "contentieux" && (
         <div className="mt-2">
-          <p className="text-sm">Créances de plus de 180 jours : décision attendue, pas d’encaissement compté.</p>
+          <p className="text-sm">Debts over 180 days old: a decision is expected, no collection is counted.</p>
           {paiementApres180j && (
-            <Repli titre="Pourquoi pas de relance ?">
-              Historique mesuré : {nombre(paiementApres180j.chiffre)} {paiementApres180j.unite} payées ensuite. {paiementApres180j.definition}
+            <Repli titre="Why no reminder?">
+              Measured history: {nombre(paiementApres180j.chiffre)} {paiementApres180j.unite} paid afterwards. {paiementApres180j.definition}
             </Repli>
           )}
         </div>
       )}
 
       {total === 0 && dicteesVisibles.length === 0 ? (
-        <p className="py-10 text-center text-gris">Rien à traiter ici. Changez de type, d’équipe ou de site.</p>
+        <p className="py-10 text-center text-gris">Nothing to handle here. Change the type, team or site.</p>
       ) : (
         <div className="mt-1 max-md:[&>ul]:divide-y-0">
           <ListePaginee key={valeurDestinataire} items={[...dicteesVisibles, ...lignes]} cle={(a) => a.id} rendre={(a) => <Ligne action={a} />} />
@@ -186,13 +186,13 @@ function Ligne({ action: a }: { action: LigneFile }) {
         >
           {a.client.nom}
         </Link>
-        {motif && <div className="truncate text-xs text-gris">Motif : {motif}</div>}
+        {motif && <div className="truncate text-xs text-gris">Reason: {motif}</div>}
       </div>
       <div className="col-start-1 row-start-2 text-sm text-gris md:col-start-2 md:row-start-1">
         {LIBELLE_TYPE[a.type]} <span className="md:hidden">· {a.site}</span>
       </div>
       <div className="chiffre col-start-2 row-start-2 text-right text-sm md:col-start-3 md:row-start-1 md:text-left">
-        {urgent && <span className="font-bold text-vermillon">J-{a.jours_restants}</span>}
+        {urgent && <span className="font-bold text-vermillon">D-{a.jours_restants}</span>}
       </div>
       <div className="chiffre col-start-2 row-start-1 whitespace-nowrap text-right font-semibold md:col-start-4">
         {euros(a.montant)} <span className="text-xs font-normal text-gris">{a.montant_base}</span>
@@ -206,7 +206,7 @@ function Ligne({ action: a }: { action: LigneFile }) {
 
 export function Brouillon({ action }: { action: Pick<Action, "id" | "brouillon"> }) {
   const { brouillons, pret } = useRegistre();
-  if (!pret) return <p className="text-sm text-gris">Chargement du journal…</p>;
+  if (!pret) return <p className="text-sm text-gris">Loading the journal…</p>;
   // Mounted once the journal is read, and re-mounted when the saved draft changes: the fields
   // always start from the latest journal draft, never from the default seen before loading.
   const courant = brouillons.get(action.id) ?? action.brouillon;
@@ -228,14 +228,14 @@ function FormBrouillon({ id, courant }: { id: string; courant: { objet: string; 
         e.preventDefault();
         try {
           await noter({ action_id: id, decision: "brouillon", montant: null, payload: { objet, corps } });
-          setEtat("Brouillon enregistré.");
+          setEtat("Draft saved.");
         } catch (err) {
           setEtat((err as Error).message);
         }
       }}
     >
       <label className="block text-xs uppercase text-gris">
-        Objet
+        Subject
         <input
           value={objet}
           onChange={(e) => setObjet(e.target.value)}
@@ -244,7 +244,7 @@ function FormBrouillon({ id, courant }: { id: string; courant: { objet: string; 
         />
       </label>
       <label className="block text-xs uppercase text-gris">
-        Texte
+        Text
         <textarea
           value={corps}
           onChange={(e) => setCorps(e.target.value)}
@@ -256,10 +256,10 @@ function FormBrouillon({ id, courant }: { id: string; courant: { objet: string; 
       <div className="flex items-center gap-3">
         {modifiable ? (
           <button type="submit" disabled={!change} className="border border-encre px-3 py-1 text-sm disabled:opacity-40">
-            Enregistrer le brouillon
+            Save the draft
           </button>
         ) : (
-          <span className="text-xs text-gris">Décision prise : le brouillon est figé.</span>
+          <span className="text-xs text-gris">Decision made: the draft is locked.</span>
         )}
         {etat && <span className="text-sm">{etat}</span>}
       </div>

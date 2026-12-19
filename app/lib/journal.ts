@@ -23,7 +23,7 @@ export function redisOuNull(): Redis | null {
 }
 
 export const JOURNAL_NON_CONNECTE =
-  "Journal non connecté : UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (ou KV_REST_API_URL / KV_REST_API_TOKEN) absents.";
+  "Journal not connected: UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN (or KV_REST_API_URL / KV_REST_API_TOKEN) missing.";
 
 export class ConflitChaine extends Error {}
 
@@ -47,7 +47,7 @@ export async function ajouter(
     const ok = await redis.eval<[string, string], number>(AJOUT_SI_TETE, [CLE], [entree.prev_hash, JSON.stringify(entree)]);
     if (Number(ok) === 1) return { ok: true, entree };
   }
-  throw new ConflitChaine(`Journal : ${TENTATIVES} écritures concurrentes de suite, décision non enregistrée. Réessayez.`);
+  throw new ConflitChaine(`Journal: ${TENTATIVES} concurrent writes in a row, decision not recorded. Try again.`);
 }
 
 export async function lister(redis: Redis): Promise<EntreeStockee[]> {

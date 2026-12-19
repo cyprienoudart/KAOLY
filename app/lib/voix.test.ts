@@ -35,7 +35,7 @@ test("the daily cap refuses the text that would cross it, and resets the next da
   const l = creerLecteur(synthese, () => jour);
   let i = 0;
   while (l.restant() >= CARACTERES_MAX_REQUETE) await l.lire(String(i++).padEnd(CARACTERES_MAX_REQUETE, "a"));
-  await assert.rejects(l.lire("b".repeat(CARACTERES_MAX_REQUETE)), /Plafond du jour/);
+  await assert.rejects(l.lire("b".repeat(CARACTERES_MAX_REQUETE)), /Daily cap reached/);
   assert.equal(appels.length, i);
   jour = "2026-12-20";
   await l.lire("b".repeat(CARACTERES_MAX_REQUETE));
@@ -54,7 +54,7 @@ test("a provider failure is not cached and gives its characters back", async () 
   assert.equal((await l.lire("Bonjour.")).depuisCache, false);
 });
 
-test("ElevenLabs is called with the key in a header, the cheap model and French; an HTTP error becomes a readable refusal", async () => {
+test("ElevenLabs is called with the key in a header, the cheap model and English; an HTTP error becomes a readable refusal", async () => {
   let vu: { url: string; init: RequestInit } | null = null;
   const ok = syntheseElevenLabs("cle-test", async (url, init) => {
     vu = { url: String(url), init: init! };
@@ -62,7 +62,7 @@ test("ElevenLabs is called with the key in a header, the cheap model and French;
   });
   assert.equal((await ok("Bonjour.")).byteLength, 2);
   const corps = JSON.parse(String(vu!.init.body));
-  assert.deepEqual(corps, { text: "Bonjour.", model_id: VOIX_MODELE, language_code: "fr" });
+  assert.deepEqual(corps, { text: "Bonjour.", model_id: VOIX_MODELE, language_code: "en" });
   assert.equal((vu!.init.headers as Record<string, string>)["xi-api-key"], "cle-test");
   assert.ok(!vu!.url.includes("cle-test"));
   const ko = syntheseElevenLabs("k", async () => new Response("quota_exceeded", { status: 401 }));
@@ -70,5 +70,5 @@ test("ElevenLabs is called with the key in a header, the cheap model and French;
   const panne = syntheseElevenLabs("k", async () => {
     throw new TypeError("fetch failed");
   });
-  await assert.rejects(panne("Bonjour."), /injoignable/);
+  await assert.rejects(panne("Bonjour."), /unreachable/);
 });

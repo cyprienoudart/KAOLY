@@ -25,15 +25,15 @@ type Appel = (detecteur: Detecteur, modele: string, systeme: string, texte: stri
 
 function variable(nom: string): string {
   const v = process.env[nom];
-  if (!v) throw new ErreurLlm(`${nom} absente des variables d'environnement.`);
+  if (!v) throw new ErreurLlm(`${nom} missing from the environment variables.`);
   return v;
 }
 
 // Free tiers only: a 429 is never retried on another model, it is said with the wait the provider gives.
 export function quotaAtteint(retryAfter: string | null): string {
   const secondes = Number(retryAfter);
-  const attente = retryAfter !== null && secondes > 0 ? `dans ${Math.ceil(secondes / 60)} min` : "plus tard";
-  return `quota gratuit atteint, réessayer ${attente} (HTTP 429)`;
+  const attente = retryAfter !== null && secondes > 0 ? `in ${Math.ceil(secondes / 60)} min` : "later";
+  return `free quota reached, try again ${attente} (HTTP 429)`;
 }
 
 export async function poster(detecteur: Detecteur, url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
@@ -61,7 +61,7 @@ async function gemini(detecteur: Detecteur, modele: string, systeme: string, tex
     },
   )) as { candidates?: { content?: { parts?: { text?: string }[] } }[]; usageMetadata?: { totalTokenCount?: number } };
   const parties = reponse.candidates?.[0]?.content?.parts;
-  if (!parties) throw new ErreurLlm(`Réponse sans texte : ${JSON.stringify(reponse).slice(0, 300)}`);
+  if (!parties) throw new ErreurLlm(`Response with no text: ${JSON.stringify(reponse).slice(0, 300)}`);
   return { texte: parties.map((p) => p.text ?? "").join(""), jetons: reponse.usageMetadata?.totalTokenCount ?? null };
 }
 
@@ -79,7 +79,7 @@ async function openai(detecteur: Detecteur, modele: string, systeme: string, tex
     response_format: { type: "json_schema", json_schema: { name: "sortie", schema, strict: true } },
   })) as { choices?: { message?: { content?: string | null } }[]; usage?: { total_tokens?: number } };
   const contenu = reponse.choices?.[0]?.message?.content;
-  if (!contenu) throw new ErreurLlm(`Réponse sans contenu : ${JSON.stringify(reponse).slice(0, 300)}`);
+  if (!contenu) throw new ErreurLlm(`Response with no content: ${JSON.stringify(reponse).slice(0, 300)}`);
   return { texte: contenu, jetons: reponse.usage?.total_tokens ?? null };
 }
 
@@ -100,7 +100,7 @@ async function anthropic(detecteur: Detecteur, modele: string, systeme: string, 
     },
   )) as { content?: { type: string; input?: unknown }[]; usage?: { input_tokens: number; output_tokens: number } };
   const outil = reponse.content?.find((c) => c.type === "tool_use");
-  if (!outil) throw new ErreurLlm(`Réponse sans sortie structurée : ${JSON.stringify(reponse).slice(0, 300)}`);
+  if (!outil) throw new ErreurLlm(`Response with no structured output: ${JSON.stringify(reponse).slice(0, 300)}`);
   return { texte: JSON.stringify(outil.input), jetons: reponse.usage ? reponse.usage.input_tokens + reponse.usage.output_tokens : null };
 }
 
@@ -128,7 +128,7 @@ function fournisseur() {
   const f = FOURNISSEURS[nom];
   if (!f) throw new ErreurLlm(`MOTEUR_LLM=${nom} inconnu ; connus : ${Object.keys(FOURNISSEURS).join(", ")}`);
   const modele = process.env.MOTEUR_MODELE ?? f.defaut;
-  if (!modele) throw new ErreurLlm(`MOTEUR_MODELE requis pour MOTEUR_LLM=${nom}.`);
+  if (!modele) throw new ErreurLlm(`MOTEUR_MODELE required for MOTEUR_LLM=${nom}.`);
   return { appel: f.appel, source: { fournisseur: nomFournisseur(nom), modele } };
 }
 
@@ -172,11 +172,11 @@ export async function genererJson<T>(
       throw new ErreurLlm(`JSON illisible : ${(e as Error).message}`);
     }
     const p = schema.safeParse(table.reidentifier(valeur));
-    if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
+    if (!p.success) throw new ErreurLlm(`output outside the schema: ${z.prettifyError(p.error)}`);
     return { sortie: p.data, source, jetons, envoye };
   } catch (e) {
     if (e instanceof ErreurLlm || e instanceof DonneePersonnelle) throw new ErreurLlm(`${reglage} : ${e.message}`);
-    if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} injoignable ou réponse illisible : ${e.message}`);
+    if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} unreachable or unreadable response: ${e.message}`);
     throw e;
   }
 }

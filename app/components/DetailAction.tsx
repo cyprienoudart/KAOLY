@@ -17,7 +17,7 @@ export function DetailAction({ action: a }: { action: Action }) {
   const ecartCalcul = a.calcul.length > 0 && Math.abs(totalCalcul - a.montant) > 0.005;
   return (
     <article className="mx-auto max-w-3xl space-y-6 pb-28 md:pb-0">
-      <Link href="/file" className="inline-flex min-h-11 items-center text-sm text-froid underline md:min-h-0">← File du jour</Link>
+      <Link href="/file" className="inline-flex min-h-11 items-center text-sm text-froid underline md:min-h-0">← Daily queue</Link>
       <header className="border-b border-encre pb-4">
         <h1 className="font-titre text-2xl font-extrabold [overflow-wrap:anywhere] sm:text-3xl">
           {LIBELLE_TYPE[a.type]} — {a.client.nom}
@@ -29,13 +29,13 @@ export function DetailAction({ action: a }: { action: Action }) {
           </span>
           {a.jours_restants !== null && a.date_limite && (
             <span className={`chiffre text-sm ${a.jours_restants <= 7 ? "font-bold text-vermillon" : "text-gris"}`}>
-              J-{a.jours_restants} · {dateFr(a.date_limite)}
+              D-{a.jours_restants} · {dateFr(a.date_limite)}
             </span>
           )}
         </div>
         {ecartCalcul && (
           <p className="mt-2 text-sm font-bold text-vermillon">
-            Écart entre le calcul ({euros(totalCalcul)}) et le montant ({euros(a.montant)}) : à vérifier avant de valider.
+            Gap between the calculation ({euros(totalCalcul)}) and the amount ({euros(a.montant)}): check before approving.
           </p>
         )}
       </header>
@@ -48,17 +48,17 @@ export function DetailAction({ action: a }: { action: Action }) {
       <BarreDecision action={a} />
 
       <div>
-        <Repli titre="Pourquoi ce montant ?">
+        <Repli titre="Why this amount?">
           <p className="text-encre">{a.raison}</p>
           {a.calcul.length === 0 ? (
-            <p className="mt-2">Montant repris tel quel de la pièce source (voir preuves).</p>
+            <p className="mt-2">Amount taken as is from the source document (see proofs).</p>
           ) : (
             <table className="mt-2 w-full border-collapse">
               <thead className="text-left text-xs uppercase">
                 <tr className="border-b border-encre">
-                  <th className="py-1 pr-2 font-normal">Ligne</th>
-                  <th className="py-1 pr-2 text-right font-normal">Qté</th>
-                  <th className="py-1 pr-2 text-right font-normal">Prix unitaire</th>
+                  <th className="py-1 pr-2 font-normal">Line</th>
+                  <th className="py-1 pr-2 text-right font-normal">Qty</th>
+                  <th className="py-1 pr-2 text-right font-normal">Unit price</th>
                   <th className="py-1 text-right font-normal">Total</th>
                 </tr>
               </thead>
@@ -75,20 +75,20 @@ export function DetailAction({ action: a }: { action: Action }) {
                   </tr>
                 ))}
                 <tr className="font-bold">
-                  <td className="py-1 pr-2" colSpan={3}>Total calculé</td>
+                  <td className="py-1 pr-2" colSpan={3}>Computed total</td>
                   <td className="chiffre py-1 text-right">{euros(totalCalcul)}</td>
                 </tr>
               </tbody>
             </table>
           )}
           <p className="mt-3 text-xs">
-            {LIBELLE_TYPE[a.type]} · {LIBELLE_NATURE[a.nature]} · {a.site} · client <span className="chiffre">{a.client.id}</span> · priorité{" "}
+            {LIBELLE_TYPE[a.type]} · {LIBELLE_NATURE[a.nature]} · {a.site} · customer <span className="chiffre">{a.client.id}</span> · priority{" "}
             <span className="chiffre">{a.priorite}</span>/100
           </p>
-          <p className="chiffre mt-1 text-xs">{a.id} · règle {a.regle}</p>
+          <p className="chiffre mt-1 text-xs">{a.id} · rule {a.regle}</p>
         </Repli>
 
-        <Repli titre={`Preuves (${a.preuves.length})`}>
+        <Repli titre={`Proofs (${a.preuves.length})`}>
           <ul className="space-y-3">
             {a.preuves.map((p, i) => (
               <li key={i} className="border border-filet bg-white p-3">
@@ -103,7 +103,7 @@ export function DetailAction({ action: a }: { action: Action }) {
                     ))}
                 </dl>
                 <p className="chiffre mt-2 text-xs [overflow-wrap:anywhere]">
-                  {p.fichier} · ligne {p.ligne} · {p.id}
+                  {p.fichier} · row {p.ligne} · {p.id}
                 </p>
               </li>
             ))}
@@ -111,8 +111,8 @@ export function DetailAction({ action: a }: { action: Action }) {
         </Repli>
 
         {TYPES_EXPORTABLES.has(a.type) && a.export && (
-          <Repli titre={`Ligne d’export ${a.export.format}`}>
-            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`Ligne d’export ${a.export.format}, défilable`}>
+          <Repli titre={`${a.export.format} export line`}>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${a.export.format} export line, scrollable`}>
               <table className="chiffre border-collapse text-xs text-encre">
                 <tbody>
                   <tr>{a.export.colonnes.map((c) => <th key={c} className="border border-filet px-2 py-1 text-left font-semibold">{c}</th>)}</tr>
@@ -140,11 +140,11 @@ export function DetailDictee({ id }: { id: string }) {
   const { dictees, statut } = useRegistre();
   const a = dictees.find((d) => d.id === id);
   if (a) return <DetailAction action={a} />;
-  if (statut === "chargement") return <p className="text-gris">Lecture du journal…</p>;
+  if (statut === "chargement") return <p className="text-gris">Reading the journal…</p>;
   return (
     <div>
-      <Link href="/file" className="text-sm text-froid underline">← File du jour</Link>
-      <p className="mt-2">Action <span className="chiffre">{id}</span> introuvable dans les données ni dans le journal.</p>
+      <Link href="/file" className="text-sm text-froid underline">← Daily queue</Link>
+      <p className="mt-2">Action <span className="chiffre">{id}</span> not found in the data or in the journal.</p>
     </div>
   );
 }

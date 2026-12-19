@@ -5,7 +5,7 @@ import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { Estime } from "@/components/Estime";
 import { lireActions, lireEquipes, lireMeta } from "@/lib/data";
 import { aRecuperer } from "@/lib/file";
-import { eurosRonds, jourFr, nombre } from "@/lib/format";
+import { BASE, eurosRonds, jourFr, nombre } from "@/lib/format";
 import { construireTitre } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
 import { type Action, type Equipe, type Meta } from "@/lib/types";
@@ -21,7 +21,7 @@ function totalParBase(actions: Action[]): React.ReactNode {
   return parts.map((b, i) => (
     <span key={b} className="whitespace-nowrap">
       {i > 0 && " + "}
-      {eurosRonds(par[b])} <Base>{b}</Base>
+      {eurosRonds(par[b])} <Base>{BASE[b]}</Base>
     </span>
   ));
 }
@@ -30,10 +30,10 @@ const Base = ({ children }: { children: React.ReactNode }) => (
   <i className="font-texte text-base font-semibold not-italic text-gris" style={{ fontStretch: "100%" }}>{children}</i>
 );
 
-const ESTIME = "Montant attendu, pas encaissé : taux mesurés sur l’historique (détail dans Preuves).";
+const ESTIME = "Expected amount, not collected: rates measured on the history (details in Proofs).";
 
 // Up to ten, a count reads better in words and never leaves a lone digit at the end of a title line.
-const LETTRES = ["Zéro", "Une", "Deux", "Trois", "Quatre", "Cinq", "Six", "Sept", "Huit", "Neuf", "Dix"];
+const LETTRES = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 function enLettres(n: number): string {
   return LETTRES[n] ?? nombre(n);
 }
@@ -43,19 +43,19 @@ function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; l
   const { du, ventes } = construireTitre(actions);
   const signatures = top.length + (lot.length > 0 ? 1 : 0);
   const releve: { libelle: string; valeur: React.ReactNode; signal?: boolean; vert?: boolean; estime?: string }[] = [
-    { libelle: "À signer", valeur: nombre(signatures), signal: true },
-    { libelle: "En jeu ce matin", valeur: totalParBase([...top, ...lot]) },
-    { libelle: "Argent dû récupérable", valeur: <>{eurosRonds(du.euros)} <Base>{du.base}</Base></>, vert: true, estime: ESTIME },
-    { libelle: "Ventes probables", valeur: <>{eurosRonds(ventes.euros)} <Base>{ventes.base}</Base></>, estime: ESTIME },
+    { libelle: "To sign", valeur: nombre(signatures), signal: true },
+    { libelle: "At stake this morning", valeur: totalParBase([...top, ...lot]) },
+    { libelle: "Recoverable money owed", valeur: <>{eurosRonds(du.euros)} <Base>{BASE[du.base]}</Base></>, vert: true, estime: ESTIME },
+    { libelle: "Likely sales", valeur: <>{eurosRonds(ventes.euros)} <Base>{BASE[ventes.base]}</Base></>, estime: ESTIME },
   ];
   return (
     <section>
       <p className="font-semibold text-gris">{date}</p>
       <h1 className="font-titre mt-3 max-w-[15ch] text-[2.1rem] font-extrabold leading-[1.04] sm:text-[3.9rem]">
-        Bonjour Marion. {signatures > 1 ? `${enLettres(signatures)} signatures` : "Une signature"} ce matin.
+        Good morning Marion. {signatures > 1 ? `${enLettres(signatures)} signatures` : "One signature"} this morning.
       </h1>
       <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-gris sm:text-xl">
-        Tout est rédigé. Le reste est réparti entre vos équipes, un peu chaque jour.
+        Everything is drafted. The rest is shared out between your teams, a little each day.
       </p>
       <dl className="mt-10 grid grid-cols-2 gap-y-5 border-t-2 border-encre lg:grid-cols-4">
         {releve.map((c, i) => (
@@ -71,7 +71,7 @@ function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; l
       </dl>
       <p className="mt-4">
         <Link href="/preuves" className="font-semibold text-froid underline decoration-filet underline-offset-4 hover:text-encre">
-          Comment on sait ? →
+          How do we know? →
         </Link>
       </p>
     </section>
@@ -85,8 +85,8 @@ function PourVous({ top, lot }: { top: Action[]; lot: Action[] }) {
   const temoin = <span className="size-3 rounded-full bg-[#f2a900] shadow-[0_0_0_5px_rgba(242,169,0,.18)]" />;
   return (
     <section>
-      <h2 className="font-titre text-[1.65rem] font-extrabold">Pour vous</h2>
-      <p className="mt-1 text-gris">Rien ne part sans votre accord. Chaque envoi se relit d’abord.</p>
+      <h2 className="font-titre text-[1.65rem] font-extrabold">For you</h2>
+      <p className="mt-1 text-gris">Nothing goes out without your approval. Every send is reviewed first.</p>
       <ol className="mt-4 border-t-2 border-encre">
         {top.map((a) => (
           <li key={a.id} className={ligne}>
@@ -96,20 +96,20 @@ function PourVous({ top, lot }: { top: Action[]; lot: Action[] }) {
               <span className="block text-gris">{a.titre}</span>
             </div>
             <span className="font-titre hidden text-[1.75rem] font-extrabold sm:block">
-              {eurosRonds(a.montant)} <i className="text-base font-semibold not-italic text-gris">{a.montant_base}</i>
+              {eurosRonds(a.montant)} <i className="text-base font-semibold not-italic text-gris">{BASE[a.montant_base]}</i>
             </span>
-            <Link href={`/action/${encodeURIComponent(a.id)}`} className={bouton}>Relire</Link>
+            <Link href={`/action/${encodeURIComponent(a.id)}`} className={bouton}>Review</Link>
           </li>
         ))}
         {lot.length > 0 && (
           <li className={ligne}>
             {temoin}
             <div className="min-w-0">
-              <b className="block text-[1.2rem]">{nombre(lot.length)} actions qui expirent sous 7 jours</b>
-              <span className="block text-gris">Lot déjà rédigé : retirez ce qui ne va pas, validez le reste</span>
+              <b className="block text-[1.2rem]">{nombre(lot.length)} actions expiring within 7 days</b>
+              <span className="block text-gris">Batch already drafted: remove what is wrong, approve the rest</span>
             </div>
             <span className="font-titre hidden text-[1.75rem] font-extrabold sm:block">{totalParBase(lot)}</span>
-            <Link href="/file" className={bouton}>Parcourir</Link>
+            <Link href="/file" className={bouton}>Browse</Link>
           </li>
         )}
       </ol>
@@ -130,8 +130,8 @@ function Equipes({ equipes }: { equipes: Equipe[] }) {
   const total = [...parEquipe.values()].reduce((t, g) => t + g.actions, 0) || 1;
   return (
     <section>
-      <h2 className="font-titre text-[1.65rem] font-extrabold">Vos équipes</h2>
-      <p className="mt-1 text-gris">Le reste du stock est réparti par équipe. Personne ne reçoit tout d’un coup.</p>
+      <h2 className="font-titre text-[1.65rem] font-extrabold">Your teams</h2>
+      <p className="mt-1 text-gris">The rest of the stock is split by team. Nobody gets everything at once.</p>
       <div className="mt-5 grid gap-5 md:grid-cols-3">
         {[...parEquipe.entries()].map(([nom, g]) => (
           <div key={nom} className="rounded-2xl border border-filet bg-white p-5">
@@ -142,7 +142,7 @@ function Equipes({ equipes }: { equipes: Equipe[] }) {
             </div>
             <div className="mt-3 flex items-baseline justify-between text-[0.9rem] text-gris">
               <span><b className="font-titre text-2xl font-extrabold text-encre">{nombre(g.actions)}</b> actions</span>
-              <span>{eurosRonds(g.euros)} attendus</span>
+              <span>{eurosRonds(g.euros)} expected</span>
             </div>
           </div>
         ))}

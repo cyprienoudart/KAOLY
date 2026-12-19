@@ -27,7 +27,7 @@ export async function GET() {
 
 export async function POST() {
   const l = lecteurOuNull();
-  if (!l) return Response.json({ erreur: "Voix premium non configurée sur ce serveur (ELEVENLABS_API_KEY absente)." }, { status: 503 });
+  if (!l) return Response.json({ erreur: "Premium voice not configured on this server (ELEVENLABS_API_KEY missing)." }, { status: 503 });
   let parole: string;
   try {
     parole = (await briefingDuJour()).parole;

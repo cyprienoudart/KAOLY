@@ -14,7 +14,7 @@ export function bornesHistoriques(quantites: number[], durees: number[], sources
   const finies = (xs: number[]) => xs.filter((x) => Number.isFinite(x) && x > 0);
   const q = finies(quantites);
   const d = finies(durees);
-  if (q.length === 0 || d.length === 0) throw new Error("Bornes : historique vide, la dictée ne peut pas être contrôlée.");
+  if (q.length === 0 || d.length === 0) throw new Error("Bounds: empty history, the dictation cannot be checked.");
   return { quantite_max: Math.max(...q), duree_max_min: Math.max(...d), sources };
 }
 
@@ -24,22 +24,22 @@ export function dateIsoValide(s: string): boolean {
   return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === s;
 }
 
-/** Problems that make the dictation unpriceable (422), in French, one per field. */
+/** Problems that make the dictation unpriceable (422), one per field. */
 export function controlerExtraction(e: Extraction, b: Bornes): string[] {
   const pb: string[] = [];
   for (const p of e.pieces) {
     if (!Number.isFinite(p.quantite) || p.quantite <= 0 || p.quantite > b.quantite_max) {
-      pb.push(`Quantité ${p.quantite} pour « ${p.designation} » hors bornes (0 < q ≤ ${b.quantite_max}, maximum de l'historique).`);
+      pb.push(`Quantity ${p.quantite} for “${p.designation}” out of bounds (0 < q ≤ ${b.quantite_max}, the history's maximum).`);
     }
   }
   if (e.duree_minutes !== null && (!Number.isFinite(e.duree_minutes) || e.duree_minutes <= 0 || e.duree_minutes > b.duree_max_min)) {
-    pb.push(`Durée ${e.duree_minutes} min hors bornes (0 < durée ≤ ${b.duree_max_min} min, maximum de l'historique).`);
+    pb.push(`Time ${e.duree_minutes} min out of bounds (0 < time ≤ ${b.duree_max_min} min, the history's maximum).`);
   }
   // The contract in force and the 6-week cut-off depend on the visit date: never assume "today".
   if (e.date_intervention === null) {
-    pb.push("Date d'intervention non dite : la préciser (« intervention le 27 novembre »), rien n'est chiffré sans elle.");
+    pb.push("Visit date not said: give it (\"visit on 27 November\"), nothing is priced without it.");
   } else if (!dateIsoValide(e.date_intervention)) {
-    pb.push(`Date d'intervention « ${e.date_intervention} » illisible (AAAA-MM-JJ attendu).`);
+    pb.push(`Visit date “${e.date_intervention}” unreadable (YYYY-MM-DD expected).`);
   }
   return pb;
 }
@@ -53,7 +53,7 @@ export function controlerDateFenetre(date: string, dateReference: string, clotur
   debut.setUTCDate(debut.getUTCDate() - clotureJours);
   const min = debut.toISOString().slice(0, 10);
   if (date < min || date > aujourdhui) {
-    return `Date d'intervention ${date} hors fenêtre : entre le ${min} (${clotureJours} j avant le ${dateReference}) et aujourd'hui (${aujourdhui}).`;
+    return `Visit date ${date} outside the window: between ${min} (${clotureJours} days before ${dateReference}) and today (${aujourdhui}).`;
   }
   return null;
 }

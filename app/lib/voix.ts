@@ -35,10 +35,10 @@ export function creerLecteur(synthese: Synthese, aujourdhui: () => string = jour
     const enCache = cache.get(cle);
     if (enCache) return { audio: await enCache, caracteres: 0, depuisCache: true, restantJour: restant() };
     const n = texte.length;
-    if (n > CARACTERES_MAX_REQUETE) throw new RefusVoix(`Texte de ${n} caractères, plafond de ${CARACTERES_MAX_REQUETE} par lecture.`);
+    if (n > CARACTERES_MAX_REQUETE) throw new RefusVoix(`Text of ${n} characters, cap of ${CARACTERES_MAX_REQUETE} per reading.`);
     const jour = aujourdhui();
     const deja = consommes.get(jour) ?? 0;
-    if (deja + n > CARACTERES_MAX_JOUR) throw new RefusVoix(`Plafond du jour atteint : ${deja} caractères lus sur ${CARACTERES_MAX_JOUR}.`);
+    if (deja + n > CARACTERES_MAX_JOUR) throw new RefusVoix(`Daily cap reached: ${deja} characters read out of ${CARACTERES_MAX_JOUR}.`);
     consommes.set(jour, deja + n);
     const appel = synthese(texte);
     cache.set(cle, appel);
@@ -62,12 +62,12 @@ export function syntheseElevenLabs(cle: string, appeler: typeof fetch = fetch): 
       r = await appeler(url, {
         method: "POST",
         headers: { "xi-api-key": cle, "content-type": "application/json", accept: "audio/mpeg" },
-        body: JSON.stringify({ text: texte, model_id: VOIX_MODELE, language_code: "fr" }),
+        body: JSON.stringify({ text: texte, model_id: VOIX_MODELE, language_code: "en" }),
       });
     } catch (e) {
-      throw new RefusVoix(`ElevenLabs injoignable : ${(e as Error).message}.`);
+      throw new RefusVoix(`ElevenLabs unreachable: ${(e as Error).message}.`);
     }
-    if (!r.ok) throw new RefusVoix(`ElevenLabs a refusé la lecture (HTTP ${r.status}) : ${(await r.text()).slice(0, 200)}`);
+    if (!r.ok) throw new RefusVoix(`ElevenLabs refused the reading (HTTP ${r.status}): ${(await r.text()).slice(0, 200)}`);
     return r.arrayBuffer();
   };
 }

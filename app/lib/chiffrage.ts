@@ -110,23 +110,23 @@ export function chiffrer(
   const nonChiffre: string[] = [];
 
   if (extraction.retour) {
-    inclus.push(`Déplacement : retour jamais refacturé (${srcContrat})`);
+    inclus.push(`Travel: a return visit is never billed again (${srcContrat})`);
   } else if (f?.deplacement_inclus) {
-    inclus.push(`Déplacement : inclus dans la formule ${formule} (${srcContrat})`);
+    inclus.push(`Travel: included in the ${formule} plan (${srcContrat})`);
   } else {
-    lignes.push({ libelle: "Déplacement (forfait)", quantite: 1, prix_unitaire: dep, total: dep, source: srcGrille });
+    lignes.push({ libelle: "Travel (flat fee)", quantite: 1, prix_unitaire: dep, total: dep, source: srcGrille });
   }
 
   const moDue = extraction.retour ? f === null : !f?.main_oeuvre_incluse;
   if (!moDue) {
     inclus.push(`Main-d'œuvre : incluse (${extraction.retour ? "retour sous contrat" : `formule ${formule}`}, ${srcContrat})`);
   } else if (extraction.duree_minutes === null) {
-    nonChiffre.push("Main-d'œuvre : durée non dictée, à compléter");
+    nonChiffre.push("Labour: time not dictated, to complete");
   } else {
     const { heures, montant } = mainOeuvre(extraction.duree_minutes, mo.taux_horaire_ht, mo.pas_min, mo.minimum_min);
     if (montant > 0) {
       lignes.push({
-        libelle: `Main-d'œuvre (${extraction.duree_minutes} min sur site, par ${mo.pas_min} min entamées, ${mo.minimum_min} min minimum)`,
+        libelle: `Labour (${extraction.duree_minutes} min on site, per ${mo.pas_min} min started, ${mo.minimum_min} min minimum)`,
         quantite: heures,
         prix_unitaire: mo.taux_horaire_ht,
         total: montant,

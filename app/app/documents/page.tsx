@@ -6,15 +6,15 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ c
   const { client, nom, formule } = await searchParams;
   const depart =
     client && nom
-      ? `Bonjour,\nNous sommes ${nom} (${client}) et souhaitons recevoir une proposition de contrat d'entretien${formule ? ` ${formule}` : ""} pour nos équipements frigorifiques.\nCordialement`
+      ? `Hello,\nWe are ${nom} (${client}) and would like to receive a maintenance contract offer${formule ? ` (${formule} plan)` : ""} for our refrigeration equipment.\nBest regards`
       : "";
   return (
     <div className="space-y-4">
       <header>
         <h1 className="font-titre text-2xl font-extrabold uppercase">Documents</h1>
         <p className="text-sm text-gris">
-          Collez le message d’un client. Le cerveau lit la demande et rédige le mail ; le code retrouve le client, son parc et calcule chaque prix.
-          Vous vérifiez, corrigez, validez, puis envoyez (simulé : écrit au journal, aucun mail ne part).
+          Paste a customer message. The brain reads the request and writes the email; the code finds the customer and their equipment and computes every price.
+          You check, correct, approve, then send (simulated: written to the journal, no email goes out).
         </p>
       </header>
       <Atelier depart={depart} />

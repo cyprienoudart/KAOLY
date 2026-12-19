@@ -87,45 +87,45 @@ export function controler(
   origine: Origine = "client",
 ): Controle {
   const decision = d.decision as Decision;
-  if (decision === "dictee") return { ok: false, statut: 400, erreur: "Une dictée s'écrit par /api/dictee, pas par le journal." };
-  if (decision === "exporter" && origine === "client") return { ok: false, statut: 400, erreur: "Un export s'écrit par /api/export, pas par le journal." };
+  if (decision === "dictee") return { ok: false, statut: 400, erreur: "A dictation is written through /api/dictee, not the journal." };
+  if (decision === "exporter" && origine === "client") return { ok: false, statut: 400, erreur: "An export is written through /api/export, not the journal." };
   const permises: readonly string[] = origine === "serveur" ? DECISIONS_SERVEUR : DECISIONS_CLIENT;
-  if (!permises.includes(decision)) return { ok: false, statut: 400, erreur: `Décision inconnue : ${d.decision}` };
+  if (!permises.includes(decision)) return { ok: false, statut: 400, erreur: `Unknown decision: ${d.decision}` };
   if (!d.acteur.trim()) return { ok: false, statut: 400, erreur: "Acteur manquant." };
-  if (d.acteur.length > ACTEUR_MAX) return { ok: false, statut: 400, erreur: `Acteur trop long (${ACTEUR_MAX} caractères au plus).` };
-  if ((d.motif?.length ?? 0) > TEXTE_MAX) return { ok: false, statut: 400, erreur: `Motif trop long (${TEXTE_MAX} caractères au plus).` };
+  if (d.acteur.length > ACTEUR_MAX) return { ok: false, statut: 400, erreur: `Actor too long (${ACTEUR_MAX} characters at most).` };
+  if ((d.motif?.length ?? 0) > TEXTE_MAX) return { ok: false, statut: 400, erreur: `Reason too long (${TEXTE_MAX} characters at most).` };
 
   const action = trouver(d.action_id) ?? dicteesServeur(entrees).find((a) => a.id === d.action_id);
-  if (!action) return { ok: false, statut: 404, erreur: `Action ${d.action_id} inconnue (ni dans actions.json, ni dictée serveur).` };
+  if (!action) return { ok: false, statut: 404, erreur: `Unknown action ${d.action_id} (neither in actions.json nor a server dictation).` };
 
   const contentieux = action.type === "contentieux";
   if (contentieux && !["injonction", "perte", "brouillon"].includes(decision)) {
-    return { ok: false, statut: 400, erreur: "Un contentieux se décide par injonction de payer ou passage en perte." };
+    return { ok: false, statut: 400, erreur: "A recovery case is decided by an order for payment or a write-off." };
   }
   if (!contentieux && (decision === "injonction" || decision === "perte")) {
-    return { ok: false, statut: 400, erreur: "Injonction et perte sont réservées aux contentieux." };
+    return { ok: false, statut: 400, erreur: "Order for payment and write-off are for recovery cases only." };
   }
   if (decision === "exporter" && !TYPES_EXPORTABLES.has(action.type)) {
-    return { ok: false, statut: 400, erreur: `Seul un bon s'exporte en comptabilité : ${action.id} est un(e) ${action.type}.` };
+    return { ok: false, statut: 400, erreur: `Only a job is exported to accounting: ${action.id} is a ${action.type}.` };
   }
   const motif = d.motif?.trim();
-  if (MOTIF_EXIGE.has(decision) && !motif) return { ok: false, statut: 400, erreur: "Cette décision exige un motif." };
+  if (MOTIF_EXIGE.has(decision) && !motif) return { ok: false, statut: 400, erreur: "This decision requires a reason." };
 
   const etat = etatCourant(entrees, action.id);
   const attendu = DEPUIS[decision];
   if (attendu && etat !== attendu) {
-    return { ok: false, statut: 409, erreur: `${decision} impossible : l'action ${action.id} est à l'état « ${etat} », pas « ${attendu} ».` };
+    return { ok: false, statut: 409, erreur: `${decision} impossible: action ${action.id} is in state “${etat}”, not “${attendu}”.` };
   }
 
   let payload: unknown = null;
   if (decision === "brouillon") {
     const p = d.payload as { objet?: unknown; corps?: unknown } | undefined;
     if (!p || typeof p.objet !== "string" || typeof p.corps !== "string" || p.objet.length + p.corps.length > TEXTE_MAX) {
-      return { ok: false, statut: 400, erreur: `Brouillon attendu : { objet, corps } en texte, ${TEXTE_MAX} caractères au plus.` };
+      return { ok: false, statut: 400, erreur: `Draft expected: { objet, corps } as text, ${TEXTE_MAX} characters at most.` };
     }
     const deja = entrees.filter((e) => e.action_id === action.id && e.decision === "brouillon").length;
     if (deja >= BROUILLONS_MAX) {
-      return { ok: false, statut: 409, erreur: `${BROUILLONS_MAX} brouillons déjà enregistrés pour ${action.id} : limite atteinte.` };
+      return { ok: false, statut: 409, erreur: `${BROUILLONS_MAX} drafts already saved for ${action.id}: limit reached.` };
     }
     payload = { objet: p.objet, corps: p.corps };
   }

@@ -69,20 +69,20 @@ test("a refused key, a missing setting or an off-schema answer is an ErreurLlm n
   repondre(402, { error: { message: "credits depleted" } });
   await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /^gemini : HTTP 402/.test(e.message));
   repondre(429, { error: { message: "rate limit" } });
-  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /quota gratuit atteint, réessayer plus tard/.test(e.message));
+  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /free quota reached, try again later/.test(e.message));
   repondre(200, { candidates: [{ content: { parts: [{ text: '{"type":"inconnu","urgence":1}' }] } }] });
-  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /hors schéma/.test(e.message));
+  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /outside the schema/.test(e.message));
   Object.assign(process.env, { MOTEUR_LLM: "openai" });
   delete process.env.MOTEUR_MODELE;
-  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /MOTEUR_MODELE requis/.test(e.message));
+  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /MOTEUR_MODELE required/.test(e.message));
   process.env.MOTEUR_LLM = "inconnu";
   await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /MOTEUR_LLM=inconnu/.test(e.message));
 });
 
 test("a quota error gives the wait in minutes when the provider says it", () => {
-  assert.equal(quotaAtteint("16"), "quota gratuit atteint, réessayer dans 1 min (HTTP 429)");
-  assert.equal(quotaAtteint("150"), "quota gratuit atteint, réessayer dans 3 min (HTTP 429)");
-  assert.equal(quotaAtteint(null), "quota gratuit atteint, réessayer plus tard (HTTP 429)");
+  assert.equal(quotaAtteint("16"), "free quota reached, try again in 1 min (HTTP 429)");
+  assert.equal(quotaAtteint("150"), "free quota reached, try again in 3 min (HTTP 429)");
+  assert.equal(quotaAtteint(null), "free quota reached, try again later (HTTP 429)");
 });
 
 test("a prompt with an email is refused before any network call", async () => {

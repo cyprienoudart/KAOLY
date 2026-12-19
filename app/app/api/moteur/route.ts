@@ -15,7 +15,7 @@ export const maxDuration = 60;
 const requeteSchema = z.union([
   z.object({ id: z.string().min(1).max(200) }),
   z.object({
-    texte: z.string().trim().min(20, "Mail trop court.").max(4000, "Mail trop long (4 000 caractères au plus)."),
+    texte: z.string().trim().min(20, "Email too short.").max(4000, "Email too long (4,000 characters at most)."),
     site: z.enum(["Paris", "Lyon"]),
   }),
 ]);
@@ -67,7 +67,7 @@ async function executer(req: Request): Promise<Response> {
   try {
     corps = await req.json();
   } catch {
-    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+    return Response.json({ erreur: "Request body: JSON expected." }, { status: 400 });
   }
   const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
@@ -77,7 +77,7 @@ async function executer(req: Request): Promise<Response> {
   if ("id" in parse.data) {
     const id = parse.data.id;
     const trouve = (await lireRattrapage()).evenements.find((e) => e.id === id);
-    if (!trouve) return Response.json({ erreur: `Événement ${id} absent de data/out/moteur/rattrapage.json.` }, { status: 404 });
+    if (!trouve) return Response.json({ erreur: `Event ${id} missing from data/out/moteur/rattrapage.json.` }, { status: 404 });
     evenement = trouve;
   } else {
     evenement = mailColle(parse.data.texte, parse.data.site);
@@ -89,7 +89,7 @@ async function executer(req: Request): Promise<Response> {
     ({ sortie, source, jetons } = await genererJson(promptAvecConsignes(playbook.prompt_systeme, consignes), message(evenement), schemaSortie(typesDu(playbook))));
   } catch (e) {
     if (!(e instanceof ErreurLlm)) throw e;
-    return Response.json({ erreur: `Moteur en direct indisponible, rien de nouveau n'est préparé : ${e.message}` }, { status: 502 });
+    return Response.json({ erreur: `Live engine unavailable, nothing new is prepared: ${e.message}` }, { status: 502 });
   }
   const duree_ms = Date.now() - debut;
   const route = router(evenement, sortie.type, playbook);

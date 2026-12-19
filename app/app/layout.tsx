@@ -12,8 +12,8 @@ import type { Meta } from "@/lib/types";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Recette · Brévane Froid & Cuisine",
-  description: "La file des revenus à récupérer, preuve à l'appui.",
+  title: "Weaver · Brévane Froid & Cuisine",
+  description: "The queue of revenue to recover, with the proof attached.",
 };
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
@@ -34,7 +34,7 @@ function Provenance() {
     <footer className="bg-papier text-sm text-gris">
       <div className="mx-auto max-w-[1360px] px-4 py-4">
         <Link href="/preuves#sources" className="underline decoration-filet underline-offset-4 hover:text-encre">
-          D’où viennent ces chiffres ?
+          Where do these figures come from?
         </Link>
       </div>
     </footer>
@@ -43,15 +43,15 @@ function Provenance() {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const donnees = await metaOuAbsence();
-  const arrete = "meta" in donnees ? `Données arrêtées au ${dateFr(donnees.meta.date_reference)}` : donnees.absence;
+  const arrete = "meta" in donnees ? `Data as of ${dateFr(donnees.meta.date_reference)}` : donnees.absence;
   return (
-    <html lang="fr" className="h-full">
+    <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col antialiased">
         <RegistreProvider>
           <header className="border-b-2 border-encre bg-papier">
             <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-9 gap-y-2 px-4 py-4">
               <Link href="/" className="font-titre text-[1.35rem] font-extrabold uppercase">
-                Recette
+                Weaver
               </Link>
               <NavPrincipale />
               <span className="ml-auto flex items-center gap-3">

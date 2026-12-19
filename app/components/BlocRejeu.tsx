@@ -14,7 +14,7 @@ export function BlocRejeu({ rejeu, complet, clotureJours }: { rejeu: Rejeu; comp
       <div className="flex items-baseline justify-between border-b border-encre pb-1">
         <h2 className="font-titre text-lg font-bold uppercase">{rejeu.titre}</h2>
         {!complet && (
-          <Link href="/rejeu" className="text-sm font-bold text-froid underline">Détail du rejeu →</Link>
+          <Link href="/rejeu" className="text-sm font-bold text-froid underline">Replay details →</Link>
         )}
       </div>
       <p className="text-sm text-gris">{rejeu.methode}</p>
@@ -22,42 +22,42 @@ export function BlocRejeu({ rejeu, complet, clotureJours }: { rejeu: Rejeu; comp
       <div className="grid gap-6 lg:grid-cols-2">
         <div>
           <div className="flex items-baseline justify-between">
-            <h3 className="font-titre text-sm font-bold uppercase">Signalé chaque mois</h3>
-            <span className="tampon text-encre">Mesure</span>
+            <h3 className="font-titre text-sm font-bold uppercase">Flagged each month</h3>
+            <span className="tampon text-encre">Measured</span>
           </div>
           <BarresMensuelles
-            libelle="Volumes détectés par mois"
+            libelle="Volumes detected per month"
             mois={mois}
             formater={entier}
             series={[
-              { libelle: `Bons signalés avant ${clotureJours} j`, couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_signales) },
-              { libelle: "Contrats à J-90 sans proposition", couleur: "#2f6f8f", valeurs: rejeu.mois.map((m) => m.contrats_signales_j90) },
-              { libelle: "Créances passées en contentieux", couleur: "#c8402a", valeurs: rejeu.mois.map((m) => m.contentieux_nouveaux) },
+              { libelle: `Jobs flagged before ${clotureJours} days`, couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_signales) },
+              { libelle: "Contracts at D-90 with no offer", couleur: "#2f6f8f", valeurs: rejeu.mois.map((m) => m.contrats_signales_j90) },
+              { libelle: "Debts gone to recovery", couleur: "#c8402a", valeurs: rejeu.mois.map((m) => m.contentieux_nouveaux) },
             ]}
           />
           <p className="chiffre mt-2 text-sm">
-            {t.bons_signales} bons ({euros(t.bons_signales_ht)} HT), dont {t.bons_jamais_factures} jamais facturés ({euros(t.bons_jamais_factures_ht)} HT) ·{" "}
-            {t.contrats_signales_j90} contrats ({euros(t.contrats_signales_ca_ht)} HT de CA annuel) · {t.contentieux} contentieux ({euros(t.contentieux_ttc)} TTC)
+            {t.bons_signales} jobs ({euros(t.bons_signales_ht)} ex VAT), of which {t.bons_jamais_factures} never invoiced ({euros(t.bons_jamais_factures_ht)} ex VAT) ·{" "}
+            {t.contrats_signales_j90} contracts ({euros(t.contrats_signales_ca_ht)} ex VAT of yearly revenue) · {t.contentieux} recovery cases ({euros(t.contentieux_ttc)} inc VAT)
           </p>
         </div>
         <div>
           <div className="flex items-baseline justify-between">
-            <h3 className="font-titre text-sm font-bold uppercase">Bons jamais facturés, € HT par mois</h3>
-            <span className="tampon text-encre">Mesure</span>
+            <h3 className="font-titre text-sm font-bold uppercase">Jobs never invoiced, € ex VAT per month</h3>
+            <span className="tampon text-encre">Measured</span>
           </div>
           <BarresMensuelles
-            libelle="Euros HT des bons signalés et jamais facturés, par mois"
+            libelle="Euros ex VAT of jobs flagged and never invoiced, per month"
             mois={mois}
             formater={eurosRonds}
-            series={[{ libelle: "€ HT des bons que Recette aurait signalés et qui ne sont jamais partis", couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_jamais_factures_ht) }]}
+            series={[{ libelle: "€ ex VAT of jobs Weaver would have flagged that never went out", couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_jamais_factures_ht) }]}
           />
         </div>
       </div>
 
       <div>
         <div className="flex items-baseline justify-between border-b border-filet pb-1">
-          <h3 className="font-titre text-sm font-bold uppercase">Impact estimé sur la période</h3>
-          <span className="tampon text-vermillon">Estimation</span>
+          <h3 className="font-titre text-sm font-bold uppercase">Estimated impact over the period</h3>
+          <span className="tampon text-vermillon">Estimate</span>
         </div>
         <ul className="divide-y divide-filet">
           {rejeu.impact.map((i) => (
@@ -68,16 +68,16 @@ export function BlocRejeu({ rejeu, complet, clotureJours }: { rejeu: Rejeu; comp
                 <ul className="mt-1 text-xs">
                   {i.taux.map((x) => (
                     <li key={x.nom}>
-                      {x.nom} : <span className="chiffre">{nombre(x.valeur * 100)} %</span> <span className="chiffre text-gris">({x.source})</span>
+                      {x.nom}: <span className="chiffre">{nombre(x.valeur * 100)}%</span> <span className="chiffre text-gris">({x.source})</span>
                     </li>
                   ))}
                 </ul>
               </div>
-              <p className="chiffre text-lg font-semibold md:text-right">{euros(i.valeur_ht)} <span className="text-xs">HT</span></p>
+              <p className="chiffre text-lg font-semibold md:text-right">{euros(i.valeur_ht)} <span className="text-xs">ex VAT</span></p>
             </li>
           ))}
         </ul>
-        <p className="mt-1 text-xs text-gris">Estimations à ne pas additionner aux mesures. Reproduire : <code className="chiffre">{rejeu.commande}</code></p>
+        <p className="mt-1 text-xs text-gris">Estimates, never to be added to measurements. Reproduce: <code className="chiffre">{rejeu.commande}</code></p>
       </div>
     </section>
   );
