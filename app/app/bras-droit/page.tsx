@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
+import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { BarreEtats } from "@/components/BarreEtats";
 import { Rappels } from "@/components/Rappels";
 import { lireActions, lireBrief, lireRappels } from "@/lib/data";
@@ -178,6 +179,7 @@ export default async function BrasDroit() {
       </section>
 
       <Rappels donnees={rappels} dateReference={brief.date_reference} actionsOuvertes={actionsOuvertes(rappels.rappels, actions)} />
+      <EtapeSuivante depuis="/bras-droit" />
     </div>
   );
 }
