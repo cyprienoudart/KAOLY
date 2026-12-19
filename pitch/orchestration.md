@@ -11,7 +11,7 @@ flowchart LR
     subgraph PY["Deterministic Python (data/recette, stdlib, pytest)"]
         LOAD["charge.py: one clean layer<br/>schema check, duplicates dropped,<br/>customer ids merged → qualite.json"]
         PRICE["grille.py + chiffrage.py<br/>2026 rate card and contract terms<br/>parsed from the data room"]
-        DET["detecteurs.py<br/>R-BON unbilled visits · R-REL overdue<br/>R-CTX disputes · R-REN renewals<br/>R-DEV quotes · R-GAR warranties"]
+        DET["detecteurs.py<br/>R-BON unbilled visits · R-REL overdue<br/>R-CTX disputes · R-REN renewals<br/>R-DEV quotes · R-GAR warranties<br/>R-DON data fixes (duplicate accounts,<br/>Lyon initials)"]
         ACT["actions.py → actions.json<br/>each action + file/line proof"]
         ROUTE["equipes.py → equipes.json<br/>each action routed to the real<br/>team and job that handles it"]
         BRIEF["brief.py → brief.json<br/>CEO: at most 3 decisions,<br/>sorted by stake"]
