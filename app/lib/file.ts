@@ -35,20 +35,23 @@ export interface PageFile extends Filtre {
   comptes: Record<Onglet, number>;
   /** All the actions of the team or post on this site, every tab included. */
   totaux: TotauxFile;
+  /** Actions per post on the selected site, every tab included: the picker counts. */
+  parPoste: Record<string, number>;
   lignes: ActionLegere[];
   /** Ids of the exportable actions (bons) inside the filter, so the export only offers what is shown. */
   exportables: string[];
 }
 
 /** Team and post picker, built from equipes.json. */
-export type Equipes = { equipe: string; postes: { poste: string; nb_actions: number }[] }[];
+/** Structure only: the counts shown next to each post come from paginer (PageFile.parPoste), on the same site filter as the list. */
+export type Equipes = { equipe: string; postes: { poste: string }[] }[];
 
 export function equipesDe(table: Equipe[]): Equipes {
   const out: Equipes = [];
   for (const e of table) {
     let g = out.find((x) => x.equipe === e.equipe);
     if (!g) out.push((g = { equipe: e.equipe, postes: [] }));
-    g.postes.push({ poste: e.poste, nb_actions: e.nb_actions });
+    g.postes.push({ poste: e.poste });
   }
   return out;
 }
@@ -106,7 +109,10 @@ export function totaux(actions: Pick<Action, "euros_attendus" | "montant" | "mon
 }
 
 export function paginer(actions: Action[], filtre: Filtre, page: number): PageFile {
-  const vues = actions.filter((a) => pourDestinataire(a, filtre));
+  const duSite = actions.filter((a) => site(filtre.site, a));
+  const vues = duSite.filter((a) => pourDestinataire(a, filtre));
+  const parPoste: Record<string, number> = {};
+  for (const a of duSite) parPoste[a.poste] = (parPoste[a.poste] ?? 0) + 1;
   const comptes = Object.fromEntries(ONGLETS.map((o) => [o, vues.filter((a) => dansOnglet(a, o)).length])) as Record<Onglet, number>;
   const tri = trierFile(vues.filter((a) => dansOnglet(a, filtre.onglet)));
   const pages = Math.max(1, Math.ceil(tri.length / TAILLE_PAGE));
@@ -118,6 +124,7 @@ export function paginer(actions: Action[], filtre: Filtre, page: number): PageFi
     total: tri.length,
     comptes,
     totaux: totaux(vues),
+    parPoste,
     lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger),
     exportables: vues.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
   };
