@@ -68,7 +68,7 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
         <div className="text-right">
           {e.euros_en_jeu !== null ? (
             <>
-              <p className="chiffre text-xl font-semibold">{euros(e.euros_en_jeu)} <span className="text-xs font-normal text-gris">en jeu</span></p>
+              <p className="chiffre text-xl font-semibold">{euros(e.euros_en_jeu)} <span className="text-xs font-normal text-gris">HT en jeu</span></p>
               {e.euros_detail && <p className="max-w-64 text-xs text-gris">{e.euros_detail.formule}</p>}
             </>
           ) : (
@@ -103,7 +103,9 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
             <p className="text-xs uppercase text-gris">Brouillon (rien n’est envoyé)</p>
             <p className="mt-1 whitespace-pre-wrap border border-filet bg-papier p-2 text-sm">{llm.brouillon}</p>
           </div>
-          {verification && (
+          {verification === null ? (
+            <p className="text-sm font-bold text-vermillon">Non vérifié : le vérificateur n’a pas encore tourné sur ce brouillon.</p>
+          ) : (
             <p className={`text-sm ${verification.ok ? "text-billet" : "text-vermillon"}`}>
               {verification.ok
                 ? "Vérifié par le code : chaque nombre, id, date et heure du texte existe dans le dossier."

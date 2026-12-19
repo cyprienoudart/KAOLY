@@ -57,7 +57,7 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
         <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <p>
             <span className="chiffre text-3xl font-semibold">{eurosRonds(total)}</span>{" "}
-            <span className="text-sm">en jeu dans ce qui n’a pas été traité</span>
+            <span className="text-sm">HT en jeu dans ce qui n’a pas été traité</span>
           </p>
           <p className="chiffre text-sm text-gris">
             {r.evenements.length.toLocaleString("fr-FR")} événements · {sansMontant.toLocaleString("fr-FR")} sans montant prouvé
@@ -93,7 +93,7 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
           <section className="space-y-3">
             <h2 className="font-titre text-xl font-bold">
               {choisi.poste} ({choisi.site}){" "}
-              <span className="chiffre text-sm font-normal text-gris">· {choisi.nb} à traiter · {eurosRonds(choisi.euros_en_jeu)} en jeu</span>
+              <span className="chiffre text-sm font-normal text-gris">· {choisi.nb} à traiter · {eurosRonds(choisi.euros_en_jeu)} HT en jeu</span>
             </h2>
             {cartes.map((e) => (
               <CarteEvenement key={e.id} evenement={e} provenance={badge} />

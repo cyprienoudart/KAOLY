@@ -1,49 +1,91 @@
 import { z } from "zod";
 
 // The one LLM entry point of the app (engine and dictation). Provider and model come from the
-// environment, like data/moteur/llm.py: MOTEUR_LLM (default gemini), MOTEUR_MODELE.
+// environment, like data/moteur/llm.py: MOTEUR_LLM (gemini by default, openai for any
+// chat/completions endpoint, anthropic), MOTEUR_MODELE.
 
 export class ErreurLlm extends Error {}
 
 type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<string>;
 
+function variable(nom: string): string {
+  const v = process.env[nom];
+  if (!v) throw new ErreurLlm(`${nom} absente des variables d'environnement.`);
+  return v;
+}
+
+async function poster(url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...entetes }, body: JSON.stringify(corps) });
+  const brut = await r.text();
+  if (!r.ok) throw new ErreurLlm(`HTTP ${r.status} : ${brut.slice(0, 300)}`);
+  return JSON.parse(brut);
+}
+
 async function gemini(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
-  const cle = process.env.GEMINI_API_KEY;
-  if (!cle) throw new ErreurLlm("GEMINI_API_KEY absente des variables d'environnement.");
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": cle },
-    body: JSON.stringify({
+  const reponse = (await poster(
+    `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`,
+    { "x-goog-api-key": variable("GEMINI_API_KEY") },
+    {
       systemInstruction: { parts: [{ text: systeme }] },
       contents: [{ role: "user", parts: [{ text: texte }] }],
       generationConfig: { responseMimeType: "application/json", responseJsonSchema: schema, temperature: 0.2 },
-    }),
-  });
-  const corps = (await r.json()) as {
-    error?: { message?: string };
-    candidates?: { content?: { parts?: { text?: string }[] } }[];
-  };
-  if (!r.ok) throw new ErreurLlm(`Gemini HTTP ${r.status} : ${corps.error?.message ?? JSON.stringify(corps).slice(0, 300)}`);
-  const parties = corps.candidates?.[0]?.content?.parts;
-  if (!parties) throw new ErreurLlm(`Réponse Gemini sans texte : ${JSON.stringify(corps).slice(0, 300)}`);
+    },
+  )) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
+  const parties = reponse.candidates?.[0]?.content?.parts;
+  if (!parties) throw new ErreurLlm(`Réponse sans texte : ${JSON.stringify(reponse).slice(0, 300)}`);
   return parties.map((p) => p.text ?? "").join("");
 }
 
-const FOURNISSEURS: Record<string, { appel: Appel; defaut: string }> = {
+// Any OpenAI-compatible endpoint (OpenAI, Mistral, Groq, OpenRouter, a local server…).
+async function openai(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+  const base = variable("MOTEUR_BASE_URL").replace(/\/+$/, "");
+  const reponse = (await poster(`${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
+    model: modele,
+    temperature: 0.2,
+    messages: [
+      { role: "system", content: systeme },
+      { role: "user", content: texte },
+    ],
+    response_format: { type: "json_schema", json_schema: { name: "sortie", schema, strict: true } },
+  })) as { choices?: { message?: { content?: string | null } }[] };
+  const contenu = reponse.choices?.[0]?.message?.content;
+  if (!contenu) throw new ErreurLlm(`Réponse sans contenu : ${JSON.stringify(reponse).slice(0, 300)}`);
+  return contenu;
+}
+
+// Anthropic Messages API: the schema is a forced tool, its input is the JSON output.
+async function anthropic(modele: string, systeme: string, texte: string, schema: object): Promise<string> {
+  const reponse = (await poster(
+    "https://api.anthropic.com/v1/messages",
+    { "x-api-key": variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01" },
+    {
+      model: modele,
+      max_tokens: 2048,
+      temperature: 0.2,
+      system: systeme,
+      messages: [{ role: "user", content: texte }],
+      tools: [{ name: "sortie", description: "Réponse structurée", input_schema: schema }],
+      tool_choice: { type: "tool", name: "sortie" },
+    },
+  )) as { content?: { type: string; input?: unknown }[] };
+  const outil = reponse.content?.find((c) => c.type === "tool_use");
+  if (!outil) throw new ErreurLlm(`Réponse sans sortie structurée : ${JSON.stringify(reponse).slice(0, 300)}`);
+  return JSON.stringify(outil.input);
+}
+
+const FOURNISSEURS: Record<string, { appel: Appel; defaut: string | null }> = {
   gemini: { appel: gemini, defaut: "gemini-2.5-flash" },
+  openai: { appel: openai, defaut: null },
+  anthropic: { appel: anthropic, defaut: "claude-haiku-5-5" },
 };
 
 function fournisseur() {
   const nom = process.env.MOTEUR_LLM ?? "gemini";
   const f = FOURNISSEURS[nom];
   if (!f) throw new ErreurLlm(`MOTEUR_LLM=${nom} inconnu ; connus : ${Object.keys(FOURNISSEURS).join(", ")}`);
-  return { nom, appel: f.appel, modele: process.env.MOTEUR_MODELE ?? f.defaut };
-}
-
-/** "gemini/gemini-2.5-flash": the label written next to every output. */
-export function modeleLlm(): string {
-  const f = fournisseur();
-  return `${f.nom}/${f.modele}`;
+  const modele = process.env.MOTEUR_MODELE ?? f.defaut;
+  if (!modele) throw new ErreurLlm(`MOTEUR_MODELE requis pour MOTEUR_LLM=${nom}.`);
+  return { nom, appel: f.appel, modele };
 }
 
 export function schemaJson(schema: z.ZodType): object {
@@ -52,17 +94,33 @@ export function schemaJson(schema: z.ZodType): object {
   return json;
 }
 
-/** One call, JSON output constrained by the schema and parsed by it: an off-schema answer is an error. */
-export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<T> {
-  const f = fournisseur();
-  const brut = await f.appel(f.modele, systeme, texte, schemaJson(schema));
-  let valeur: unknown;
+/** "gemini/gemini-2.5-flash", or what MOTEUR_LLM / MOTEUR_MODELE ask for: shown next to every output. */
+export function libelleModele(): string {
+  const nom = process.env.MOTEUR_LLM ?? "gemini";
+  return `${nom}/${process.env.MOTEUR_MODELE ?? FOURNISSEURS[nom]?.defaut ?? "modèle non réglé"}`;
+}
+
+/**
+ * One call, JSON output constrained by the schema and parsed by it. Any failure (configuration,
+ * provider, off-schema answer) is an ErreurLlm naming the model.
+ */
+export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; modele: string }> {
+  const modele = libelleModele();
   try {
-    valeur = JSON.parse(brut);
+    const f = fournisseur();
+    const brut = await f.appel(f.modele, systeme, texte, schemaJson(schema));
+    let valeur: unknown;
+    try {
+      valeur = JSON.parse(brut);
+    } catch (e) {
+      throw new ErreurLlm(`JSON illisible : ${(e as Error).message}`);
+    }
+    const p = schema.safeParse(valeur);
+    if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
+    return { sortie: p.data, modele };
   } catch (e) {
-    throw new ErreurLlm(`JSON illisible (${modeleLlm()}) : ${(e as Error).message}`);
+    if (e instanceof ErreurLlm) throw new ErreurLlm(`${modele} : ${e.message}`);
+    if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${modele} injoignable ou réponse illisible : ${e.message}`);
+    throw e;
   }
-  const p = schema.safeParse(valeur);
-  if (!p.success) throw new ErreurLlm(`Sortie hors schéma (${modeleLlm()}) : ${z.prettifyError(p.error)}`);
-  return p.data;
 }

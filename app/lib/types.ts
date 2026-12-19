@@ -289,12 +289,13 @@ export interface EvenementMoteur {
   poste: string;
   equipe: string;
   dossier: Dossier;
-  /** Computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
+  /** EUR excl. VAT, computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
   euros_en_jeu: number | null;
   euros_detail: { formule: string; sources: { fichier: string; ligne: number }[] } | null;
   /** Source line of the message itself; null for a pasted mail. */
   preuve: { fichier: string; ligne: number } | null;
   llm: SortieLlm | null;
+  /** null until the batch or a live run has checked the draft: shown as "non vérifié". */
   verification: Verification | null;
   pre_calcule: boolean;
 }

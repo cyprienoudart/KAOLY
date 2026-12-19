@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { lirePlaybook, lireRattrapage } from "@/lib/data";
-import { ErreurLlm, genererJson, modeleLlm } from "@/lib/llm";
+import { ErreurLlm, genererJson } from "@/lib/llm";
 import { message, postesDu, schemaSortie, typesDu, verifier } from "@/lib/moteur";
 import type { EvenementMoteur, Playbook, Site } from "@/lib/types";
 
@@ -72,14 +72,13 @@ export async function POST(req: Request) {
     evenement = mailColle(parse.data.texte, parse.data.site);
   }
 
-  const modele = modeleLlm();
   const debut = Date.now();
-  let llm;
+  let llm, modele;
   try {
-    llm = await genererJson(playbook.prompt_systeme, message(evenement), schemaSortie(typesDu(playbook)));
+    ({ sortie: llm, modele } = await genererJson(playbook.prompt_systeme, message(evenement), schemaSortie(typesDu(playbook))));
   } catch (e) {
     if (!(e instanceof ErreurLlm)) throw e;
-    return Response.json({ erreur: `Moteur en direct indisponible (${modele}), rien n'est préparé : ${e.message}` }, { status: 502 });
+    return Response.json({ erreur: `Moteur en direct indisponible, rien n'est préparé : ${e.message}` }, { status: 502 });
   }
   const duree_ms = Date.now() - debut;
   const route = router(evenement, llm.type, playbook);

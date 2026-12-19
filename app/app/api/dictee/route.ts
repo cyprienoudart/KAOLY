@@ -16,7 +16,7 @@ import { contratActifLe, controlerDateFenetre, controlerExtraction, eurosAttendu
 import { ajouter, ConflitChaine, redisOuNull } from "@/lib/journal";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { euros } from "@/lib/format";
-import { ErreurLlm, genererJson, modeleLlm } from "@/lib/llm";
+import { ErreurLlm, genererJson } from "@/lib/llm";
 import type { Action } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -57,18 +57,18 @@ export async function POST(req: Request) {
   const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
 
-  const modele = modeleLlm();
   let extraction: Extraction;
+  let modele: string;
   try {
-    extraction = await genererJson(
+    ({ sortie: extraction, modele } = await genererJson(
       "Tu lis le compte rendu dicté d'un technicien frigoriste (Brévane Froid & Cuisine, Paris et Lyon). " +
         "Extrais uniquement ce qui est dit, sans rien inventer. Tu ne calcules aucun prix ni montant.",
       parse.data.texte,
       extractionSchema,
-    );
+    ));
   } catch (e) {
     if (!(e instanceof ErreurLlm)) throw e;
-    return Response.json({ erreur: `Extraction en échec (${modele}), aucun bon créé : ${e.message}` }, { status: 502 });
+    return Response.json({ erreur: `Extraction indisponible, aucun bon créé : ${e.message}` }, { status: 502 });
   }
 
   const [grille, clients, actions, meta, bornes, contrats] = await Promise.all([

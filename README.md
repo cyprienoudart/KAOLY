@@ -34,7 +34,7 @@
 
 1. Open **[Ce matin](https://kaoly-ruby.vercel.app)**: today's sentence, what the data proves, the replay.
 2. Open **[File du jour](https://kaoly-ruby.vercel.app/file)**, click any action: amount, source file and line, contract, draft. Try *Valider*.
-3. Open **[Rejeu](https://kaoly-ruby.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-ruby.vercel.app/terrain)** on a phone: *Exemple* loads real report LY26-5637 and prices it without any LLM; live dictation needs the Gemini API (an explicit error is shown if it is unavailable, no bon is created).
+3. Open **[Rejeu](https://kaoly-ruby.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-ruby.vercel.app/terrain)** on a phone: *Exemple* loads real report LY26-5637 and prices it without any LLM; live dictation needs a working LLM key (an explicit error is shown if it is unavailable, no bon is created).
 
 **Precomputed data, not hard-coded results:** the JSON files in `data/out/recette/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (≈ 9 s, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
 
@@ -56,13 +56,13 @@ flowchart LR
     QA --> SHIP["6. Vercel production<br/>public URL"]
 ```
 
-- **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; Gemini 2.5 Flash only structures the dictated text and drafts the catch-up replies at runtime, every draft checked by code; no LLM computes money.
+- **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; An LLM (Gemini 2.5 Flash by default) only structures the dictated text and drafts the catch-up replies at runtime, every draft checked by code; no LLM computes money.
 - **Orchestration:** parallel research agents, then data and app agents building against a frozen JSON contract; one ClickUp task = one branch = one PR per teammate. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
 - **Verification:** every figure reproduces from `build.py`; a red-team agent found 1 blocker and 6 major issues, each fixed at the root with a regression test.
 
 ## 6. Architecture, External APIs & Credits
 
 - **Hosted infrastructure:** Vercel (Next.js 16, App Router), Upstash Redis for the hash-chained journal.
-- **External APIs:** Google Gemini API (`gemini-2.5-flash`, key `GEMINI_API_KEY`, provider and model set by `MOTEUR_LLM` / `MOTEUR_MODELE`) for dictation parsing and the live catch-up engine; browser Web Speech API (fr-FR) for speech-to-text, no key.
+- **External APIs:** one LLM interface (`app/lib/llm.ts`) for dictation parsing and the live catch-up engine: Google Gemini by default (`gemini-2.5-flash`, key `GEMINI_API_KEY`), or any OpenAI-compatible endpoint (`MOTEUR_LLM=openai`, `MOTEUR_BASE_URL`, `MOTEUR_CLE`, `MOTEUR_MODELE`) or Anthropic (`MOTEUR_LLM=anthropic`, `MOTEUR_CLE`); the model name is shown next to every output; browser Web Speech API (fr-FR) for speech-to-text, no key.
 - **Sponsor tools:** none.
 - **Open-source credits:** Next.js, React, Tailwind CSS, AI SDK, Zod, @upstash/redis, Fontsource (Archivo, Atkinson Hyperlegible, IBM Plex Mono), pytest.
