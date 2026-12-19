@@ -88,8 +88,8 @@ def libelle(element):
     return f"id {v[0]}"
 
 
-def verifier(evenement, llm, postes):
-    sources = faits({k: evenement.get(k) for k in FAITS})
+def verifier(evenement, llm, postes, regles=frozenset()):
+    sources = faits({k: evenement.get(k) for k in FAITS}) | regles
     rejets = []
     for champ in CHAMPS_TEXTE:
         vus = []
