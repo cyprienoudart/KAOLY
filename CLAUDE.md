@@ -6,7 +6,7 @@ Ce fichier contient les règles de travail, et rien d'autre. **Aucun contexte, s
 
 ## Le projet
 
-- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/f/1500930000003072/1500930000001817), pages « Projet » et « Paliers », à lire en début de session. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (cloné hors dépôt, jamais commité). Rendu : 17h30, sur BuilderBase.
+- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/dc/2kxv4xn8-1192), pages « Projet » (sujet, liens, règles, rendu, notation), « Paliers » et « Cérémonie d'ouverture » (transcription), à lire en début de session. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (cloné hors dépôt, jamais commité). Rendu : 17h30, sur BuilderBase.
 - **Stack** : `data/` en Python 3 (scripts qui lisent les exports Paris et Lyon et écrivent `data/out/`) ; `app/` en Next.js déployé sur Vercel (jamais de localhost au rendu) ; `pitch/` en HTML statique (deck, offre commerciale). Écran : 1440 px, puis 375 px.
 - **Arbre partagé** (plusieurs sessions, parfois plusieurs machines) : un seul build lourd à la fois par machine ; jamais d'installation de dépendances (`npm i`/`ci`…) sans le dire ; un fichier partagé s'écrit par fichier temporaire puis `rename` ; on ne tue jamais un processus par motif. Le hook `tools/git/garde.sh` refuse ces gestes : un refus se suit, il ne se contourne pas.
 - **Personnes** : Cyprien (`@cyprienoudart`), pilote ; Amar. Le pilote tranche. Rien ne suppose une seule personne.
