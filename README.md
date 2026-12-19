@@ -63,6 +63,6 @@ flowchart LR
 ## 6. Architecture, External APIs & Credits
 
 - **Hosted infrastructure:** Vercel (Next.js 16, App Router), Upstash Redis for the hash-chained journal.
-- **External APIs:** one LLM interface (`app/lib/llm.ts`) for dictation parsing and the live catch-up engine: Google Gemini by default (`gemini-2.5-flash`, key `GEMINI_API_KEY`), or any OpenAI-compatible endpoint (`MOTEUR_LLM=openai`, `MOTEUR_BASE_URL`, `MOTEUR_CLE`, `MOTEUR_MODELE`) or Anthropic (`MOTEUR_LLM=anthropic`, `MOTEUR_CLE`); the model name is shown next to every output; browser Web Speech API (fr-FR) for speech-to-text, no key.
+- **External APIs:** one LLM interface (`app/lib/llm.ts`) for dictation parsing and the live catch-up engine: Google Gemini by default (`gemini-2.5-flash`, key `GEMINI_API_KEY`), or any OpenAI-compatible endpoint (`MOTEUR_LLM=openai`, `MOTEUR_BASE_URL`, `MOTEUR_CLE`, `MOTEUR_MODELE`) or Anthropic (`MOTEUR_LLM=anthropic`, `MOTEUR_CLE`), output budget `MOTEUR_JETONS_MAX` (3000 by default); the model name is shown next to every output; browser Web Speech API (fr-FR) for speech-to-text, no key.
 - **Sponsor tools:** none.
 - **Open-source credits:** Next.js, React, Tailwind CSS, AI SDK, Zod, @upstash/redis, Fontsource (Archivo, Atkinson Hyperlegible, IBM Plex Mono), pytest.

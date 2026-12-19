@@ -6,8 +6,13 @@ import { z } from "zod";
 
 export class ErreurLlm extends Error {}
 
-// Reasoning models spend part of the budget before answering: too small a budget is a 400 or a cut answer.
-const JETONS_MAX = 8192;
+// Reasoning models spend part of the budget before answering (too small: a 400 or a cut answer), while
+// free tiers cap tokens per minute (too large: a 429). MOTEUR_JETONS_MAX sets it per provider.
+function jetonsMax(): number {
+  const n = Number(process.env.MOTEUR_JETONS_MAX ?? 3000);
+  if (!Number.isInteger(n) || n <= 0) throw new ErreurLlm(`MOTEUR_JETONS_MAX=${process.env.MOTEUR_JETONS_MAX} : entier positif attendu.`);
+  return n;
+}
 
 type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<string>;
 
@@ -18,8 +23,13 @@ function variable(nom: string): string {
 }
 
 async function poster(url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
-  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", ...entetes }, body: JSON.stringify(corps) });
+  const r = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "User-Agent": "kaoly-moteur/1.0", ...entetes },
+    body: JSON.stringify(corps),
+  });
   const brut = await r.text();
+  if (r.status === 429) throw new ErreurLlm(`quota atteint (HTTP 429), réessayer plus tard : ${brut.slice(0, 200)}`);
   if (!r.ok) throw new ErreurLlm(`HTTP ${r.status} : ${brut.slice(0, 300)}`);
   return JSON.parse(brut);
 }
@@ -45,7 +55,7 @@ async function openai(modele: string, systeme: string, texte: string, schema: ob
   const reponse = (await poster(`${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
     model: modele,
     temperature: 0.2,
-    max_tokens: JETONS_MAX,
+    max_tokens: jetonsMax(),
     messages: [
       { role: "system", content: systeme },
       { role: "user", content: texte },
@@ -64,7 +74,7 @@ async function anthropic(modele: string, systeme: string, texte: string, schema:
     { "x-api-key": variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01" },
     {
       model: modele,
-      max_tokens: JETONS_MAX,
+      max_tokens: jetonsMax(),
       temperature: 0.2,
       system: systeme,
       messages: [{ role: "user", content: texte }],

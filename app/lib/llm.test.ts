@@ -39,6 +39,8 @@ test("openai-compatible endpoint: base URL, key, model and a strict JSON schema"
   assert.equal(appels[0].url, "https://llm.example/v1/chat/completions");
   assert.equal(appels[0].entetes.Authorization, "Bearer k");
   assert.equal((appels[0].corps.response_format as { type: string }).type, "json_schema");
+  assert.equal(appels[0].corps.max_tokens, 3000);
+  assert.equal(appels[0].entetes["User-Agent"], "kaoly-moteur/1.0");
 });
 
 test("anthropic: the schema is a forced tool and its input is the output", async () => {
@@ -54,6 +56,8 @@ test("a refused key, a missing setting or an off-schema answer is an ErreurLlm n
   delete process.env.MOTEUR_LLM;
   repondre(402, { error: { message: "credits depleted" } });
   await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /gemini\/.*HTTP 402/.test(e.message));
+  repondre(429, { error: { message: "rate limit" } });
+  await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /quota atteint/.test(e.message));
   repondre(200, { candidates: [{ content: { parts: [{ text: '{"type":"inconnu","urgence":1}' }] } }] });
   await assert.rejects(genererJson("s", "t", SCHEMA), (e) => e instanceof ErreurLlm && /hors schéma/.test(e.message));
   Object.assign(process.env, { MOTEUR_LLM: "openai" });
