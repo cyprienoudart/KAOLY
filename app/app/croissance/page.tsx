@@ -116,6 +116,12 @@ function Proposition({ e, sourcePrix }: { e: EvenementCroissance; sourcePrix: st
       </details>
       <div className="mt-3">
         <Gestes action={{ id: e.id, type: e.type_regle ?? "proposition_contrat", montant: e.euros_en_jeu }} />
+        <Link
+          href={{ pathname: "/documents", query: { client: e.client_id, nom: e.client_nom, formule: p.formule } }}
+          className="mt-2 inline-block border border-encre px-3 py-1 text-sm hover:underline"
+        >
+          Préparer le contrat
+        </Link>
       </div>
     </article>
   );
