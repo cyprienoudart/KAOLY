@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Frimas } from "@/components/Frimas";
 import { BarreBas } from "@/components/BarreBas";
 import { NavPrincipale } from "@/components/MenuPlus";
-import { PastilleJournal, RegistreProvider } from "@/components/Registre";
+import { RegistreProvider } from "@/components/Registre";
 import { DonneesAbsentes, lireMeta } from "@/lib/data";
 import { dateFr } from "@/lib/format";
 import type { Meta } from "@/lib/types";
@@ -55,7 +55,6 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               </Link>
               <NavPrincipale />
               <span className="ml-auto flex items-center gap-3">
-                <PastilleJournal />
                 <span className="hidden text-sm font-semibold text-gris sm:inline">{arrete}</span>
               </span>
             </div>
