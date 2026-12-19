@@ -15,15 +15,17 @@ function phrase(toutes: Action[]): string {
   // Litigation (a_decider) is a decision, not expected cash: counted apart, never in the euros to collect.
   const actions = toutes.filter((a) => a.nature !== "a_decider");
   const ctx = toutes.filter((a) => a.nature === "a_decider");
+  // Headline = what the actions themselves bring (euros_attendus, EUR TTC, measured rates), not gross amounts:
+  // a reminder on an invoice that gets paid anyway brings almost nothing.
+  const attendus = actions.reduce((s, a) => s + a.euros_attendus, 0);
   const ht = actions.filter((a) => a.montant_base === "HT").reduce((s, a) => s + a.montant, 0);
   const ttc = actions.filter((a) => a.montant_base === "TTC").reduce((s, a) => s + a.montant, 0);
   const urgents = actions.filter((a) => a.jours_restants !== null && a.jours_restants <= 7).length;
-  const morceaux = [`Ce matin, ${actions.length} actions à signer`];
-  const montants: string[] = [];
-  if (ht > 0) montants.push(`${euros(ht)} HT à facturer ou renouveler`);
-  if (ttc > 0) montants.push(`${euros(ttc)} TTC de reste dû relançable`);
-  if (montants.length) morceaux.push(`pour ${montants.join(" et ")}`);
-  let p = morceaux.join(" ") + ".";
+  let p = `Ce matin, ${actions.length} actions à signer, qui rapportent ${euros(attendus)} TTC de plus que si on ne fait rien.`;
+  const bruts: string[] = [];
+  if (ht > 0) bruts.push(`${euros(ht)} HT à facturer ou renouveler`);
+  if (ttc > 0) bruts.push(`${euros(ttc)} TTC de factures échues, qui rentreraient pour l’essentiel sans relance`);
+  if (bruts.length) p += ` En jeu : ${bruts.join(" ; ")}.`;
   if (urgents > 0) p += ` ${urgents} expire${urgents > 1 ? "nt" : ""} dans les 7 jours.`;
   if (ctx.length > 0) {
     const ttcCtx = ctx.reduce((s, a) => s + a.montant, 0);

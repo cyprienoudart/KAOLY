@@ -1,17 +1,17 @@
 import { z } from "zod";
 import { indexActions } from "@/lib/data";
 import { ajouter, ConflitChaine, JOURNAL_NON_CONNECTE, lister, redisOuNull } from "@/lib/journal";
-import { controler } from "@/lib/journal-regles";
+import { ACTEUR_MAX, controler, TEXTE_MAX } from "@/lib/journal-regles";
 
 export const dynamic = "force-dynamic";
 
 // The browser sends a decision on an action; the server checks it against the queue and the
 // current journal, and takes the amount from actions.json (never from the request).
 const demandeSchema = z.object({
-  acteur: z.string(),
-  action_id: z.string().min(1),
-  decision: z.string(),
-  motif: z.string().optional(),
+  acteur: z.string().max(ACTEUR_MAX),
+  action_id: z.string().min(1).max(200),
+  decision: z.string().max(40),
+  motif: z.string().max(TEXTE_MAX).optional(),
   payload: z.unknown().optional(),
 });
 

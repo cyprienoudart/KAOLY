@@ -14,7 +14,7 @@ const nextConfig: NextConfig = {
     "/rejeu": ["../data/out/recette/*.json"],
     "/api/*": ["../data/out/recette/*.json"],
     "/api/exemple": ["../data/raw/data/interventions/interventions_lyon.csv"],
-    "/api/dictee": ["../data/raw/data/interventions/pieces_utilisees.csv", "../data/raw/data/interventions/interventions_idf.csv"],
+    "/api/dictee": ["../data/raw/data/interventions/pieces_utilisees.csv", "../data/raw/data/interventions/interventions_idf.csv", "../data/raw/data/contrats/contrats_maintenance.csv"],
   },
   turbopack: {
     root: repoRoot,

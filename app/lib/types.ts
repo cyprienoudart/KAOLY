@@ -16,6 +16,8 @@ export interface Meta {
   date_reference: string;
   commande: string;
   sources: Source[];
+  /** Measured rates shared with data/recette/detecteurs.euros_attendus (full precision). */
+  taux: { tva: number; paiement_bons: Record<"Paris" | "Lyon", number> };
 }
 
 export interface LigneCalcul {
@@ -43,6 +45,8 @@ export interface Action {
   nature: Nature;
   date_limite: string | null;
   jours_restants: number | null;
+  /** Cash (EUR TTC) the action itself brings vs doing nothing, from measured rates (data/recette/detecteurs.euros_attendus). */
+  euros_attendus: number;
   priorite: number;
   titre: string;
   raison: string;

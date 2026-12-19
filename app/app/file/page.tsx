@@ -5,7 +5,7 @@ import { lireParametres, paginer, type PageFile } from "@/lib/file";
 
 export const dynamic = "force-dynamic";
 
-export default async function PageFileDuJour({ searchParams }: PageProps<"/file">) {
+export default async function PageFileDuJour({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { onglet, site, page } = lireParametres(await searchParams);
   let donnees: PageFile;
   try {

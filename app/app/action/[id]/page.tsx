@@ -5,7 +5,7 @@ import type { Action } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export default async function PageAction({ params }: PageProps<"/action/[id]">) {
+export default async function PageAction({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const cle = decodeURIComponent(id);
   let action: Action | undefined;

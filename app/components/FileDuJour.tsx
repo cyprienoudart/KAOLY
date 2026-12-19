@@ -4,9 +4,9 @@ import Link from "next/link";
 import { useState } from "react";
 import { dansFiltre, ONGLETS, SITES, type FiltreSite, type Onglet, type PageFile } from "@/lib/file";
 import { dateFr, euros, LIBELLE_TYPE } from "@/lib/format";
-import type { Action, ActionLegere } from "@/lib/types";
+import type { Action, ActionLegere, Evenement } from "@/lib/types";
 import { Gestes } from "./Gestes";
-import { useRegistre } from "./Registre";
+import { ACTEUR_BUREAU, useRegistre } from "./Registre";
 
 const LIBELLE_ONGLET: Record<Onglet, string> = {
   courantes: "À traiter",
@@ -37,22 +37,32 @@ function telecharger(nom: string, contenu: string) {
 }
 
 export function FileDuJour({ donnees }: { donnees: PageFile }) {
-  const { etats, dictees, noter, pret } = useRegistre();
+  const { etats, dictees, integrer, pret } = useRegistre();
   const [erreurExport, setErreurExport] = useState<string | null>(null);
-  const { onglet, site, page, pages, total, comptes, lignes } = donnees;
+  const { onglet, site, page, pages, total, comptes, lignes, exportables } = donnees;
 
   // Dictated bons live in the journal: shown on top of the first page of matching tabs.
   const dicteesVisibles: Action[] = page === 1 ? dictees.filter((d) => dansFiltre(d, onglet, site)) : [];
-  const validees = [...etats].filter(([, e]) => e === "valide").map(([id]) => id);
+  // Only bons produce an invoice line (the server refuses the rest); dictated bons are bons.
+  const exportable = new Set([...exportables, ...dictees.map((d) => d.id)]);
+  const validees = [...etats].filter(([id, e]) => e === "valide" && exportable.has(id)).map(([id]) => id);
+  const ongletExportable = onglet === "courantes" || onglet === "bon";
 
   async function exporter(format: "Sage" | "EBP") {
     setErreurExport(null);
     try {
-      const r = await fetch("/api/export", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ format, ids: validees }) });
+      const r = await fetch("/api/export", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ format, ids: validees, acteur: ACTEUR_BUREAU }),
+      });
       const corps = await r.json();
       if (!r.ok) throw new Error(corps.erreur ?? `Export : erreur ${r.status}`);
+      // The server already wrote one "exporter" entry per line in the file.
+      integrer(...(corps.entrees as Evenement[]));
       telecharger(corps.nom, corps.csv);
-      for (const id of corps.ids as string[]) await noter({ action_id: id, decision: "exporter" });
+      const refusees = corps.refusees as { id: string; erreur: string }[];
+      if (refusees.length > 0) setErreurExport(`${refusees.length} ligne(s) non exportée(s) : ${refusees.map((x) => `${x.id} (${x.erreur})`).join(" · ")}`);
     } catch (e) {
       setErreurExport((e as Error).message);
     }
@@ -78,8 +88,8 @@ export function FileDuJour({ donnees }: { donnees: PageFile }) {
           ))}
         </nav>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          {validees.length === 0 ? (
-            <span className="text-sm text-gris">Validez des actions pour les exporter.</span>
+          {!ongletExportable ? null : validees.length === 0 ? (
+            <span className="text-sm text-gris">Validez des bons pour les exporter.</span>
           ) : (
             (["Sage", "EBP"] as const).map((f) => (
               <button
@@ -165,12 +175,20 @@ function Ligne({ action: a }: { action: ActionLegere }) {
 }
 
 export function Brouillon({ action }: { action: Pick<Action, "id" | "brouillon"> }) {
-  const { brouillons, etats, noter, pret } = useRegistre();
+  const { brouillons, pret } = useRegistre();
+  if (!pret) return <p className="text-sm text-gris">Chargement du journal…</p>;
+  // Mounted once the journal is read, and re-mounted when the saved draft changes: the fields
+  // always start from the latest journal draft, never from the default seen before loading.
   const courant = brouillons.get(action.id) ?? action.brouillon;
+  return <FormBrouillon key={`${courant.objet}\u0000${courant.corps}`} id={action.id} courant={courant} />;
+}
+
+function FormBrouillon({ id, courant }: { id: string; courant: { objet: string; corps: string } }) {
+  const { etats, noter } = useRegistre();
   const [objet, setObjet] = useState(courant.objet);
   const [corps, setCorps] = useState(courant.corps);
   const [etat, setEtat] = useState<string | null>(null);
-  const modifiable = (etats.get(action.id) ?? "detecte") === "detecte";
+  const modifiable = (etats.get(id) ?? "detecte") === "detecte";
   const change = objet !== courant.objet || corps !== courant.corps;
 
   return (
@@ -179,7 +197,7 @@ export function Brouillon({ action }: { action: Pick<Action, "id" | "brouillon">
       onSubmit={async (e) => {
         e.preventDefault();
         try {
-          await noter({ action_id: action.id, decision: "brouillon", montant: null, payload: { objet, corps } });
+          await noter({ action_id: id, decision: "brouillon", montant: null, payload: { objet, corps } });
           setEtat("Brouillon enregistré.");
         } catch (err) {
           setEtat((err as Error).message);
@@ -207,7 +225,7 @@ export function Brouillon({ action }: { action: Pick<Action, "id" | "brouillon">
       </label>
       <div className="flex items-center gap-3">
         {modifiable ? (
-          <button type="submit" disabled={!change || !pret} className="border border-encre px-3 py-1 text-sm disabled:opacity-40">
+          <button type="submit" disabled={!change} className="border border-encre px-3 py-1 text-sm disabled:opacity-40">
             Enregistrer le brouillon
           </button>
         ) : (
