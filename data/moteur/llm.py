@@ -12,6 +12,7 @@ URGENCES = (1, 2, 3)
 FAITS_ENVOYES = ("id", "source", "date", "site", "fil", "client_id", "client_nom", "texte", "ids_cites",
                  "type_regle", "poste", "equipe", "euros_en_jeu", "dossier")
 TOURS_QUOTA = 5
+JETONS_MAX = int(os.environ.get("MOTEUR_JETONS_MAX", "8192"))
 
 
 class SortieInvalide(ValueError):
@@ -64,7 +65,7 @@ def schema(types):
 
 def _poster(url, corps, entetes):
     requete = urllib.request.Request(url, data=json.dumps(corps).encode("utf-8"),
-                                     headers={"Content-Type": "application/json", **entetes})
+                                     headers={"Content-Type": "application/json", "User-Agent": "kaoly-moteur/1", **entetes})
     for _ in range(TOURS_QUOTA):
         try:
             with urllib.request.urlopen(requete, timeout=120) as r:
@@ -130,7 +131,7 @@ def openai(modele, systeme, texte, types):
     cle = os.environ.get("MOTEUR_CLE")
     reponse = _poster(
         _variable("MOTEUR_BASE_URL").rstrip("/") + "/chat/completions",
-        {"model": modele, "temperature": 0.2,
+        {"model": modele, "temperature": 0.2, "max_tokens": JETONS_MAX,
          "messages": [{"role": "system", "content": systeme}, {"role": "user", "content": texte}],
          "response_format": {"type": "json_schema",
                              "json_schema": {"name": "sortie", "strict": True, "schema": schema(types)}}},
@@ -144,7 +145,7 @@ def openai(modele, systeme, texte, types):
 def anthropic(modele, systeme, texte, types):
     reponse = _poster(
         os.environ.get("MOTEUR_BASE_URL", "https://api.anthropic.com").rstrip("/") + "/v1/messages",
-        {"model": modele, "max_tokens": 4096, "system": systeme, "temperature": 0.2,
+        {"model": modele, "max_tokens": JETONS_MAX, "system": systeme, "temperature": 0.2,
          "messages": [{"role": "user", "content": texte}],
          "tools": [{"name": "sortie", "description": "Sortie du moteur", "input_schema": schema(types)}],
          "tool_choice": {"type": "tool", "name": "sortie"}},

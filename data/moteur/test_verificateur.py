@@ -236,7 +236,7 @@ def test_fournisseur_openai_generique(serveur, monkeypatch):
     assert L.extraire(PLAYBOOK, EVENEMENT, appel) == sortie()
     chemin, entetes, corps = serveur["requetes"][-1]
     assert chemin == "/v1/chat/completions" and entetes["Authorization"] == "Bearer cle-test"
-    assert corps["model"] == "mistral-small-latest"
+    assert corps["model"] == "mistral-small-latest" and corps["max_tokens"] == L.JETONS_MAX
     assert corps["messages"][0] == {"role": "system", "content": PLAYBOOK["prompt_systeme"]}
     assert corps["response_format"]["json_schema"]["schema"] == L.schema(L.types_du(PLAYBOOK))
 
