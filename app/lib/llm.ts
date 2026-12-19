@@ -6,6 +6,9 @@ import { z } from "zod";
 
 export class ErreurLlm extends Error {}
 
+// Reasoning models spend part of the budget before answering: too small a budget is a 400 or a cut answer.
+const JETONS_MAX = 8192;
+
 type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<string>;
 
 function variable(nom: string): string {
@@ -42,6 +45,7 @@ async function openai(modele: string, systeme: string, texte: string, schema: ob
   const reponse = (await poster(`${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
     model: modele,
     temperature: 0.2,
+    max_tokens: JETONS_MAX,
     messages: [
       { role: "system", content: systeme },
       { role: "user", content: texte },
@@ -60,7 +64,7 @@ async function anthropic(modele: string, systeme: string, texte: string, schema:
     { "x-api-key": variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01" },
     {
       model: modele,
-      max_tokens: 2048,
+      max_tokens: JETONS_MAX,
       temperature: 0.2,
       system: systeme,
       messages: [{ role: "user", content: texte }],
