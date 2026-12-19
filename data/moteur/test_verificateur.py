@@ -14,6 +14,7 @@ import lot  # noqa: E402
 import verificateur as V  # noqa: E402
 
 POSTE = "Comptable (agence Lyon)"
+SOURCE = {"fournisseur": "factice", "modele": "v1"}
 
 PLAYBOOK = {
     "version": 1,
@@ -130,7 +131,7 @@ def test_schema_limite_les_types():
 def test_fournisseur_choisi_par_variable(monkeypatch):
     monkeypatch.setenv("MOTEUR_LLM", "claude-cli")
     monkeypatch.delenv("MOTEUR_MODELE", raising=False)
-    assert L.fournisseur()[0] == "claude-cli/claude-haiku-5-5"
+    assert L.fournisseur()[0] == {"fournisseur": "claude-cli", "modele": "claude-haiku-5-5"}
     monkeypatch.setenv("MOTEUR_LLM", "inconnu")
     with pytest.raises(L.ErreurFournisseur, match="inconnu"):
         L.fournisseur()
@@ -157,32 +158,32 @@ def appel_factice(reponses):
 
 def test_lot_remplit_llm_et_verification(stock):
     appel, appels = appel_factice([json.dumps(sortie()), json.dumps(sortie(brouillon="Avoir de 450 €"))])
-    resume = lot.executer(stock, "factice/v1", appel, {POSTE})
+    resume = lot.executer(stock, SOURCE, appel, {POSTE})
     out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
-    assert out["modele"] == "factice/v1" and out["prompt_hash"] == L.hash_prompt(PLAYBOOK["prompt_systeme"])
+    assert out["fournisseur"] == "factice" and out["modele"] == "v1" and out["prompt_hash"] == L.hash_prompt(PLAYBOOK["prompt_systeme"])
     assert [a[0] for a in appels] == [PLAYBOOK["prompt_systeme"]] * 2
     e1, e2 = out["evenements"]
-    assert e1["llm"] == {**sortie(), "modele": "factice/v1"} and e1["verification"]["ok"]
+    assert e1["llm"] == {**sortie(), "fournisseur": "factice", "modele": "v1"} and e1["verification"]["ok"]
     assert e2["verification"] == {"ok": False, "rejets": ["brouillon : nombre 450 absent du dossier"]}
     assert "accord type LLM/règle 2/2" in resume and "rejetés 1" in resume
 
 
 def test_lot_reprend_sans_rappeler_ce_qui_est_fait(stock):
     appel, appels = appel_factice([json.dumps(sortie()), "pas du json", json.dumps(sortie())])
-    lot.executer(stock, "factice/v1", appel, {POSTE})
+    lot.executer(stock, SOURCE, appel, {POSTE})
     out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
     assert out["evenements"][1]["llm"] is None
     assert out["evenements"][1]["verification"]["rejets"][0].startswith("sortie LLM invalide")
-    lot.executer(stock, "factice/v1", appel, {POSTE})
+    lot.executer(stock, SOURCE, appel, {POSTE})
     assert [a[1] for a in appels] == ["mail-1", "mail-2", "mail-2"]
 
 
 def test_lot_recalcule_si_le_prompt_change(stock):
     appel, appels = appel_factice([json.dumps(sortie())] * 4)
-    lot.executer(stock, "factice/v1", appel, {POSTE})
+    lot.executer(stock, SOURCE, appel, {POSTE})
     nouveau = {**PLAYBOOK, "prompt_systeme": "Prompt modifié."}
     (stock / "playbook.json").write_text(json.dumps(nouveau), encoding="utf-8")
-    lot.executer(stock, "factice/v1", appel, {POSTE})
+    lot.executer(stock, SOURCE, appel, {POSTE})
     assert len(appels) == 4
 
 
@@ -190,7 +191,7 @@ def test_lot_refuse_un_playbook_aux_champs_differents(stock):
     (stock / "playbook.json").write_text(json.dumps({**PLAYBOOK, "sortie": ["type", "brouillon"]}), encoding="utf-8")
     appel, appels = appel_factice([])
     with pytest.raises(ValueError, match="sortie"):
-        lot.executer(stock, "factice/v1", appel, {POSTE})
+        lot.executer(stock, SOURCE, appel, {POSTE})
     assert appels == []
 
 
@@ -228,15 +229,15 @@ def test_fournisseur_openai_generique(serveur, monkeypatch):
     monkeypatch.setenv("MOTEUR_LLM", "openai")
     monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"] + "/v1/")
     monkeypatch.setenv("MOTEUR_CLE", "cle-test")
-    monkeypatch.setenv("MOTEUR_MODELE", "mistral-small-latest")
+    monkeypatch.setenv("MOTEUR_MODELE", "openai/gpt-oss-120b")
     serveur["reponses"] += [(429, {"Retry-After": "0"}, {}),
                             (200, {}, {"choices": [{"message": {"content": json.dumps(sortie())}}]})]
     modele, appel = L.fournisseur()
-    assert modele == "openai/mistral-small-latest"
+    assert modele == {"fournisseur": "127", "modele": "openai/gpt-oss-120b"}
     assert L.extraire(PLAYBOOK, EVENEMENT, appel) == sortie()
     chemin, entetes, corps = serveur["requetes"][-1]
     assert chemin == "/v1/chat/completions" and entetes["Authorization"] == "Bearer cle-test"
-    assert corps["model"] == "mistral-small-latest" and corps["max_tokens"] == L.JETONS_MAX
+    assert corps["model"] == "openai/gpt-oss-120b" and corps["max_tokens"] == L.JETONS_MAX
     assert corps["messages"][0] == {"role": "system", "content": PLAYBOOK["prompt_systeme"]}
     assert corps["response_format"]["json_schema"]["schema"] == L.schema(L.types_du(PLAYBOOK))
 
@@ -256,7 +257,7 @@ def test_fournisseur_anthropic_natif(serveur, monkeypatch):
     serveur["reponses"].append((200, {}, {"content": [{"type": "text", "text": "ok"},
                                                       {"type": "tool_use", "name": "sortie", "input": sortie()}]}))
     modele, appel = L.fournisseur()
-    assert modele == "anthropic/claude-haiku-5-5"
+    assert modele == {"fournisseur": "anthropic", "modele": "claude-haiku-5-5"}
     assert L.extraire(PLAYBOOK, EVENEMENT, appel) == sortie()
     chemin, entetes, corps = serveur["requetes"][-1]
     assert chemin == "/v1/messages" and entetes["x-api-key"] == "cle-test"
@@ -268,3 +269,24 @@ def test_erreur_http_du_fournisseur_remontee(serveur, monkeypatch):
     serveur["reponses"].append((402, {}, {"error": {"message": "credits depleted"}}))
     with pytest.raises(L.ErreurFournisseur, match="HTTP 402"):
         L.openai("m", "s", "t", ["panne"])
+
+
+@pytest.mark.parametrize("url, nom", [
+    ("https://api.groq.com/openai/v1", "groq"),
+    ("https://openrouter.ai/api/v1", "openrouter"),
+    ("https://ai-gateway.vercel.sh/v1", "ai-gateway"),
+    ("http://localhost:11434/v1", "localhost"),
+])
+def test_fournisseur_openai_nomme_par_son_hote_sans_doublon(monkeypatch, url, nom):
+    monkeypatch.setenv("MOTEUR_LLM", "openai")
+    monkeypatch.setenv("MOTEUR_BASE_URL", url)
+    monkeypatch.setenv("MOTEUR_MODELE", "openai/gpt-oss-120b")
+    assert L.fournisseur()[0] == {"fournisseur": nom, "modele": "openai/gpt-oss-120b"}
+
+
+def test_lot_recalcule_si_le_fournisseur_change(stock):
+    appel, appels = appel_factice([json.dumps(sortie())] * 4)
+    lot.executer(stock, SOURCE, appel, {POSTE})
+    lot.executer(stock, {**SOURCE, "fournisseur": "autre"}, appel, {POSTE})
+    out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
+    assert len(appels) == 4 and out["evenements"][0]["llm"]["fournisseur"] == "autre"

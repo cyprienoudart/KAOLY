@@ -5,6 +5,7 @@ import subprocess
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 CHAMPS = {"type": str, "urgence": int, "equipement": str, "demande": str, "brouillon": str, "action_preparee": str}
@@ -160,6 +161,14 @@ FOURNISSEURS = {"gemini": (gemini, "gemini-2.5-flash"), "claude-cli": (claude_cl
                 "openai": (openai, None), "anthropic": (anthropic, "claude-haiku-5-5")}
 
 
+def nom_fournisseur(nom):
+    if nom != "openai":
+        return nom
+    hote = urllib.parse.urlparse(_variable("MOTEUR_BASE_URL")).hostname or ""
+    parties = [p for p in hote.split(".") if p not in ("api", "www")]
+    return parties[0] if parties else hote
+
+
 def fournisseur():
     nom = os.environ.get("MOTEUR_LLM", "gemini")
     if nom not in FOURNISSEURS:
@@ -168,7 +177,8 @@ def fournisseur():
     modele = os.environ.get("MOTEUR_MODELE", defaut)
     if not modele:
         raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
-    return f"{nom}/{modele}", lambda systeme, texte, types: appel(modele, systeme, texte, types)
+    source = {"fournisseur": nom_fournisseur(nom), "modele": modele}
+    return source, lambda systeme, texte, types: appel(modele, systeme, texte, types)
 
 
 def extraire(playbook, evenement, appel):
