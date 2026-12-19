@@ -51,3 +51,32 @@ export function lendemain(h: Horloge, mois: string[]): Horloge | null {
 
 /** DOM id of a reminder, from its unique id in rappels.json (an action can be reminded on several days). */
 export const cleRappel = (r: Pick<Rappel, "id">) => `rappel-${r.id}`;
+
+/** What holds the visible toast on screen: the pointer over it and the keyboard focus in it, tracked apart. */
+export interface Prise {
+  survol: boolean;
+  focus: boolean;
+}
+
+export type GestePrise = "survol" | "sortie" | "focus" | "blur" | "vide";
+
+export const LIBRE: Prise = { survol: false, focus: false };
+
+/** Next hold after a gesture; "vide" (the last toast left) releases everything. */
+export function prendre(p: Prise, g: GestePrise): Prise {
+  switch (g) {
+    case "survol":
+      return { ...p, survol: true };
+    case "sortie":
+      return { ...p, survol: false };
+    case "focus":
+      return { ...p, focus: true };
+    case "blur":
+      return { ...p, focus: false };
+    case "vide":
+      return LIBRE;
+  }
+}
+
+/** The toast stays while the pointer or the focus is on it, and closes by itself only when neither is. */
+export const retenu = (p: Prise) => p.survol || p.focus;

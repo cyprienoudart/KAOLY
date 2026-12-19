@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { cleRappel, debut, declenches, lendemain, nouveaux, rappelsDuMois, type Horloge } from "@/lib/rappels";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { cleRappel, debut, declenches, lendemain, LIBRE, nouveaux, prendre, rappelsDuMois, retenu, type GestePrise, type Horloge, type Prise } from "@/lib/rappels";
 import { dateFr, euros, jourFr, LIBELLE_TYPE, moisFr, nombre } from "@/lib/format";
 import type { Rappel, Rappels as DonneesRappels } from "@/lib/types";
 
@@ -29,7 +29,9 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
     return nouveaux(rappelsDuMois(donnees.rappels, h.mois), null, h.jour);
   });
   const [lecture, setLecture] = useState(true);
-  const [retenu, setRetenu] = useState(false);
+  const [prise, setPrise] = useState<Prise>(LIBRE);
+  const geste = (g: GestePrise) => setPrise((p) => prendre(p, g));
+  const tenu = retenu(prise);
   const boutonLecture = useRef<HTMLButtonElement>(null);
   const toast = useRef<HTMLDivElement>(null);
 
@@ -53,19 +55,30 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
     return () => clearTimeout(t);
   }, [lecture, file.length, horloge, mois, donnees.rappels]);
 
-  // A toast closes by itself, unless the pointer or the keyboard is on it.
+  // A toast closes by itself, unless the pointer or the keyboard focus is on it.
   useEffect(() => {
-    if (file.length === 0 || retenu) return;
+    if (file.length === 0 || tenu) return;
     const t = setTimeout(() => setFile((f) => f.slice(1)), DUREE_MS);
     return () => clearTimeout(t);
-  }, [file, retenu]);
+  }, [file, tenu]);
 
-  function fermer() {
-    // Focus would fall on <body> when the last toast leaves: hand it back to the clock.
-    if (file.length === 1 && toast.current?.contains(document.activeElement)) boutonLecture.current?.focus();
-    if (file.length === 1) setRetenu(false);
+  const fermer = useCallback(() => {
+    // Focus inside the toast would fall on <body> when it leaves: hand it back to the clock.
+    if (toast.current?.contains(document.activeElement)) boutonLecture.current?.focus();
+    if (file.length === 1) setPrise(LIBRE);
     setFile((f) => f.slice(1));
-  }
+  }, [file.length]);
+
+  // Escape closes the visible toast wherever the focus is; the listener lives only while a toast is shown.
+  const visible = file.length > 0;
+  useEffect(() => {
+    if (!visible) return;
+    const echap = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) fermer();
+    };
+    document.addEventListener("keydown", echap);
+    return () => document.removeEventListener("keydown", echap);
+  }, [visible, fermer]);
 
   function ouvrir(r: Rappel) {
     setLecture(false);
@@ -81,7 +94,6 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
     const h = { mois: m, jour: debut([m]).jour };
     setHorloge(h);
     setFile(nouveaux(rappelsDuMois(donnees.rappels, m), null, h.jour));
-    setRetenu(false);
   }
 
   const courant = file[0];
@@ -125,14 +137,11 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        onMouseEnter={() => setRetenu(true)}
-        onMouseLeave={() => setRetenu(false)}
-        onFocus={() => setRetenu(true)}
+        onMouseEnter={() => geste("survol")}
+        onMouseLeave={() => geste("sortie")}
+        onFocus={() => geste("focus")}
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget)) setRetenu(false);
-        }}
-        onKeyDown={(e) => {
-          if (e.key === "Escape" && courant) fermer();
+          if (!e.currentTarget.contains(e.relatedTarget)) geste("blur");
         }}
         className="fixed bottom-4 right-4 z-40 w-[min(24rem,calc(100vw-2rem))]"
       >

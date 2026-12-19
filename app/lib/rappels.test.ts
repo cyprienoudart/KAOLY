@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleRappel, debut, declenches, joursDuMois, lendemain, nouveaux, rappelsDuMois } from "./rappels.ts";
+import { cleRappel, debut, declenches, joursDuMois, lendemain, LIBRE, nouveaux, prendre, rappelsDuMois, retenu, type GestePrise } from "./rappels.ts";
 import type { Rappel } from "./types.ts";
 
 const rappel = (action: string, date: string, euros_attendus: number) =>
@@ -44,4 +44,13 @@ test("the clock runs day by day across months and stops after the last day", () 
 
 test("the DOM id follows the unique reminder id, so two days of the same action differ", () => {
   assert.notEqual(cleRappel(rappel("BON-A", "2025-01-10", 1)), cleRappel(rappel("BON-A", "2025-02-10", 1)));
+});
+
+test("the toast is held while the pointer or the focus is on it, released only when neither is", () => {
+  const suite = (...g: GestePrise[]) => g.reduce(prendre, LIBRE);
+  assert.equal(retenu(LIBRE), false);
+  assert.equal(retenu(suite("focus", "survol", "sortie")), true, "pointer leaves, keyboard focus still inside");
+  assert.equal(retenu(suite("survol", "focus", "blur")), true, "focus leaves, pointer still over it");
+  assert.equal(retenu(suite("focus", "survol", "sortie", "blur")), false);
+  assert.equal(retenu(suite("focus", "survol", "vide")), false, "the last toast left");
 });
