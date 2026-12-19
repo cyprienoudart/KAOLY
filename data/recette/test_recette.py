@@ -310,3 +310,89 @@ def test_equipes_somme_les_actions(file):
         assert e["nb_actions"] == len(e["actions"])
         assert e["montant"] == pytest.approx(sum(acts[i]["montant"] for i in e["actions"]), abs=0.01)
         assert all(acts[i]["poste"] == e["poste"] for i in e["actions"])
+
+
+# ---------------------------------------------------------------- rappels.json
+
+import rappels as RP  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def rappels(file):
+    X, _, ctx = file
+    return X, RP.rappels(X, ctx["taux"])
+
+
+def test_rappel_bon_a_j35_seulement_sans_facture():
+    cloture = 42
+    d = date(2025, 3, 3)
+    v = dict(site="Paris", id="INT-T", client="C", statut="terminee", attendu=200.0, date=d, contrat_client=None,
+             rapport="papier", connu_le=d)
+    X = dict(visites=[v], facts=[], cond=dict(cloture_jours=cloture))
+    j = d + timedelta(days=cloture - RP.PREAVIS_BON)
+    assert RP.bons_oublies(X, d, d + timedelta(days=60)) == [(j, v)]
+    assert RP.bons_oublies(X, j + timedelta(days=1), d + timedelta(days=60)) == []
+    facture = dict(site="Paris", numero="F1", ref="INT-T", client="C", nature="intervention",
+                   date=j - timedelta(days=1))
+    assert RP.bons_oublies(dict(X, facts=[facture]), d, d + timedelta(days=60)) == []
+    tard = dict(v, site="Lyon", connu_le=j + timedelta(days=1))        # slip typed after J+35: unknown that day
+    assert RP.bons_oublies(dict(X, visites=[tard]), d, d + timedelta(days=60)) == []
+
+
+def test_rappel_relance_a_j31_seulement_sans_relance():
+    ech = date(2025, 6, 1)
+    j = ech + timedelta(days=D.SEUIL_RELANCE + 1)
+    f = _facture(numero="A", date=date(2025, 5, 1), echeance=ech, ref=None)
+    X = dict(visites=[], facts=[f, _facture(numero="B", date=date(2025, 5, 1), echeance=ech, relances=1.0, ref=None),
+                                _facture(numero="C", date=date(2025, 5, 1), echeance=ech, reglement=j - timedelta(days=1), ref=None)])
+    assert RP.relances_oubliees(X, ech, ech + timedelta(days=90)) == [(j, f)]
+    assert RP.relances_oubliees(X, ech, j - timedelta(days=1)) == []
+
+
+def test_rappel_contrat_a_j30_seulement_sans_proposition():
+    c = dict(id="CT-IDF-9999", reconduction="expresse", debut=date(2024, 7, 1), fin=None)
+    t = date(2025, 6, 30)
+    j = t - timedelta(days=RP.PREAVIS_REN)
+    X = dict(ctrs=[c], mails=[])
+    assert RP.renouvellements_oublies(X, date(2025, 1, 1), date(2025, 12, 31)) == [(j, c, t)]
+    mail = dict(date=(t - timedelta(days=100)).isoformat() + "T09:00", objet="Proposition de renouvellement",
+                corps="Contrat CT-IDF-9999")
+    assert RP.renouvellements_oublies(dict(X, mails=[mail]), date(2025, 1, 1), date(2025, 12, 31)) == []
+
+
+def test_rappels_coherents_avec_rejeu(file, rappels):
+    X, out = rappels
+    fins = RJ.fins_de_mois()
+    assert [m["date_rejeu"] for m in out["mois"]] == [d.isoformat() for d in fins]
+    assert out["periode"] == dict(debut=RJ.DEBUT.isoformat(), fin=fins[-1].isoformat())
+    assert out["seuils"]["cloture_jours"] == X["cond"]["cloture_jours"]
+    assert out["seuils"]["bon_jours_apres_intervention"] == X["cond"]["cloture_jours"] - RP.PREAVIS_BON
+    rj = RJ.rejouer(X, fins)
+    contrats = {(c["id"], t) for m in rj for c, t in m["ren"]}
+    for r, c, t in RP.renouvellements_oublies(X, *RP.periode()):
+        if t > fins[0]:      # a contract without proposal at J-30 had none at its J-90 month end either
+            assert (c["id"], t) in contrats
+    for x in out["rappels"][:40]:
+        assert x["mois"] == x["date"][:7] and x["equipe"] and x["poste"] and x["preuves"][0]["ligne"] > 1
+        if x["type"] == "bon":       # the very detector of the daily queue, run on the reminder's day
+            file_, _ = D.bons_a_facturer(X["visites"], X["facts"], X["cond"]["cloture_jours"],
+                                         date.fromisoformat(x["date"]))
+            assert x["action"] in {f"BON-{v['id']}" for v in file_}
+
+
+def test_rappels_bornes_par_mois(rappels):
+    _, out = rappels
+    par = {}
+    for x in out["rappels"]:
+        par.setdefault((x["mois"], x["type"]), []).append(x)
+    for m in out["mois"]:
+        for t, s in m["types"].items():
+            gardes = par.get((m["mois"], t), [])
+            assert len(gardes) == s["affiches"] == min(s["rappels"], RP.MAX_PAR_TYPE)
+    assert sum(t["rappels"] for t in out["totaux"].values()) > len(out["rappels"])
+
+
+def test_borner_garde_les_plus_gros():
+    xs = [dict(mois="2025-01", type="bon", euros_attendus=e, date="2025-01-0%d" % (i + 1), action=f"BON-{i}")
+          for i, e in enumerate([5, 50, 1, 30, 20, 40, 10])]
+    assert sorted(x["euros_attendus"] for x in RP.borner(xs, 3)) == [30, 40, 50]

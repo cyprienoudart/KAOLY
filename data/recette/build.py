@@ -18,6 +18,7 @@ import equipes as EQ  # noqa: E402
 import export  # noqa: E402
 import fuites as FU  # noqa: E402
 import grille as G  # noqa: E402
+import rappels as RP  # noqa: E402
 import rejeu as RJ  # noqa: E402
 import tresorerie as T  # noqa: E402
 from chiffrage import Couverture  # noqa: E402
@@ -129,6 +130,7 @@ def main():
     ecrire("fuites.json", FU.fuites(X, ctx))
     ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
     ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
+    ecrire("rappels.json", RP.rappels(X, ctx["taux"]))
     ecrire("grille.json", G.grille_json(X["cat"]))
     ecrire("clients.json", clients_json(X))
     ecrire("meta.json", dict(
