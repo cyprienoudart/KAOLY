@@ -1,14 +1,22 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
-import type { Action, ClientIndex, Fuites, Grille, Meta, Rejeu, Tresorerie } from "./types";
+import type { Action, ClientIndex, Croissance, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
 
-// Repo layout: app/ (this Next project) next to data/out/recette/ (the data contract).
+// Repo layout: app/ (this Next project) next to data/out/ (the data contract).
 export const REPO_ROOT = path.join(process.cwd(), "..");
 export const DATA_DIR = path.join(REPO_ROOT, "data", "out", "recette");
 
+interface Source {
+  dossier: string;
+  commande: string;
+}
+
+const RECETTE: Source = { dossier: DATA_DIR, commande: "python3 data/recette/build.py" };
+const MOTEUR: Source = { dossier: path.join(REPO_ROOT, "data", "out", "moteur"), commande: "python3 data/moteur/build.py" };
+
 export class DonneesAbsentes extends Error {
-  constructor(public fichier: string) {
-    super(`Fichier de données absent : data/out/recette/${fichier}. Lancer : python3 data/recette/build.py`);
+  constructor(public fichier: string, commande: string) {
+    super(`Fichier de données absent : ${fichier}. Lancer : ${commande}`);
   }
 }
 
@@ -16,13 +24,13 @@ export class DonneesAbsentes extends Error {
 // agent regenerates them while the dev server runs).
 const memo = new Map<string, { mtime: number; valeur: unknown }>();
 
-async function lire<T>(fichier: string): Promise<T> {
-  const chemin = path.join(DATA_DIR, fichier);
+async function lire<T>(source: Source, fichier: string): Promise<T> {
+  const chemin = path.join(source.dossier, fichier);
   let mtime: number;
   try {
     mtime = (await stat(chemin)).mtimeMs;
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code === "ENOENT") throw new DonneesAbsentes(fichier);
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") throw new DonneesAbsentes(path.relative(REPO_ROOT, chemin), source.commande);
     throw e;
   }
   const deja = memo.get(chemin);
@@ -32,13 +40,16 @@ async function lire<T>(fichier: string): Promise<T> {
   return valeur;
 }
 
-export const lireMeta = () => lire<Meta>("meta.json");
-export const lireActions = () => lire<Action[]>("actions.json");
-export const lireFuites = () => lire<Fuites>("fuites.json");
-export const lireTresorerie = () => lire<Tresorerie>("tresorerie.json");
-export const lireGrille = () => lire<Grille>("grille.json");
-export const lireClients = () => lire<ClientIndex[]>("clients.json");
-export const lireRejeu = () => lire<Rejeu>("rejeu.json");
+export const lireMeta = () => lire<Meta>(RECETTE, "meta.json");
+export const lireActions = () => lire<Action[]>(RECETTE, "actions.json");
+export const lireFuites = () => lire<Fuites>(RECETTE, "fuites.json");
+export const lireTresorerie = () => lire<Tresorerie>(RECETTE, "tresorerie.json");
+export const lireGrille = () => lire<Grille>(RECETTE, "grille.json");
+export const lireClients = () => lire<ClientIndex[]>(RECETTE, "clients.json");
+export const lireRejeu = () => lire<Rejeu>(RECETTE, "rejeu.json");
+export const lirePlaybook = () => lire<Playbook>(MOTEUR, "playbook.json");
+export const lireRattrapage = () => lire<Rattrapage>(MOTEUR, "rattrapage.json");
+export const lireCroissance = () => lire<Croissance>(MOTEUR, "croissance.json");
 
 export async function lireAction(id: string): Promise<Action | undefined> {
   const actions = await lireActions();
