@@ -120,6 +120,7 @@ def test_le_prompt_n_existe_qu_une_fois(moteur):
     assert rattrapage["prompt_hash"] == hashlib.sha256(publie["prompt_systeme"].encode()).hexdigest()[:16]
     for t in publie["types"]:
         assert t["id"] in publie["prompt_systeme"]
+    assert rattrapage["date_reference"] in publie["prompt_systeme"]
 
 
 def test_stock_sans_reponse_dans_la_fenetre(moteur):

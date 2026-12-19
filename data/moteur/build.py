@@ -44,7 +44,7 @@ def playbook_publie(pb, salaries):
                       f"{postes[t['id']]['Lyon']} (Lyon)" for t in pb["types"])
     prompt = "\n".join(pb["prompt"]).format(
         entreprise=pb["entreprise"], effectif=len(salaries.actifs()), site_paris=pb["sites"]["Paris"],
-        site_lyon=pb["sites"]["Lyon"], omis=", ".join(pb["postes_omis"]), organisation=organisation, types=types,
+        site_lyon=pb["sites"]["Lyon"], date_reference=E.REF.date().isoformat(), omis=", ".join(pb["postes_omis"]), organisation=organisation, types=types,
         sortie=json.dumps(dict.fromkeys(pb["sortie"], "…"), ensure_ascii=False))
     return dict(
         version=pb["version"], prompt_systeme=prompt, sortie=pb["sortie"],

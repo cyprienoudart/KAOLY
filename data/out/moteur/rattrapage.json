@@ -1,9 +1,9 @@
 {
- "genere_le": "2026-12-19T14:26:55",
+ "genere_le": "2026-12-19T14:34:31",
  "date_reference": "2026-12-01",
  "commande": "python3 data/moteur/build.py",
  "modele": null,
- "prompt_hash": "1929fdae4a628307",
+ "prompt_hash": "04b20cc08562f8e1",
  "fenetre_jours": 30,
  "volumes": {
   "evenements": 111686,
