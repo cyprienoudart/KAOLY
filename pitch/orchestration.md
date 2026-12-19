@@ -1,69 +1,102 @@
 # AI orchestration — Recette (Brévane 2.0)
 
-Two diagrams: how the **product** turns Brévane's raw exports into human-validated actions, and how the **team** built it with AI agents. No prompts, only roles and checks.
+Two diagrams: how the **product** turns Brévane's raw exports into human-validated actions, and how the **team** built it with AI agents. No prompts, only roles and checks. Solid boxes run on `main` today; dashed boxes marked *in progress* are on an open branch or PR and are not live yet.
 
 ## 1. Product: from raw files to a validated action
 
 ```mermaid
 flowchart LR
-    RAW["data/raw/<br/>15 Brévane exports<br/>Sage, EBP, Sellsy, interventions,<br/>contracts, parts, e-mails"]
-    subgraph PY["Deterministic Python pipeline (data/recette, stdlib, 22 tests)"]
-        LOAD["charge.py<br/>Paris + Lyon formats,<br/>client & duplicate matching"]
-        DET["detecteurs.py<br/>R-BON unbilled visits<br/>R-REL overdue invoices<br/>R-CTX disputes > 180 d<br/>R-REN expiring contracts"]
-        VAL["euros_attendus<br/>gain caused by the action,<br/>rates measured in history"]
-        REP["rejeu.py<br/>same detectors replayed<br/>month by month since Dec 2024"]
+    RAW["data/raw/<br/>Paris exports (Sage, Sellsy)<br/>Lyon exports (EBP, Excel)<br/>rate card, contract terms, interviews"]
+
+    subgraph PY["Deterministic Python (data/recette, stdlib, pytest)"]
+        LOAD["charge.py: one clean layer<br/>schema check, duplicates dropped,<br/>customer ids merged → qualite.json"]
+        PRICE["grille.py + chiffrage.py<br/>2026 rate card and contract terms<br/>parsed from the data room"]
+        DET["detecteurs.py<br/>R-BON unbilled visits · R-REL overdue<br/>R-CTX disputes · R-REN renewals<br/>R-DEV quotes · R-GAR warranties"]
+        ACT["actions.py → actions.json<br/>each action + file/line proof"]
+        ROUTE["equipes.py → equipes.json<br/>each action routed to the real<br/>team and job that handles it"]
+        BRIEF["brief.py → brief.json<br/>CEO: at most 3 decisions,<br/>sorted by stake"]
+        HIST["fuites · tresorerie · rejeu · rappels<br/>measured history, cash projection,<br/>month-by-month replay, dated reminders"]
     end
-    OUT["data/out/recette/*.json<br/>actions + line-level proof,<br/>findings, replay, meta (sources)"]
-    subgraph APP["Next.js on Vercel (app/, 19 tests)"]
-        UI["Ce matin · File · Preuve<br/>Rejeu · Journal"]
+
+    subgraph ENG["Catch-up engine (data/moteur)"]
+        STOCK["mail / Teams / call ingestion,<br/>playbook.json → rattrapage.json<br/>(in progress, PR #16)"]
+        LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply"]
+        VERIF["verificateur.py<br/>every number, id, date, time and job<br/>in the draft must exist in the facts"]
+    end
+
+    subgraph APP["Next.js on Vercel (app/)"]
+        UI["Ce matin · File du jour · Action (proof)<br/>Rejeu · Journal"]
         TER["Terrain (375 px)<br/>browser speech-to-text fr-FR"]
-        LLM["LLM via Vercel AI Gateway<br/>claude-haiku-5.5<br/>ONLY splits the dictated text<br/>into client / parts / duration"]
-        PRICE["Deterministic pricing<br/>grid 2026 + contract,<br/>bounds from history"]
+        DIC["/api/dictee: LLM (lib/llm.ts) only splits<br/>the dictation into client / parts / duration;<br/>amount priced by code"]
+        LIVE["/rattrapage + /api/moteur<br/>same LLM + same check, in TypeScript<br/>(needs the engine stock)"]
+        EXP["/api/export<br/>Sage / EBP import file"]
+        RD["Bras droit view per job,<br/>CEO briefing, reminder pop-ups<br/>(in progress)"]
     end
-    HUM["Human decision<br/>Valider / Écarter (reason)<br/>injonction / perte"]
-    LOG["Append-only journal<br/>Upstash Redis,<br/>SHA-256 hash chain,<br/>integrity check"]
-    RAW --> LOAD --> DET --> VAL --> OUT
-    DET --> REP --> OUT
-    OUT --> UI --> HUM --> LOG
-    TER --> LLM --> PRICE --> HUM
+
+    HUM["Human decision<br/>Valider / Écarter with reason"]
+    LOG["Append-only journal<br/>Upstash Redis, SHA-256 hash chain,<br/>integrity check (/api/journal/verifier)"]
+
+    RAW --> LOAD --> DET --> ACT --> ROUTE --> BRIEF
+    PRICE --> DET
+    LOAD --> HIST
+    ACT --> UI --> HUM --> LOG
+    HIST --> UI
+    TER --> DIC --> HUM
+    UI --> EXP --> LOG
+    RAW -.-> STOCK -.-> LOT --> VERIF -.-> LIVE -.-> HUM
+    ROUTE -.-> RD
+    BRIEF -.-> RD
+    RD -.-> HUM
+
+    classDef encours stroke-dasharray: 5 5,stroke:#888,color:#555
+    class STOCK,LIVE,RD encours
 ```
 
-Rules that hold everywhere: no LLM ever computes an amount; every amount links back to the source file and line; measured (M) and estimated (E) figures are labelled; "encaissé" is simulated in the demo and says so.
+Rules that hold everywhere: no LLM ever computes an amount (every euro comes from Python or TypeScript code reading `data/out/`); every amount links back to its source file and line; an LLM output is shown only after the code check passes, and the provider and model are shown next to it; nothing is sent to a customer without a human click.
 
 ## 2. Build: how the team and the agents worked
 
 ```mermaid
 flowchart TD
-    subgraph PM["Method tooling (10:00–10:20, not product code)"]
-        CU["ClickUp: one task = one branch = one PR<br/>journal markers, checklists"]
-        GARDE["git hooks: no secrets, no force,<br/>one heavy build per machine"]
-    end
-    subgraph R["Research 10:30–12:00 (Amar + Claude Opus 5.5 director)"]
-        A1["Forensics agents x2<br/>numbers re-computed from raw CSV"]
+    subgraph R["Research (Amar + Claude Opus 5.5 as director)"]
+        A1["Forensics agents<br/>figures re-computed from raw CSV"]
         A2["Field-ops agent<br/>interviews vs data"]
-        A3["Business ideas · CTO · UX agents"]
-        A4["Simulated investor committee<br/>5 public profiles, 10 concepts scored"]
+        A3["Business, CTO and UX agents<br/>+ simulated investor committee"]
         QA1["QA numbers agent<br/>reconciles conflicting figures"]
         A1 --> QA1
         A2 --> QA1
-        A3 --> A4
-        QA1 --> A4
+        A3 --> QA1
     end
-    DEC["Human choice (Amar, multiple choice):<br/>Recette, first hand of Cyprien's 'bras droit'"]
-    subgraph B["Build 12:00–13:30 (parallel)"]
-        D["Data agent<br/>Python pipeline + tests"]
-        F["App agent<br/>Next.js + API routes + tests"]
-        CTR["JSON contract<br/>data/out/recette"]
+    DEC["Human choice (pilot Cyprien, Amar):<br/>Recette, first module of the 'bras droit'"]
+
+    subgraph ORG["Orchestration"]
+        CU["ClickUp: tasks, checklists,<br/>journal markers ([START] … [RESULT])"]
+        MASTER["Master thread (T3)<br/>launches sessions, relays<br/>questions to the pilot, never codes"]
+        S1["Session = one task = one thread<br/>= one worktree = one branch = one PR"]
+        SUB["Sub-agents via delegate_task<br/>Sonnet: code and reviews<br/>Gemini: research, large docs<br/>Opus: hard problems"]
+        CU --> MASTER --> S1 --> SUB
+    end
+
+    subgraph BUILD["Parallel build against a JSON contract"]
+        D["data/ sessions<br/>Python rules + pytest"]
+        CTR["data/out/*.json<br/>shared contract"]
+        F["app/ sessions<br/>Next.js pages, API routes, tests"]
         D --> CTR --> F
     end
-    RT["Red-team QA agent<br/>15 actions traced to raw lines,<br/>found 1 blocker + 6 majors"]
-    FIX["Root-cause fixes,<br/>each locked by a failing-then-passing test"]
-    VER["Verifier agent<br/>PR vs task acceptance criteria"]
-    DEP["Vercel preview -> production<br/>public URL, checked logged-out"]
-    PM --> R --> DEC --> B --> RT --> FIX --> VER --> DEP
-    FIX -. re-run .-> RT
+
+    subgraph CHECK["Verification loop"]
+        GARDE["garde.sh hook<br/>no force push, no secrets,<br/>one heavy build per machine"]
+        CI["CI checks.sh on every PR<br/>secrets + gitleaks, pytest,<br/>data/out rebuilt from code,<br/>lint, tests, next build"]
+        RT["Red-team QA agent<br/>actions traced to raw lines"]
+        VER["Verifier agent<br/>PR vs the task's 'done when'"]
+    end
+
+    SHIP["finir.sh: squash merge on green checks<br/>→ Vercel production → ClickUp complete"]
+
+    R --> DEC --> ORG --> BUILD --> CHECK --> SHIP
+    RT -. root-cause fix + regression test .-> BUILD
 ```
 
-- **Models & roles:** Claude Opus 5.5 orchestrates and writes code through specialised sub-agents (data, app, QA, verifier); Claude Haiku 5.5 (AI Gateway) only structures the technician's dictation at runtime; all money maths is deterministic Python/TypeScript.
-- **Parallelism:** research agents ran side by side, then the data and app agents built in parallel against a frozen JSON contract; Cyprien and Amar each ran their own sessions on separate ClickUp tasks and branches.
-- **Verification:** every figure is reproduced by `python3 data/recette/build.py`; a red-team agent tried to break numbers, API and replay (future-data leak, injected amounts) before shipping.
+- **Models & roles:** Claude Opus 5.5 directs each session and writes code, delegating to cheaper sub-agents (Sonnet for routine code and reviews, Gemini for research and large documents). At runtime one interface (`app/lib/llm.ts`, `data/moteur/llm.py`; Gemini 2.5 Flash by default, provider and model set by environment) only reads text: it splits the technician's dictation and drafts catch-up replies. All money maths is deterministic code.
+- **Parallelism:** Cyprien and Amar each run several sessions at once, one ClickUp task per session, coordinated by a single master thread; data and app sessions build in parallel against the `data/out/` JSON contract; locks (`prendre.sh`, `garde.sh`) keep two sessions off the same task or the same heavy build.
+- **Verification:** every figure is rebuilt by `python3 data/recette/build.py` and CI fails if `data/out/` differs from what the code produces; LLM drafts go through a code check that rejects any number, id, date or job absent from the facts; a red-team agent traced actions back to raw lines, and each bug it found was fixed at the root with a test that fails without the fix.
