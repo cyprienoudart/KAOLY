@@ -3,7 +3,9 @@ import type { Metadata, Viewport } from "next";
 import "@fontsource-variable/archivo/wdth.css";
 import Link from "next/link";
 import { Frimas } from "@/components/Frimas";
-import { BandeauJournal, RegistreProvider } from "@/components/Registre";
+import { BarreBas } from "@/components/BarreBas";
+import { NavPrincipale } from "@/components/MenuPlus";
+import { PastilleJournal, RegistreProvider } from "@/components/Registre";
 import { DonneesAbsentes, lireMeta } from "@/lib/data";
 import { dateFr } from "@/lib/format";
 import type { Meta } from "@/lib/types";
@@ -26,23 +28,15 @@ async function metaOuAbsence(): Promise<{ meta: Meta } | { absence: string }> {
   }
 }
 
-function Provenance({ meta }: { meta: Meta }) {
-  const [jour, heure] = meta.genere_le.split("T");
+/** Discreet footer: one link to where the figures come from (the full provenance lives on /preuves#sources). */
+function Provenance() {
   return (
-    <footer className="border-t border-encre/20 bg-papier text-xs text-gris">
-      <details className="mx-auto max-w-[1360px] px-4 py-3">
-        <summary className="cursor-pointer">
-          Chiffres calculés le {dateFr(jour)} à {heure.slice(0, 5)} par <code className="chiffre">{meta.commande}</code>, à partir de{" "}
-          {meta.sources.length} fichiers bruts de Brévane, sans saisie manuelle. Voir les sources.
-        </summary>
-        <ul className="chiffre mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-          {meta.sources.map((s) => (
-            <li key={s.fichier}>
-              {s.fichier} · {s.lignes.toLocaleString("fr-FR")} lignes
-            </li>
-          ))}
-        </ul>
-      </details>
+    <footer className="bg-papier text-sm text-gris">
+      <div className="mx-auto max-w-[1360px] px-4 py-4">
+        <Link href="/preuves#sources" className="underline decoration-filet underline-offset-4 hover:text-encre">
+          D’où viennent ces chiffres ?
+        </Link>
+      </div>
     </footer>
   );
 }
@@ -59,23 +53,18 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <Link href="/" className="font-titre text-[1.35rem] font-extrabold uppercase">
                 Recette
               </Link>
-              <nav className="flex flex-wrap gap-x-6 gap-y-1 font-semibold text-gris">
-                <Link href="/" className="hover:text-encre">Ce matin</Link>
-                <Link href="/bras-droit" className="hover:text-encre">Bras droit</Link>
-                <Link href="/file" className="hover:text-encre">File du jour</Link>
-                <Link href="/rattrapage" className="hover:text-encre">Rattrapage</Link>
-                <Link href="/regles" className="hover:text-encre">Règles</Link>
-                <Link href="/croissance" className="hover:text-encre">Croissance</Link>
-                <Link href="/terrain" className="hover:text-encre">Terrain</Link>
-                <Link href="/rejeu" className="hover:text-encre">Rejeu</Link>
-                <Link href="/journal" className="hover:text-encre">Journal</Link>
-              </nav>
-              <span className="ml-auto text-sm font-semibold text-gris">{arrete}</span>
+              <NavPrincipale />
+              <span className="ml-auto flex items-center gap-3">
+                <PastilleJournal />
+                <span className="hidden text-sm font-semibold text-gris sm:inline">{arrete}</span>
+              </span>
             </div>
           </header>
-          <BandeauJournal />
           <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6">{children}</main>
-          {"meta" in donnees && <Provenance meta={donnees.meta} />}
+          <div className="pb-20 md:pb-0">
+            <Provenance />
+          </div>
+          <BarreBas />
           <Frimas />
         </RegistreProvider>
       </body>
