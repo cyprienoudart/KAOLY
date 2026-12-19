@@ -6,11 +6,16 @@ Ce fichier contient les règles de travail, et rien d'autre. **Aucun contexte, s
 
 ## Le projet
 
-- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/dc/2kxv4xn8-1192), pages « Projet » (sujet, liens, règles, rendu, notation), « Paliers » et « Cérémonie d'ouverture » (transcription), à lire en début de session. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (copié tel quel dans `data/raw/`, au commit c157182 ; on ne le modifie jamais, on le recopie). Rendu : 17h30, sur BuilderBase.
+- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/dc/2kxv4xn8-1192), pages « Projet » (sujet, liens, règles, rendu, notation), « Paliers » et « Cérémonie d'ouverture » (transcription), à lire en début de session et à relire dès qu'une information manque : ClickUp (Doc et tâches) est la seule source, GitHub ne porte que le code. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (copié tel quel dans `data/raw/`, au commit c157182 ; on ne le modifie jamais, on le recopie). Rendu : 17h30, sur BuilderBase.
 - **Stack** : `data/` en Python 3 (scripts qui lisent les exports Paris et Lyon et écrivent `data/out/`) ; `app/` en Next.js déployé sur Vercel (jamais de localhost au rendu) ; `pitch/` en HTML statique (deck, offre commerciale). Écran : 1440 px, puis 375 px.
 - **Arbre partagé** (plusieurs sessions, parfois plusieurs machines) : un seul build lourd à la fois par machine ; jamais d'installation de dépendances (`npm i`/`ci`…) sans le dire ; un fichier partagé s'écrit par fichier temporaire puis `rename` ; on ne tue jamais un processus par motif. Le hook `tools/git/garde.sh` refuse ces gestes : un refus se suit, il ne se contourne pas.
 - **Personnes** : Cyprien (`@cyprienoudart`), pilote ; Amar. Le pilote tranche. Rien ne suppose une seule personne.
 - **Langue** : échanges et ClickUp en français ; code, commits, PR et `README.md` en anglais.
+
+## Délégation
+
+- Tout sous-agent passe par `delegate_task`, provider `antigravity` (les crédits sont là), jamais par l'outil `Agent` natif, sauf le `verificateur`. Cette règle passe avant la répartition du `CLAUDE.md` global.
+- Modèle selon le besoin : `claude-sonnet-5-5` par défaut (code courant, modifications, relectures) ; `gemini-4-neon` pour la recherche, la lecture de gros documents et le web ; `claude-opus-5-5` ou `gemini-4-carbon` pour un problème difficile.
 
 ## Où est quoi
 
@@ -51,7 +56,7 @@ Une session est **un fil T3**, lancé par le bouton « Session », par master (`
 1. **Prendre** : `sh tools/clickup/prendre.sh suivante` (ou `<id>`) puis lire **la fiche entière** et son journal (résumé : les `[DECISION]`, les `[CHANGES]` et les 8 derniers commentaires ; `prendre.sh lire <id> --tout` pour le reste) ; renommer le fil `<n°> · <sujet court>` (`t3_thread_update`). Refus ou file vide : le dire dans le bloc de fin. Un vrai travail sans tâche : la trouver ou la créer avec l'accord de l'humain. **Un travail qui prolonge une tâche récente reprend cette tâche** (`changes requested`, ou nouvelles cases dans ses checklists) **et sa PR si elle est encore ouverte**, au lieu d'en créer une neuve.
 2. **Lire** les pages de la rubrique **Docs**. Vérifier qu'aucune session n'écrit les mêmes fichiers (`bash tools/git/tache.sh list`, tâches `in progress`) ; sinon `[BLOCKED]`, `blocked`, bloc de fin.
 3. **Démarrer** : `bash tools/git/tache.sh new <prenom>/<zone>-<sujet>`, `EnterWorktree`, `[START]`.
-4. **Travailler** dans la rubrique **Fichiers**, en cochant au fil de l'eau ; chaque décision devient un `[DECISION]`. Une recherche qui gonflerait le contexte plus qu'elle ne coûte (beaucoup de fichiers à parcourir pour une seule conclusion) peut partir dans un sous-agent `Explore` : c'est un conseil, pas une règle.
+4. **Travailler** dans la rubrique **Fichiers**, en cochant au fil de l'eau ; chaque décision devient un `[DECISION]`. Une recherche qui gonflerait le contexte plus qu'elle ne coûte (beaucoup de fichiers à parcourir pour une seule conclusion) peut partir dans un délégué (voir « Délégation ») : c'est un conseil, pas une règle.
 5. **Tester** sur le dernier commit, tout vert :
    - `data` : `python3 -m pytest data` s'il y a des tests, sinon le script relancé sur les vraies données ;
    - `app` : `cd app && npx tsc --noEmit && npm run lint && npm run build`, puis la page vue sur l'URL Vercel de prévisualisation ;
