@@ -6,7 +6,7 @@ Ce fichier contient les règles de travail, et rien d'autre. **Aucun contexte, s
 
 ## Le projet
 
-- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/f/1500930000003072/1500930000001817), pages « Projet » et « Paliers », à lire en début de session. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (cloné hors dépôt, jamais commité). Rendu : 17h30, sur BuilderBase.
+- **Contexte, paliers** : Doc ClickUp [KAOLY](https://app.clickup.com/90122122920/v/f/1500930000003072/1500930000001817), pages « Projet » et « Paliers », à lire en début de session. Sujet et données : https://github.com/abhinxx/kaoly-hackathon-2026 (copié tel quel dans `data/raw/`, au commit c157182 ; on ne le modifie jamais, on le recopie). Rendu : 17h30, sur BuilderBase.
 - **Stack** : `data/` en Python 3 (scripts qui lisent les exports Paris et Lyon et écrivent `data/out/`) ; `app/` en Next.js déployé sur Vercel (jamais de localhost au rendu) ; `pitch/` en HTML statique (deck, offre commerciale). Écran : 1440 px, puis 375 px.
 - **Arbre partagé** (plusieurs sessions, parfois plusieurs machines) : un seul build lourd à la fois par machine ; jamais d'installation de dépendances (`npm i`/`ci`…) sans le dire ; un fichier partagé s'écrit par fichier temporaire puis `rename` ; on ne tue jamais un processus par motif. Le hook `tools/git/garde.sh` refuse ces gestes : un refus se suit, il ne se contourne pas.
 - **Personnes** : Cyprien (`@cyprienoudart`), pilote ; Amar. Le pilote tranche. Rien ne suppose une seule personne.
@@ -15,7 +15,7 @@ Ce fichier contient les règles de travail, et rien d'autre. **Aucun contexte, s
 ## Où est quoi
 
 - **Tâches ClickUp** ([KAOLY](https://app.clickup.com/90122122920/v/f/1500930000003072/1500930000001817)) : tâches, décisions, résultats, **le journal du projet**. **Doc ClickUp** : les documents, jamais l'état des tâches. **GitHub** (`cyprienoudart/KAOLY`) : le code ; une branche et une PR par tâche ; `main` = la production.
-- Seuls `.md` vivants : `README.md`, `CLAUDE.md`, modèles, agents et skills de `.github/` et `.claude/`. On n'en ajoute aucun autre, sauf `pitch/orchestration.md` (livrable exigé par le jury). Le fil entre les outils est **l'id de la tâche** (`CU-<id>`) : commits, titre de PR, commentaires. Les ids ClickUp sont dans `tools/clickup/config.json`.
+- Seuls `.md` vivants : `README.md`, `CLAUDE.md`, modèles, agents et skills de `.github/` et `.claude/`. On n'en ajoute aucun autre, sauf `pitch/orchestration.md` (livrable exigé par le jury) et la copie du sujet dans `data/raw/`. Le fil entre les outils est **l'id de la tâche** (`CU-<id>`) : commits, titre de PR, commentaires. Les ids ClickUp sont dans `tools/clickup/config.json`.
 
 ## ClickUp
 

@@ -56,7 +56,7 @@ warn=""
 [ -n "${PR_TITLE:-}" ] && ! grep -qE 'CU-[a-z0-9]+' <<<"$PR_TITLE" && warn+="titre sans CU-<id>"$'\n'
 grep -qiE 'Co-Authored-By:\s*Claude|Claude-Session:|Generated with \[?Claude Code' \
   <<<"$(git log --format=%B "$BASE..HEAD")${PR_BODY:-}" && warn+="attribution à Claude dans un commit ou la PR"$'\n'
-md="$(git diff --name-only --diff-filter=A "$BASE...HEAD" | grep -E '\.md$' | grep -vE '^(README|CLAUDE)\.md$|^\.github/|^\.claude/' || true)"
+md="$(git diff --name-only --diff-filter=A "$BASE...HEAD" | grep -E '\.md$' | grep -vE '^(README|CLAUDE)\.md$|^\.github/|^\.claude/|^data/raw/' || true)"
 [ -n "$md" ] && warn+="documentation ajoutée au dépôt (elle va dans le Doc ClickUp) : $md"$'\n'
 [ -z "$warn" ] && row "[hygiène] id ClickUp, attribution, .md" ok || row "[hygiène] id ClickUp, attribution, .md" warn "$warn"
 
