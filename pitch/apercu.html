@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Weaver, overview</title><style>
+@page{size:A4;margin:14mm 14mm 12mm}
+*{box-sizing:border-box}
+body{margin:0;color:#0f172a;font:10.2pt/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;
+-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{max-width:182mm;margin:0 auto}
+.page{break-after:page}
+.page:last-child{break-after:auto}
+h1{font-size:25pt;line-height:1.05;margin:0 0 4px;letter-spacing:-.02em}
+h2{font-size:14pt;margin:14px 0 6px;letter-spacing:-.01em}
+h3{font-size:11pt;margin:0 0 4px}
+p{margin:0 0 7px}
+.mute{color:#5b6475}
+.kicker{font-size:8.5pt;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#6d28d9;margin:0 0 6px}
+.lead{font-size:11.5pt;color:#334155;margin:6px 0 12px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.tile{border:1px solid #e3e8ef;border-radius:8px;padding:8px 10px;background:#f8fafc}
+.tile b{display:block;font-size:16pt;line-height:1.1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.tile span{font-size:8.6pt;color:#475569;display:block;margin-top:3px}
+.bad b{color:#b91c1c}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.box{border:1px solid #e3e8ef;border-radius:8px;padding:10px 12px}
+.graphe{width:100%;height:auto;display:block;margin:4px 0}
+.graphe .lab{font-size:9.5px;font-weight:600;fill:#0f172a}
+.graphe .sm{font-size:8px;fill:#475569}
+.graphe .b{font-weight:700;fill:#0f172a}
+.legende{font-size:8pt;color:#475569;display:flex;gap:12px;flex-wrap:wrap;margin:2px 0 0}
+.legende i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.src{font-size:7.6pt;color:#64748b;margin:4px 0 0}
+.phases{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0}
+.phase{border-radius:8px;padding:10px 12px;border-top:4px solid var(--c);background:#f8fafc}
+.phase .num{font-size:8.5pt;font-weight:700;color:var(--c);text-transform:uppercase;letter-spacing:.08em}
+.phase b.big{display:block;font-size:14pt;margin:4px 0 2px;font-variant-numeric:tabular-nums}
+.phase ul{margin:6px 0 0;padding-left:16px;font-size:9pt}
+.rule{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:10px 0;border-radius:8px;overflow:hidden}
+.rule div{padding:10px 12px;color:#fff}
+.rule b{display:block;font-size:12.5pt}
+.rule span{font-size:8.8pt;opacity:.95}
+figure{margin:6px 0}
+figure img{width:100%;display:block;border:1px solid #e3e8ef;border-radius:6px}
+figcaption{font-size:8pt;color:#64748b;margin-top:3px}
+.offer{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
+.offer div{border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px;padding:8px 10px}
+.offer b{display:block;font-size:14pt;color:#15803d}
+.offer span{font-size:8.6pt;color:#334155}
+ul.tight{margin:4px 0 8px;padding-left:16px}
+ul.tight li{margin:2px 0}
+footer{font-size:7.6pt;color:#64748b;border-top:1px solid #e3e8ef;padding-top:5px;margin-top:10px}
+</style></head>
+<body><main>
+
+<section class="page">
+<p class="kicker">KAOLY · Overview · 2026-12-01</p>
+<h1>Weaver, the right hand of a cold-chain SME</h1>
+<p class="lead">Brévane Froid &amp; Cuisine services commercial refrigeration in Paris and Lyon and is under court
+safeguard. Weaver reads its own exports every morning and hands each person the next action worth money, with its
+amount, its proof and a one-click decision. No new software to learn, no hire, no investment above the court's
+10 k€ threshold.</p>
+
+<h2>The problem, measured in Brévane's own data</h2>
+<p>We read 20 raw files (321,449 records: invoices, interventions, contracts, mails, calls,
+Teams). Three beliefs of the management team do not survive the data.</p>
+<div class="tiles">
+<div class="tile bad"><b>613</b><span>Lyon visits completed and never billed: 129.9 k€ excl. VAT</span></div>
+<div class="tile bad"><b>90.8 %</b><span>of fixed-term contracts lost when nobody proposes a renewal</span></div>
+<div class="tile bad"><b>0.87 M€</b><span>1,009 invoices overdue by more than 90 days (incl. VAT)</span></div>
+<div class="tile bad"><b>0.0 %</b><span>of invoices still unpaid after 180 days were ever paid</span></div>
+</div>
+
+<div class="two">
+<div class="box">
+<h3>What actually moves money</h3>
+<svg viewBox="0 0 330 138" class="graphe"><text x="0" y="12" class="lab">Paris visits never billed</text><text x="144" y="27" class="sm" text-anchor="end">paper slips</text><rect x="150" y="18" width="10.8" height="10" rx="2" fill="#b91c1c"/><text x="164.8" y="27" class="sm b">8.3 %</text><text x="144" y="40" class="sm" text-anchor="end">field app</text><rect x="150" y="31" width="1.5" height="10" rx="2" fill="#15803d"/><text x="155.5" y="40" class="sm b">0.7 %</text><text x="0" y="58" class="lab">Fixed-term contracts lost at term</text><text x="144" y="73" class="sm" text-anchor="end">no proposal</text><rect x="150" y="64" width="118.0" height="10" rx="2" fill="#b91c1c"/><text x="272.0" y="73" class="sm b">90.8 %</text><text x="144" y="86" class="sm" text-anchor="end">with proposal</text><rect x="150" y="77" width="47.1" height="10" rx="2" fill="#15803d"/><text x="201.1" y="86" class="sm b">36.2 %</text><text x="0" y="104" class="lab">Overdue invoices paid within 6 months</text><text x="144" y="119" class="sm" text-anchor="end">not reminded</text><rect x="150" y="110" width="118.4" height="10" rx="2" fill="#b91c1c"/><text x="272.4" y="119" class="sm b">91.1 %</text><text x="144" y="132" class="sm" text-anchor="end">reminded</text><rect x="150" y="123" width="118.8" height="10" rx="2" fill="#15803d"/><text x="272.8" y="132" class="sm b">91.4 %</text></svg>
+<p class="mute" style="font-size:9pt">The field app closed the Paris billing leak; Lyon still writes paper slips.
+A renewal proposal saves a contract. A reminder letter, as sent today, changes nothing.</p>
+<p class="src">Source: data/out/recette/fuites.json, all measured.</p>
+</div>
+<div class="box">
+<h3>If Weaver had run since Dec 2024</h3>
+<p style="font-size:9pt">Each month, the same rules rebuild the queue on the data of that day. Visits it would have
+flagged and that were <b>never billed</b>, excl. VAT:</p>
+<svg viewBox="0 0 680 190" class="graphe"><rect x="6.0" y="96.9" width="24.2" height="71.1" rx="2" fill="#b91c1c"/><text x="18.1" y="184" class="sm" text-anchor="middle">Dec 24</text><rect x="34.2" y="57.7" width="24.2" height="110.3" rx="2" fill="#b91c1c"/><rect x="62.3" y="79.1" width="24.2" height="88.9" rx="2" fill="#b91c1c"/><rect x="90.5" y="57.9" width="24.2" height="110.1" rx="2" fill="#b91c1c"/><text x="102.6" y="184" class="sm" text-anchor="middle">Mar 25</text><rect x="118.7" y="61.2" width="24.2" height="106.8" rx="2" fill="#b91c1c"/><rect x="146.8" y="16.0" width="24.2" height="152.0" rx="2" fill="#b91c1c"/><text x="158.9" y="12.0" class="sm b" text-anchor="middle">30.6 k€</text><rect x="175.0" y="132.4" width="24.2" height="35.6" rx="2" fill="#b91c1c"/><text x="187.1" y="184" class="sm" text-anchor="middle">Jun 25</text><rect x="203.2" y="118.4" width="24.2" height="49.6" rx="2" fill="#b91c1c"/><rect x="231.3" y="122.9" width="24.2" height="45.1" rx="2" fill="#b91c1c"/><rect x="259.5" y="120.8" width="24.2" height="47.2" rx="2" fill="#b91c1c"/><text x="271.6" y="184" class="sm" text-anchor="middle">Sep 25</text><rect x="287.7" y="119.5" width="24.2" height="48.5" rx="2" fill="#b91c1c"/><rect x="315.8" y="137.7" width="24.2" height="30.3" rx="2" fill="#b91c1c"/><rect x="344.0" y="131.0" width="24.2" height="37.0" rx="2" fill="#b91c1c"/><text x="356.1" y="184" class="sm" text-anchor="middle">Dec 25</text><rect x="372.2" y="132.2" width="24.2" height="35.8" rx="2" fill="#b91c1c"/><rect x="400.3" y="141.5" width="24.2" height="26.5" rx="2" fill="#b91c1c"/><rect x="428.5" y="134.0" width="24.2" height="34.0" rx="2" fill="#b91c1c"/><text x="440.6" y="184" class="sm" text-anchor="middle">Mar 26</text><rect x="456.7" y="148.1" width="24.2" height="19.9" rx="2" fill="#b91c1c"/><rect x="484.8" y="121.5" width="24.2" height="46.5" rx="2" fill="#b91c1c"/><rect x="513.0" y="132.3" width="24.2" height="35.7" rx="2" fill="#b91c1c"/><text x="525.1" y="184" class="sm" text-anchor="middle">Jun 26</text><rect x="541.2" y="123.8" width="24.2" height="44.2" rx="2" fill="#b91c1c"/><rect x="569.3" y="128.7" width="24.2" height="39.3" rx="2" fill="#b91c1c"/><rect x="597.5" y="123.9" width="24.2" height="44.1" rx="2" fill="#b91c1c"/><text x="609.6" y="184" class="sm" text-anchor="middle">Sep 26</text><rect x="625.7" y="140.1" width="24.2" height="27.9" rx="2" fill="#b91c1c"/><rect x="653.8" y="87.5" width="24.2" height="80.5" rx="2" fill="#b91c1c"/><text x="665.9" y="184" class="sm" text-anchor="middle">Nov 26</text><text x="665.9" y="83.5" class="sm b" text-anchor="middle">16.2 k€</text><line x1="0" x2="680" y1="168" y2="168" stroke="#94a3b8"/></svg>
+<p style="font-size:9pt"><b>1,222</b> visits (274.8 k€)
+and <b>324</b> contracts never offered a renewal
+(440.9 k€ a year) over 24 months.</p>
+<p class="src">Source: data/out/recette/rejeu.json, measured.</p>
+</div>
+</div>
+
+<h2>Why dashboards did not fix it</h2>
+<p>Nobody at Brévane is paid to read a dashboard. The billing clerk needs the next bon to issue, the contracts
+manager the next renewal to send, the CEO the three decisions only she can sign. Weaver turns the data into that
+queue: 1,526 actions today (89 unbilled visits,
+356 invoices to chase, 72 renewals,
+112 quotes, 18 warranty claims,
+755 disputes), ranked by the euros the action itself brings.</p>
+<footer>Every figure is read from data/out, regenerated by <code>python3 data/recette/build.py</code> from Brévane's raw
+exports (generated 2026-12-19 11:21:45); this document by <code>python3 pitch/apercu.py</code>.
+Live app: see README.md.</footer>
+</section>
+
+<section class="page">
+<p class="kicker">What Weaver brings</p>
+<h2 style="margin-top:0">Three phases</h2>
+<div class="phases">
+<div class="phase" style="--c:#b91c1c"><span class="num">1 · Catch up</span>
+<b class="big">267.0 k€</b>
+<span class="mute" style="font-size:8.6pt">excl. VAT, visits billed on time had Weaver run since Dec 2024 (estimate)</span>
+<ul><li>Bill each visit before the 42-day cut-off (89 in today's queue), priced line by line from the contract grid: 613 Lyon visits were lost this way.</li>
+<li>Answer the 685 calls, mails and Teams messages left unanswered in
+30 days (138.1 k€ at stake): the AI drafts, a person sends.</li>
+<li>Claim the 155 warranty replacements never claimed
+(36.6 k€).</li></ul></div>
+<div class="phase" style="--c:#1d4ed8"><span class="num">2 · Lay the foundation</span>
+<b class="big">122 accounts merged</b>
+<span class="mute" style="font-size:8.6pt">one clean layer over Paris and Lyon exports</span>
+<ul><li>Two sites, two software stacks, one customer view; gaps flagged, never silently filled.</li>
+<li>Every action routed to the team and job that can close it.</li>
+<li>Every decision written to a tamper-evident journal: the administrator can audit it in one click.</li>
+<li>Paper replaced by a voice report on the phone for Lyon technicians.</li></ul></div>
+<div class="phase" style="--c:#15803d"><span class="num">3 · Grow</span>
+<b class="big">1.11 M€ a year</b>
+<span class="mute" style="font-size:8.6pt">expected revenue excl. VAT from maintenance contracts (estimate)</span>
+<ul><li>3,500 customers own 19,760 machines with no contract; at the measured
+31.1 % acceptance rate, Weaver drafts the right plan for each.</li>
+<li>Renewals proposed 90 days before term, not after the loss.</li>
+<li>Quotes sent within 7 days are accepted 36.9 %, against 22.1 % after 28 days.</li></ul></div>
+</div>
+
+<h2>The rule: code computes, AI drafts, a human signs</h2>
+<div class="rule">
+<div style="background:#1d4ed8"><b>Code computes</b><span>Every euro comes from deterministic Python rules and the
+price list, with the source file and line. No model ever computes money.</span></div>
+<div style="background:#6d28d9"><b>AI drafts</b><span>The model reads the mail or the dictation and prepares the
+reply, the bon or the offer. Code then rejects any number, id or date absent from the facts.</span></div>
+<div style="background:#15803d"><b>A human signs</b><span>Validate or dismiss with a reason. Each decision is
+chained by SHA-256 into a journal anyone can verify.</span></div>
+</div>
+
+<figure><img src="apercu-coulisses.png" alt="Weaver backstage page" style="max-height:80mm;object-fit:cover;object-position:top">
+<figcaption>Backstage (pitch/coulisses.html): the whole path from the raw exports to the person's decision, every
+figure read from data/out.</figcaption></figure>
+</section>
+
+<section class="page">
+<p class="kicker">Value for Brévane</p>
+<h2 style="margin-top:0">Cash first, paid on results</h2>
+<div class="two">
+<div>
+<p>If the queue of 2026-12-01 is worked in December, Weaver's estimated attributable cash from
+Jan 27 to Jun 27 is <b>78.9 k€</b> incl. VAT. Disputes over 180 days are
+not counted: history shows none is ever paid.</p>
+<svg viewBox="0 0 330 170" class="graphe"><rect x="6.0" y="82.0" width="43.0" height="57.7" fill="#1d4ed8"/><rect x="6.0" y="48.1" width="43.0" height="33.9" fill="#15803d"/><rect x="6.0" y="139.8" width="43.0" height="8.2" fill="#6d28d9"/><text x="27.5" y="44.1" class="sm b" text-anchor="middle">15.0 k€</text><text x="27.5" y="164" class="sm" text-anchor="middle">Jan 27</text><rect x="61.0" y="116.3" width="43.0" height="23.5" fill="#1d4ed8"/><rect x="61.0" y="42.6" width="43.0" height="73.7" fill="#15803d"/><rect x="61.0" y="41.0" width="43.0" height="1.6" fill="#6d28d9"/><text x="82.5" y="37.0" class="sm b" text-anchor="middle">17.8 k€</text><text x="82.5" y="164" class="sm" text-anchor="middle">Feb 27</text><rect x="116.0" y="126.7" width="43.0" height="13.1" fill="#1d4ed8"/><rect x="116.0" y="23.6" width="43.0" height="103.0" fill="#15803d"/><rect x="116.0" y="14.0" width="43.0" height="9.6" fill="#6d28d9"/><text x="137.5" y="10.0" class="sm b" text-anchor="middle">22.6 k€</text><text x="137.5" y="164" class="sm" text-anchor="middle">Mar 27</text><rect x="171.0" y="135.5" width="43.0" height="4.3" fill="#1d4ed8"/><rect x="171.0" y="72.9" width="43.0" height="62.6" fill="#15803d"/><rect x="171.0" y="70.7" width="43.0" height="2.1" fill="#6d28d9"/><text x="192.5" y="66.7" class="sm b" text-anchor="middle">12.4 k€</text><text x="192.5" y="164" class="sm" text-anchor="middle">Apr 27</text><rect x="226.0" y="137.3" width="43.0" height="2.4" fill="#1d4ed8"/><rect x="226.0" y="101.9" width="43.0" height="35.4" fill="#15803d"/><rect x="226.0" y="96.9" width="43.0" height="5.0" fill="#6d28d9"/><text x="247.5" y="92.9" class="sm b" text-anchor="middle">7.7 k€</text><text x="247.5" y="164" class="sm" text-anchor="middle">May 27</text><rect x="281.0" y="138.4" width="43.0" height="1.3" fill="#1d4ed8"/><rect x="281.0" y="121.2" width="43.0" height="17.2" fill="#15803d"/><rect x="281.0" y="121.2" width="43.0" height="0.0" fill="#6d28d9"/><text x="302.5" y="117.2" class="sm b" text-anchor="middle">3.3 k€</text><text x="302.5" y="164" class="sm" text-anchor="middle">Jun 27</text><line x1="0" x2="330" y1="139.8" y2="139.8" stroke="#94a3b8"/></svg><p class="legende"><span><i style="background:#1d4ed8"></i>unbilled visits billed</span><span><i style="background:#15803d"></i>contracts renewed</span><span><i style="background:#6d28d9"></i>smarter dunning</span></p>
+<p class="src">Source: data/out/recette/tresorerie.json, estimate from measured rates.</p>
+</div>
+<div>
+<div class="offer" style="grid-template-columns:1fr 1fr">
+<div><b>4,900 €</b><span>set-up, below the court's 10 k€ threshold</span></div>
+<div><b>390 €</b><span>per month from go-live</span></div>
+<div><b>4&nbsp;%</b><span>of cash collected only where it would not have come in
+without Weaver, capped at 1,000 €/month</span></div>
+<div><b>8 weeks</b><span>exit without cost if the targets are missed</span></div>
+</div>
+<p style="font-size:9pt">Nothing is invoiced beyond 9,900 € in total without the court
+administrator's written consent. Full offer: pitch/offre.html.</p>
+</div>
+</div>
+
+<h2>How AI built it, and how AI runs it</h2>
+<figure><img src="agent-built.png" alt="How AI built Weaver" style="max-height:58mm;object-fit:contain">
+<figcaption>Built: one orchestrator, parallel agent sessions, one task, one branch, one pull request, merged on
+green checks.</figcaption></figure>
+<figure><img src="agent-run.png" alt="How Weaver runs">
+<figcaption>Run: Brévane's exports, the rules, the AI drafts, the human decision.</figcaption></figure>
+
+<h2>Beyond Brévane</h2>
+<ul class="tight">
+<li>Every multi-site field-service SME (refrigeration, HVAC, lifts, fire safety) runs the same three exports:
+accounting, CRM, work orders. The rules and the proof model carry over.</li>
+<li>Weaver starts as the cash module and grows into a right hand for each manager: the next action, its amount,
+its proof, one click.</li>
+</ul>
+</section>
+
+</main></body></html>
