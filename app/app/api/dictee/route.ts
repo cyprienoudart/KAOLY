@@ -1,4 +1,3 @@
-import { generateText, Output } from "ai";
 import { z } from "zod";
 import {
   ajouterJours,
@@ -17,13 +16,11 @@ import { contratActifLe, controlerDateFenetre, controlerExtraction, eurosAttendu
 import { ajouter, ConflitChaine, redisOuNull } from "@/lib/journal";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { euros } from "@/lib/format";
+import { ErreurLlm, genererJson, modeleLlm } from "@/lib/llm";
 import type { Action } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
-
-// Fast Claude model through the Vercel AI Gateway. It only extracts; it never prices.
-const MODELE = "anthropic/claude-haiku-5.5";
 
 const extractionSchema = z.object({
   client: z.string().describe("Nom du client tel que dicté (enseigne + numéro éventuel), sans le corriger"),
@@ -60,21 +57,18 @@ export async function POST(req: Request) {
   const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
 
+  const modele = modeleLlm();
   let extraction: Extraction;
   try {
-    const { output } = await generateText({
-      model: MODELE,
-      output: Output.object({ schema: extractionSchema }),
-      instructions:
-        "Tu lis le compte rendu dicté d'un technicien frigoriste (Brévane Froid & Cuisine, Paris et Lyon). " +
+    extraction = await genererJson(
+      "Tu lis le compte rendu dicté d'un technicien frigoriste (Brévane Froid & Cuisine, Paris et Lyon). " +
         "Extrais uniquement ce qui est dit, sans rien inventer. Tu ne calcules aucun prix ni montant.",
-      prompt: parse.data.texte,
-    });
-    extraction = output;
+      parse.data.texte,
+      extractionSchema,
+    );
   } catch (e) {
-    // AI Gateway authenticates itself (AI_GATEWAY_API_KEY, or the per-request Vercel OIDC token):
-    // an auth failure surfaces here with the gateway's own message. No bon is created.
-    return Response.json({ erreur: `Extraction en échec (${MODELE}), aucun bon créé : ${(e as Error).message}` }, { status: 502 });
+    if (!(e instanceof ErreurLlm)) throw e;
+    return Response.json({ erreur: `Extraction en échec (${modele}), aucun bon créé : ${e.message}` }, { status: 502 });
   }
 
   const [grille, clients, actions, meta, bornes, contrats] = await Promise.all([
@@ -166,7 +160,7 @@ export async function POST(req: Request) {
         id,
         champs: {
           texte_dicte: parse.data.texte,
-          modele_extraction: MODELE,
+          modele_extraction: modele,
           client_dicte: extraction.client,
           client_rapproche: `${client.nom} (${client.id}), score ${rc.score.toFixed(2)}`,
           equipement: extraction.equipement,

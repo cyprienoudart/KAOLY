@@ -226,3 +226,93 @@ export interface Rejeu {
   };
   impact: ImpactRejeu[];
 }
+
+// Types of the engine contract data/out/moteur/*.json (written by data/moteur/build.py and lot.py).
+
+export interface TypePlaybook {
+  id: string;
+  description: string;
+  mots_cles: string[];
+  poste: Record<Site, string>;
+  equipe: Record<Site, string>;
+  a_preparer: string;
+}
+
+export interface PostePlaybook {
+  poste: string;
+  service: string;
+  site: string;
+  effectif: number;
+}
+
+export interface Playbook {
+  version: string;
+  prompt_systeme: string;
+  types: TypePlaybook[];
+  postes: PostePlaybook[];
+}
+
+export interface SortieLlm {
+  type: string;
+  urgence: number;
+  equipement: string;
+  demande: string;
+  brouillon: string;
+  action_preparee: string;
+}
+
+export interface Verification {
+  ok: boolean;
+  rejets: string[];
+}
+
+export interface Dossier {
+  contrat: Record<string, unknown> | null;
+  interventions: Record<string, unknown>[];
+  facture: Record<string, unknown> | null;
+  devis: Record<string, unknown> | null;
+  fil: Record<string, unknown>[];
+}
+
+export interface EvenementMoteur {
+  id: string;
+  source: "mail" | "teams" | "appel";
+  date: string;
+  site: Site;
+  fil: string | null;
+  client_id: string | null;
+  client_nom: string | null;
+  texte: string;
+  ids_cites: string[];
+  /** null for a pasted mail: no rule ran on it. */
+  type_regle: string | null;
+  poste: string;
+  equipe: string;
+  dossier: Dossier;
+  /** Computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
+  euros_en_jeu: number | null;
+  euros_detail: { formule: string; sources: { fichier: string; ligne: number }[] } | null;
+  /** Source line of the message itself; null for a pasted mail. */
+  preuve: { fichier: string; ligne: number } | null;
+  llm: SortieLlm | null;
+  verification: Verification | null;
+  pre_calcule: boolean;
+}
+
+export interface TotalPoste {
+  poste: string;
+  site: Site;
+  nb: number;
+  nb_chiffres: number;
+  euros_en_jeu: number;
+}
+
+export interface Rattrapage {
+  genere_le: string;
+  date_reference: string;
+  commande: string;
+  modele: string | null;
+  prompt_hash: string | null;
+  totaux: { par_poste: TotalPoste[]; par_type: { type_regle: string; nb: number; nb_chiffres: number; euros_en_jeu: number }[] };
+  evenements: EvenementMoteur[];
+}
