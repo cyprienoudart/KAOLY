@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+/* « Carnet à souches » palette */
+@theme {
+  --color-papier: #f6f3ec;
+  --color-encre: #1c2733;
+  --color-froid: #2f6f8f;
+  --color-vermillon: #c8402a;
+  --color-billet: #2e7d4f;
+  --color-jaune: #f3e7b3;
+  --color-filet: #d9d3c5;
+  --color-gris: #6b7280;
+  --font-titre: "Archivo Variable", "Arial Narrow", sans-serif;
+  --font-texte: "Atkinson Hyperlegible", Arial, sans-serif;
+  --font-chiffre: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-papier);
+  color: var(--color-encre);
+  font-family: var(--font-texte);
+}
+
+.chiffre {
+  font-family: var(--font-chiffre);
+  font-variant-numeric: tabular-nums;
+}
+
+.hachure {
+  background-image: repeating-linear-gradient(135deg, #c9c3b6 0 2px, transparent 2px 7px);
+}
+
+.tampon {
+  display: inline-block;
+  transform: rotate(-3deg);
+  border: 2px solid currentColor;
+  padding: 0 0.4rem;
+  font-family: var(--font-titre);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+}
