@@ -125,5 +125,10 @@ export function DetailDictee({ id }: { id: string }) {
   const a = dictees.find((d) => d.id === id);
   if (a) return <DetailAction action={a} />;
   if (statut === "chargement") return <p className="text-gris">Lecture du journal…</p>;
-  return <p>Action <span className="chiffre">{id}</span> introuvable dans les données ni dans le journal.</p>;
+  return (
+    <div>
+      <Link href="/file" className="text-sm text-froid underline">← File du jour</Link>
+      <p className="mt-2">Action <span className="chiffre">{id}</span> introuvable dans les données ni dans le journal.</p>
+    </div>
+  );
 }
