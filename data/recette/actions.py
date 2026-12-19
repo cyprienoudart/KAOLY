@@ -1,6 +1,7 @@
 """Turn detector hits into queue items (contract: actions.json)."""
 from datetime import timedelta
 
+import charge as C
 import detecteurs as D
 import export
 
@@ -260,4 +261,78 @@ def action_garantie(x, noms, gdoc, taux, cohorte):
         brouillon=dict(objet=f"Demande de garantie {eq['marque']} — {c['ref']}, intervention {v['id']}", corps=corps),
         export=export.ligne(v["site"], D.REF, "AC", eq["marque"], f"GAR-{v['id']}",
                             f"Avoir garantie {eq['marque']} {c['ref']}", x["montant"]),
+    )
+
+
+CRM = {"Paris": "Sellsy (Paris)", "Lyon": "EBP (Lyon)"}
+
+
+def action_compte_double(x):
+    """R-DON-1: a duplicate customer account to close in its CRM, its history moved to the account kept."""
+    d, g = x["double"], x["garde"]
+    critere = f"même SIRET {d['siret']}" if x["raison"] == "même SIRET" else "même nom et même adresse"
+    croise = d["site"] != g["site"]
+    constat = (f"Le compte {d['id']} « {d['nom']} » de {CRM[d['site']]} et le compte {g['id']} « {g['nom']} » de "
+               f"{CRM[g['site']]} sont le même client ({critere}, {g['adresse']} {g['cp']} {g['ville']}).")
+    suite = (f" Client de l'agence de {g['site']} aussi ouvert dans le CRM de {d['site']} : à quelle agence "
+             "est-il rattaché ?" if croise else "")
+    renvois = (f" {x['renvois']} lignes des exports citent encore {d['id']} au lieu de {g['id']}."
+               if x["renvois"] else " Aucune ligne des exports ne cite le doublon.")
+    corps = (f"{constat}{suite}\n\n"
+             f"À faire dans {CRM[d['site']]} : rattacher l'historique de {d['id']} à {g['id']} "
+             f"(le compte qui porte contrats et parc, ou le mieux rempli), puis fermer {d['id']}."
+             f"{renvois}\n\nLa couche de données fusionne déjà les deux comptes dans les chiffres ; "
+             "tant que le CRM garde le doublon, chaque nouvel export le recrée.")
+    return dict(
+        id=f"DON-{d['id']}", type="donnees", site=d["site"], client=dict(id=g["id"], nom=g["nom"]),
+        montant=0.0, montant_base="HT", nature="a_corriger", date_limite=None, jours_restants=None,
+        regle="R-DON-1",
+        titre=f"Fermer le compte en double {d['id']} ({d['nom']}), doublon de {g['id']}"
+              + (f" ({g['site']})" if croise else ""),
+        raison=constat + suite + renvois,
+        calcul=[], preuves=[preuve(d, "id"), preuve(g, "id")],
+        brouillon=dict(objet=f"Fusion de comptes clients : {d['id']} → {g['id']}", corps=corps),
+        export=None,
+    )
+
+
+EXEMPLES_BONS = 10
+PLANIFICATRICE_LYON = C.BRUT / "entretiens" / "07_planificatrice_lyon.md"
+
+
+def citation(chemin, motif):
+    """Proof of an interview line: the first line of the file that contains `motif`."""
+    for n, l in enumerate(open(chemin, encoding="utf-8"), start=1):
+        if motif in l:
+            return dict(fichier=C.rel(chemin), ligne=n, id="entretien", champs=dict(citation=l.strip(" -\n")))
+    raise ValueError(f"« {motif} » introuvable dans {C.rel(chemin)}")
+
+
+def action_initiales(g, equipe):
+    """R-DON-2: Lyon slips signed with initials shared by several technicians: who did the visit?"""
+    n, cands = len(g["visites"]), [equipe[m] for m in g["candidats"]]
+    noms = " ou ".join(f"{s['prenom']} {s['nom']} ({s['matricule']})" for s in cands)
+    debut, fin = g["visites"][-1]["date"], g["visites"][0]["date"]
+    exemples = g["visites"][:EXEMPLES_BONS]
+    corps = (f"Bonjour,\n\n{n} bons d'intervention saisis entre le {jj(debut)} et le {jj(fin)} sont signés "
+             f"« {g['initiales']} », ce qui peut désigner {noms}, en poste ces jours-là.\n\n"
+             "Pour chacun, merci d'indiquer le technicien réellement intervenu (le planning et la tournée du jour "
+             "aident), en commençant par les plus récents :\n" +
+             "\n".join(f"- {v['id']} du {jj(v['date'])}, client {v['client']}" for v in exemples) +
+             (f"\n(… et {n - len(exemples)} autres)" if n > len(exemples) else "") +
+             "\n\nÀ l'avenir, le matricule sur le bon évite la confusion.\n\nMerci,\nExploitation Lyon")
+    return dict(
+        id=f"DON-INITIALES-{g['initiales']}", type="donnees", site="Lyon",
+        client=dict(id="", nom=f"Bons signés « {g['initiales']} »"),
+        montant=0.0, montant_base="HT", nature="a_corriger", date_limite=None, jours_restants=None,
+        regle="R-DON-2",
+        titre=f"Attribuer {n} bons Lyon signés « {g['initiales']} » : {noms}",
+        raison=(f"Initiales partagées par {len(cands)} techniciens de Lyon en poste aux mêmes dates ({noms}) : "
+                f"{n} bons du {jj(debut)} au {jj(fin)} n'ont pas de technicien certain (temps passé et "
+                "retours par technicien faussés). La planificatrice de Lyon le dit en entretien."),
+        calcul=[],
+        preuves=[preuve(s, "matricule") for s in cands] + [citation(PLANIFICATRICE_LYON, "mêmes initiales")]
+                + [preuve_visite(v) for v in exemples],
+        brouillon=dict(objet=f"Bons signés « {g['initiales']} » : qui est intervenu ?", corps=corps),
+        export=None,
     )
