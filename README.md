@@ -9,6 +9,7 @@
 | **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-recette-rho.vercel.app](https://kaoly-recette-rho.vercel.app)** |
 | **Demo Link** | Video: *coming before 17:15* |
 | **AI Agent Orchestration Chart** | Section 5 below, [`pitch/orchestration.md`](pitch/orchestration.md) and [`agent.md`](agent.md) |
+| **Written Overview (PDF, 3 pages)** | [`pitch/apercu.pdf`](pitch/apercu.pdf) |
 
 > **Judge 1-Click Access:** no login required. Open the URL, everything is public.
 >
