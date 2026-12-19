@@ -299,6 +299,21 @@ def correspondance_clients():
     return out
 
 
+def renvois_doubles():
+    """Duplicate customer id -> number of rows of the exports (every file with a customer column) that
+    still cite it rather than the account kept."""
+    corr = correspondance_clients()
+    out = Counter()
+    for nom, col in COLONNE_CLIENT.items():
+        out.update(r[col] for _, r in lire(BRUT / modele(nom)["path"]) if r[col] in corr)
+    return out
+
+
+def comptes():
+    """Every customer account of both CRMs as read (duplicates included), with its line."""
+    return _comptes()
+
+
 def canonique(client_id):
     """The id of the account kept for this customer id (itself when it is not a duplicate)."""
     if not client_id:
@@ -348,10 +363,14 @@ class Initiales:
             if s["service"] in terrain:
                 self.par_initiales.setdefault((s["initiales"], s["site"]), []).append(s)
 
+    def candidats(self, initiales, site, jour):
+        """Staff ids of the site's field people with these initials employed that day."""
+        return [s["matricule"] for s in self.par_initiales.get((initiales, site), [])
+                if jour is not None and s["entree"] <= jour and (s["sortie"] is None or jour <= s["sortie"])]
+
     def matricule(self, initiales, site, jour):
-        presents = [s for s in self.par_initiales.get((initiales, site), [])
-                    if jour is not None and s["entree"] <= jour and (s["sortie"] is None or jour <= s["sortie"])]
-        return presents[0]["matricule"] if len(presents) == 1 else None
+        presents = self.candidats(initiales, site, jour)
+        return presents[0] if len(presents) == 1 else None
 
 
 # ---------------------------------------------------------------- visits, invoices, contracts
@@ -362,7 +381,7 @@ def interventions():
         date=date_fr(r["debut_intervention"]), type=r["type"], statut=r["statut"], resultat=r["resultat"],
         equipement=r["equipement_id"] or None, contrat=r["contrat_id"] or None,
         minutes=nombre_fr(r["duree_sur_site_min"]), rapport=r["rapport"],
-        technicien=r["technicien"] or None, initiales=None,
+        technicien=r["technicien"] or None, initiales=None, candidats=None,
         # the office knows an app report the day of the visit; paper (no typing date) idem
         connu_le=date_fr(r["debut_intervention"]),
         fichier=rel(F["int_idf"]), ligne=n, champs=r))
@@ -377,6 +396,7 @@ def interventions():
                     equipement=mat if EQ_ID.match(mat) else None, contrat=None,
                     minutes=duree_min(r["Durée"]), rapport="papier",
                     technicien=initiales.matricule(r["Tech"], "Lyon", jour), initiales=r["Tech"],
+                    candidats=initiales.candidats(r["Tech"], "Lyon", jour),
                     # a Lyon paper slip exists for the office only once typed in ('Saisi le')
                     connu_le=date_fr(r["Saisi le"]),
                     fichier=rel(F["int_ly"]), ligne=n, champs=r)
@@ -472,6 +492,12 @@ def devis():
 
 def courriels(boite_prefixe):
     return [dict(m, ligne=n) for n, m in lire(F["courriels"]) if m["boite"].startswith(boite_prefixe)]
+
+
+def textes(dossier):
+    """The French Markdown files of a data room folder ('documents', 'entretiens'), by file name."""
+    return [dict(nom=p.name, texte=p.read_text(encoding="utf-8"), fichier=rel(p))
+            for p in sorted((BRUT / dossier).glob("*.md"))]
 
 
 def teams():

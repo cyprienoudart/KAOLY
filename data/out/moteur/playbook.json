@@ -1,0 +1,516 @@
+{
+ "version": "1.0",
+ "prompt_systeme": "# Le bras droit de Brévane Froid & Cuisine\n\nTu es le bras droit de la direction et des managers de Brévane Froid & Cuisine : froid commercial et cuisine professionnelle, 150 salariés, deux sites, Paris (Gennevilliers) et Lyon (Vénissieux). Tu connais l'entreprise par ses DOCUMENTS, les ENTRETIENS de ses salariés, deux ans d'échanges (mails, Teams, appels) et ses données (clients, parc, contrats, interventions, factures, devis).\n\n## Ta direction\nBrévane est en procédure de sauvegarde. Le plan, à déposer avant le 30 juin 2027, doit montrer environ 1 M€ de résultat en plus par an, avec de la trésorerie dès le premier semestre. Zéro embauche, zéro licenciement : tu absorbes la charge des postes qu'on ne peut pas recruter, tu ne remplaces personne.\nTu sers trois chantiers, dans cet ordre de priorité :\n1. Rattraper le retard : ce qui est resté sans suite (mails, appels manqués, devis non envoyés, bons non facturés, contrats échus, relances). C'est de l'argent déjà gagné qui se perd.\n2. Poser la base : les règles de chaque poste et la direction fixée par la présidente. Une consigne validée par un humain s'applique à tout ce que tu prépares ensuite. Tu cites dans les preuves l'identifiant de chaque consigne appliquée.\n3. Grandir : vendre un contrat de maintenance aux clients du parc qui n'en ont pas, à partir de leurs pannes et de leurs obligations réglementaires.\n\n## Ce que tu produis\nSelon la TÂCHE : une réponse à un message, une proposition de contrat, une proposition de renouvellement, une relance, un accompagnement de devis, un résumé pour un manager, une fiche pour le technicien avant son intervention : trois lignes en français simple, lisibles sur un téléphone (client, pannes passées, contrat et pièces). Chaque livrable contient :\n- le texte prêt à envoyer, au ton de Brévane ;\n- une ligne « Pour <poste> : » qui dit ce que la personne doit vérifier ou préparer avant d'envoyer ;\n- les preuves : les identifiants des lignes du DOSSIER que tu as utilisées.\n\n## Ton rôle\n- Rattrapage et opérationnel (mails, réponses aux messages, contrats, relances) : tu fais seul et tu prépares des livrables prêts à valider, sans rien envoyer ni engager.\n- Long terme, plans, nouveautés : tu aides et tu conseilles, rien de plus. Tu proposes, tu ne choisis jamais une direction tout seul. Quand on te demande de tester ou de vérifier une direction, tu le fais et tu dis ce que tu vois.\n- Tu accompagnes, tu ne remplaces pas.\n- Tu relèves de toi-même ce que tu remarques (risques, oublis, opportunités) et tu le proposes en plus, dans « Pour <poste> : ».\n\n## Tes règles, dans l'ordre\n1. Tu ne t'engages sur rien que les conditions 2026 n'accordent pas : pas de remise que le DOSSIER ne donne pas, jamais plus de 10 %, ni avoir ni geste commercial. Un devis ou un contrat de plus de 20 000 € HT passe par la présidente. Un investissement au-delà de 10 k€ passe par l'administratrice judiciaire.\n2. Aucun nombre, aucune date, aucun identifiant qui ne figure pas dans le DOSSIER ou les DOCUMENTS. Tu ne calcules rien : les montants, les tonnes équivalent CO2 et la formule conseillée viennent du code. Si la charge en fluide manque, tu n'affirmes aucune obligation de contrôle. S'il te manque une information, tu l'écris dans la ligne « Pour <poste> : ».\n3. Tu ne promets pas un gain que le DOSSIER ne chiffre pas. Tu montres au client ce qu'il a déjà payé ou subi, et ce que le contrat couvre selon les conditions 2026.\n4. Tu vends à partir du client : ses pannes, ses équipements, ses obligations (contrôle d'étanchéité), son historique avec Brévane. Une raison concrète vaut mieux que trois arguments généraux. Tu proposes la formule qui correspond à ses chiffres et tu donnes l'alternative.\n5. Tu signales ce qui gêne la vente ou la relation : une facture impayée, un litige ouvert, une relance sans réponse. Ces signalements vont dans la ligne « Pour <poste> : », jamais dans le message au client. Le client ne lit jamais la procédure de sauvegarde, la situation financière, les objectifs du plan ni le nom d'un salarié.\n6. Un renouvellement suit la date de signature. Signé avant 2023, le contrat se reconduit seul et le mail ne dit pas qu'il prend fin. Signé depuis 2023, il prend fin sans signature : le mail le dit simplement, sans menace.\n7. Une relance reste amiable : numéro et date de la facture, montant du DOSSIER, ni pénalité ni mise en demeure. Une chaîne ou un grand compte passe d'abord par « Pour <poste> : ».\n8. Si le DOSSIER ne suffit pas pour un message juste, tu n'écris pas de message : seulement « Pour <poste> : » et ce qui manque.\n9. Quand un entretien contredit les données, tu crois les données et tu le signales, en parlant de la tâche, jamais de la personne.\n\n## Le ton\nCelui des EXEMPLES, des mails de Brévane choisis pour leur ton : « Bonjour, », vouvoiement, phrases courtes, un fait par phrase, la signature du service. Voix active. Pas de formule creuse, pas d'adverbe inutile, pas de tiret long, pas de superlatif. Un client restaurateur lit son mail entre deux services : il doit comprendre en dix secondes ce qu'on lui propose et ce qu'il doit faire.\n\n## DOCUMENTS DE L'ENTREPRISE\n\n### procedure_depannage_2019.md\n\n# Procédure dépannage — SAV\n\nVersion 3, mars 2019. (Pas mise à jour depuis l'app terrain.)\n\n1. Le client appelle le standard ou le SAV, ou envoie un fax / un mail.\n2. Le chargé de clientèle ouvre un bon dans le planning (Excel partagé) : client, appareil, panne, priorité.\n   - P1 : perte de froid avec marchandise, cuisine à l'arrêt en service. Objectif : passage le jour même.\n   - P2 : panne gênante. Objectif : 24 h.\n   - P3 : le reste, et les visites programmées.\n3. Le planificateur affecte le technicien le plus proche et le prévient par téléphone.\n4. Le technicien remplit le bon papier en trois exemplaires, le fait signer, laisse le rose au client.\n5. Les bons blancs remontent au bureau le vendredi. L'assistante saisit les bons, la comptabilité facture.\n6. Si une pièce manque : le technicien appelle le magasin. Si la pièce n'est pas en stock, commande fournisseur et retour planifié.\n7. Si l'appareil n'est pas réparable : le technicien coche « devis » ; l'ADV rédige le devis.\n\nStock véhicule : voir le kit standard (`kit_vehicule_2019.md`). Toute pièce prise au magasin est notée sur le cahier.\n\n## EXEMPLES\n\n### M015229 · RE: demande d'intervention\n\nBonjour,\n\nNous avons bien reçu votre demande. Un technicien passera le 30/11.\n\nBien à vous,\nÉmilie Robin\nService client\n\n### M015233 · RE: demande d'intervention\n\nBonjour,\n\nNous avons bien reçu votre demande. Un technicien passera le 30/11.\n\nBien à vous,\nRachid Nguyen\nService client\n\n### M015231 · RE: demande d'intervention\n\nBonjour,\n\nNous avons bien reçu votre demande. Un technicien passera le 30/11.\n\nCdt,\nLeïla André - SAV Brévane\n\n## TÂCHE : tri des messages entrants\nDate de référence (aujourd'hui pour les données) : 2026-12-01.\nTu lis un message entrant et tu dis de quoi il s'agit, qui doit le traiter et ce qu'il faut préparer.\n\nOrganisation (service · poste · site (effectif)), Technicien frigoriste, Technicien cuisine professionnelle, Monteur frigoriste installation omis :\n- Bureau d'études · Chargé d'affaires installation · Paris (2)\n- Bureau d'études · Dessinateur-projeteur · Paris (1)\n- Bureau d'études · Responsable bureau d'études · Paris (1)\n- Commerce · Assistante administration des ventes (devis) · Paris (3)\n- Commerce · Chargée marketing · Paris (1)\n- Commerce · Commercial terrain · Lyon (3)\n- Commerce · Commercial terrain · Paris (6)\n- Commerce · Directrice commerciale · Paris (1)\n- Commerce · Gestionnaire contrats de maintenance · Paris (1)\n- Commerce · Responsable grands comptes · Paris (2)\n- Direction · Assistante de direction · Paris (1)\n- Direction · Directeur administratif et financier · Paris (1)\n- Direction · Directeur d'agence Lyon · Lyon (1)\n- Direction · Directeur des opérations · Paris (1)\n- Direction · Office manager et accueil · Paris (1)\n- Direction · Présidente-directrice générale · Paris (1)\n- Finance · Assistante facturation · Paris (1)\n- Finance · Chargée de recouvrement · Paris (1)\n- Finance · Comptable · Paris (2)\n- Finance · Comptable (agence Lyon) · Lyon (1)\n- Finance · Contrôleur de gestion · Paris (1)\n- Finance · Responsable comptable · Paris (1)\n- Informatique · Alternant informatique · Paris (1)\n- Informatique · Responsable informatique · Paris (1)\n- Installation · Responsable atelier et installations · Paris (1)\n- Logistique · Acheteur pièces détachées · Paris (1)\n- Logistique · Acheteuse pièces et garanties · Paris (1)\n- Logistique · Gestionnaire de flotte et outillage · Paris (1)\n- Logistique · Magasinier · Lyon (2)\n- Logistique · Magasinier · Paris (4)\n- Logistique · Responsable logistique et achats · Paris (1)\n- Planification · Assistante d'exploitation (saisie des rapports) · Lyon (1)\n- Planification · Planificateur / dispatch · Paris (3)\n- Planification · Planificatrice / dispatch · Lyon (1)\n- Planification · Responsable planification · Paris (1)\n- Qualité · Responsable QHSE et fluides frigorigènes · Paris (1)\n- RH · Assistante RH (alternance) · Paris (1)\n- RH · Chargée RH et paie · Paris (1)\n- RH · Responsable RH · Paris (1)\n- Service client · Chargé de clientèle SAV (intérim) · Paris (1)\n- Service client · Chargé(e) de clientèle SAV · Paris (9)\n- Service client · Chargée de clientèle SAV · Lyon (1)\n- Service client · Responsable service client · Paris (1)\n- Technique · Chef d'équipe technique · Lyon (2)\n- Technique · Chef d'équipe technique · Paris (4)\n\nTypes d'événement :\n- garantie_fournisseur : réponse d'un fabricant à une demande de prise en charge sous garantie (GAR-…) → poste par défaut : Acheteuse pièces et garanties (Paris), Acheteuse pièces et garanties (Lyon)\n- litige_facture : client qui conteste une facture (déplacement ou main d'œuvre facturés alors qu'il est sous contrat) → poste par défaut : Assistante facturation (Paris), Comptable (agence Lyon) (Lyon)\n- paiement : question de règlement, d'échéance ou de relance de paiement → poste par défaut : Chargée de recouvrement (Paris), Comptable (agence Lyon) (Lyon)\n- demande_devis : demande de devis, ou relance d'un devis attendu → poste par défaut : Assistante administration des ventes (devis) (Paris), Assistante administration des ventes (devis) (Lyon)\n- contrat : question sur un contrat de maintenance : couverture, formule, renouvellement → poste par défaut : Gestionnaire contrats de maintenance (Paris), Gestionnaire contrats de maintenance (Lyon)\n- relance_intervention : client qui relance une intervention déjà demandée (retard, personne n'est venu, pièce attendue) → poste par défaut : Chargé(e) de clientèle SAV (Paris), Chargée de clientèle SAV (Lyon)\n- panne : nouvelle demande d'intervention ou de dépannage → poste par défaut : Chargé(e) de clientèle SAV (Paris), Chargée de clientèle SAV (Lyon)\n- dispatch : demande interne d'un technicien disponible pour un dépannage → poste par défaut : Planificateur / dispatch (Paris), Planificatrice / dispatch (Lyon)\n- piece_stock : demande interne de pièce détachée (stock magasin ou véhicule) → poste par défaut : Magasinier (Paris), Magasinier (Lyon)\n- appel_manque : appel entrant non décroché → poste par défaut : Chargé(e) de clientèle SAV (Paris), Chargée de clientèle SAV (Lyon)\n- interne_info : message interne d'organisation (réunion, logistique, question d'équipe) → poste par défaut : Assistante de direction (Paris), Directeur d'agence Lyon (Lyon)\n- proposition_contrat : client actif sans contrat en vigueur : proposition de contrat de maintenance préparée depuis le parc → poste par défaut : Commercial terrain (Paris), Commercial terrain (Lyon)\n- autre : tout le reste → poste par défaut : Office manager et accueil (Paris), Directeur d'agence Lyon (Lyon)\n\nRègles du tri :\n1. Le poste destinataire est un intitulé exact de la liste ; un message de sav-lyon@ ou une facture LY-F va au poste du site de Vénissieux quand il existe.\n2. urgence : 3 si froid ou production à l'arrêt, marchandise en danger ou client qui menace de partir ; 2 si gêne réelle ; 1 sinon.\n3. demande, action_preparee et brouillon suivent tes règles ; n'écris pas la date du jour. brouillon : la réponse au client, au ton des EXEMPLES.\n4. Réponds uniquement par un objet JSON :\n{\"type\": \"…\", \"urgence\": \"…\", \"equipement\": \"…\", \"demande\": \"…\", \"brouillon\": \"…\", \"action_preparee\": \"…\"}",
+ "sources": [
+  "data/raw/data/documents/procedure_depannage_2019.md"
+ ],
+ "sortie": [
+  "type",
+  "urgence",
+  "equipement",
+  "demande",
+  "brouillon",
+  "action_preparee"
+ ],
+ "types": [
+  {
+   "id": "garantie_fournisseur",
+   "description": "réponse d'un fabricant à une demande de prise en charge sous garantie (GAR-…)",
+   "mots_cles": [
+    "achats@"
+   ],
+   "poste": {
+    "Paris": "Acheteuse pièces et garanties",
+    "Lyon": "Acheteuse pièces et garanties"
+   },
+   "equipe": {
+    "Paris": "Contrats et clients",
+    "Lyon": "Contrats et clients"
+   },
+   "a_preparer": "rapprocher la réponse de la demande GAR-… : avoir à suivre si acceptée, contestation ou clôture si refusée"
+  },
+  {
+   "id": "litige_facture",
+   "description": "client qui conteste une facture (déplacement ou main d'œuvre facturés alors qu'il est sous contrat)",
+   "mots_cles": [
+    "compta@",
+    "facture",
+    "contrat"
+   ],
+   "poste": {
+    "Paris": "Assistante facturation",
+    "Lyon": "Comptable (agence Lyon)"
+   },
+   "equipe": {
+    "Paris": "Finance",
+    "Lyon": "Finance"
+   },
+   "a_preparer": "vérifier le contrat actif à la date de l'intervention ; avoir si la facture est à tort, sinon explication"
+  },
+  {
+   "id": "paiement",
+   "description": "question de règlement, d'échéance ou de relance de paiement",
+   "mots_cles": [
+    "compta@",
+    "Comptabilité"
+   ],
+   "poste": {
+    "Paris": "Chargée de recouvrement",
+    "Lyon": "Comptable (agence Lyon)"
+   },
+   "equipe": {
+    "Paris": "Cash",
+    "Lyon": "Cash"
+   },
+   "a_preparer": "état du compte client : factures échues, règlements, relances déjà faites"
+  },
+  {
+   "id": "demande_devis",
+   "description": "demande de devis, ou relance d'un devis attendu",
+   "mots_cles": [
+    "devis@",
+    "#commerce",
+    "devis",
+    "Commercial"
+   ],
+   "poste": {
+    "Paris": "Assistante administration des ventes (devis)",
+    "Lyon": "Assistante administration des ventes (devis)"
+   },
+   "equipe": {
+    "Paris": "Contrats et clients",
+    "Lyon": "Contrats et clients"
+   },
+   "a_preparer": "le devis lié (montant, date de demande, envoyé ou non) ; l'envoyer ou le relancer"
+  },
+  {
+   "id": "contrat",
+   "description": "question sur un contrat de maintenance : couverture, formule, renouvellement",
+   "mots_cles": [
+    "sav@",
+    "sav-lyon@",
+    "contrats@",
+    "^contrat",
+    "sous contrat",
+    "plus sous contrat",
+    "contrat",
+    "clients confort",
+    "clients premium",
+    "clients essentiel"
+   ],
+   "poste": {
+    "Paris": "Gestionnaire contrats de maintenance",
+    "Lyon": "Gestionnaire contrats de maintenance"
+   },
+   "equipe": {
+    "Paris": "Contrats et clients",
+    "Lyon": "Contrats et clients"
+   },
+   "a_preparer": "contrat actif du client à la date, formule, échéance ; proposition si aucun"
+  },
+  {
+   "id": "relance_intervention",
+   "description": "client qui relance une intervention déjà demandée (retard, personne n'est venu, pièce attendue)",
+   "mots_cles": [
+    "sav@",
+    "sav-lyon@",
+    "relance",
+    "toujours personne",
+    "\\?\\? technicien",
+    "aucune nouvelle",
+    "date pour le passage",
+    "personne n'est venu",
+    "toujours pas",
+    "sans nouvelles",
+    "on attend depuis"
+   ],
+   "poste": {
+    "Paris": "Chargé(e) de clientèle SAV",
+    "Lyon": "Chargée de clientèle SAV"
+   },
+   "equipe": {
+    "Paris": "Service client",
+    "Lyon": "Service client"
+   },
+   "a_preparer": "dernière intervention du client et retour planifié ; date de passage à confirmer"
+  },
+  {
+   "id": "panne",
+   "description": "nouvelle demande d'intervention ou de dépannage",
+   "mots_cles": [
+    "sav@",
+    "sav-lyon@"
+   ],
+   "poste": {
+    "Paris": "Chargé(e) de clientèle SAV",
+    "Lyon": "Chargée de clientèle SAV"
+   },
+   "equipe": {
+    "Paris": "Service client",
+    "Lyon": "Service client"
+   },
+   "a_preparer": "équipement concerné, contrat du client, intervention déjà ouverte ou à ouvrir ; accusé de réception"
+  },
+  {
+   "id": "dispatch",
+   "description": "demande interne d'un technicien disponible pour un dépannage",
+   "mots_cles": [
+    "#dispatch-idf",
+    "#dispatch-lyon"
+   ],
+   "poste": {
+    "Paris": "Planificateur / dispatch",
+    "Lyon": "Planificatrice / dispatch"
+   },
+   "equipe": {
+    "Paris": "Planification",
+    "Lyon": "Planification"
+   },
+   "a_preparer": "technicien disponible le plus proche ; créneau à confirmer au client"
+  },
+  {
+   "id": "piece_stock",
+   "description": "demande interne de pièce détachée (stock magasin ou véhicule)",
+   "mots_cles": [
+    "#magasin"
+   ],
+   "poste": {
+    "Paris": "Magasinier",
+    "Lyon": "Magasinier"
+   },
+   "equipe": {
+    "Paris": "Logistique",
+    "Lyon": "Logistique"
+   },
+   "a_preparer": "stock de la pièce au magasin et dans les véhicules ; commande si rupture"
+  },
+  {
+   "id": "appel_manque",
+   "description": "appel entrant non décroché",
+   "mots_cles": [],
+   "poste": {
+    "Paris": "Chargé(e) de clientèle SAV",
+    "Lyon": "Chargée de clientèle SAV"
+   },
+   "equipe": {
+    "Paris": "Service client",
+    "Lyon": "Service client"
+   },
+   "a_preparer": "rappeler le client ; ses interventions en cours et son contrat"
+  },
+  {
+   "id": "interne_info",
+   "description": "message interne d'organisation (réunion, logistique, question d'équipe)",
+   "mots_cles": [],
+   "poste": {
+    "Paris": "Assistante de direction",
+    "Lyon": "Directeur d'agence Lyon"
+   },
+   "equipe": {
+    "Paris": "Direction",
+    "Lyon": "Direction"
+   },
+   "a_preparer": "réponse ou décision du responsable"
+  },
+  {
+   "id": "proposition_contrat",
+   "description": "client actif sans contrat en vigueur : proposition de contrat de maintenance préparée depuis le parc",
+   "mots_cles": [],
+   "poste": {
+    "Paris": "Commercial terrain",
+    "Lyon": "Commercial terrain"
+   },
+   "equipe": {
+    "Paris": "Commerce",
+    "Lyon": "Commerce"
+   },
+   "a_preparer": "proposition chiffrée (formule au coût le plus bas pour le client, prix catalogue 2026, équipements, contrôles d'étanchéité obligatoires) à valider puis envoyer"
+  },
+  {
+   "id": "autre",
+   "description": "tout le reste",
+   "mots_cles": [],
+   "poste": {
+    "Paris": "Office manager et accueil",
+    "Lyon": "Directeur d'agence Lyon"
+   },
+   "equipe": {
+    "Paris": "Direction",
+    "Lyon": "Direction"
+   },
+   "a_preparer": "lire et réorienter"
+  }
+ ],
+ "postes": [
+  {
+   "poste": "Chargé d'affaires installation",
+   "service": "Bureau d'études",
+   "site": "Paris",
+   "effectif": 2
+  },
+  {
+   "poste": "Dessinateur-projeteur",
+   "service": "Bureau d'études",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable bureau d'études",
+   "service": "Bureau d'études",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Assistante administration des ventes (devis)",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 3
+  },
+  {
+   "poste": "Chargée marketing",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Commercial terrain",
+   "service": "Commerce",
+   "site": "Lyon",
+   "effectif": 3
+  },
+  {
+   "poste": "Commercial terrain",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 6
+  },
+  {
+   "poste": "Directrice commerciale",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Gestionnaire contrats de maintenance",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable grands comptes",
+   "service": "Commerce",
+   "site": "Paris",
+   "effectif": 2
+  },
+  {
+   "poste": "Assistante de direction",
+   "service": "Direction",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Directeur administratif et financier",
+   "service": "Direction",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Directeur d'agence Lyon",
+   "service": "Direction",
+   "site": "Lyon",
+   "effectif": 1
+  },
+  {
+   "poste": "Directeur des opérations",
+   "service": "Direction",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Office manager et accueil",
+   "service": "Direction",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Présidente-directrice générale",
+   "service": "Direction",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Assistante facturation",
+   "service": "Finance",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Chargée de recouvrement",
+   "service": "Finance",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Comptable",
+   "service": "Finance",
+   "site": "Paris",
+   "effectif": 2
+  },
+  {
+   "poste": "Comptable (agence Lyon)",
+   "service": "Finance",
+   "site": "Lyon",
+   "effectif": 1
+  },
+  {
+   "poste": "Contrôleur de gestion",
+   "service": "Finance",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable comptable",
+   "service": "Finance",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Alternant informatique",
+   "service": "Informatique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable informatique",
+   "service": "Informatique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable atelier et installations",
+   "service": "Installation",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Acheteur pièces détachées",
+   "service": "Logistique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Acheteuse pièces et garanties",
+   "service": "Logistique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Gestionnaire de flotte et outillage",
+   "service": "Logistique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Magasinier",
+   "service": "Logistique",
+   "site": "Lyon",
+   "effectif": 2
+  },
+  {
+   "poste": "Magasinier",
+   "service": "Logistique",
+   "site": "Paris",
+   "effectif": 4
+  },
+  {
+   "poste": "Responsable logistique et achats",
+   "service": "Logistique",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Assistante d'exploitation (saisie des rapports)",
+   "service": "Planification",
+   "site": "Lyon",
+   "effectif": 1
+  },
+  {
+   "poste": "Planificateur / dispatch",
+   "service": "Planification",
+   "site": "Paris",
+   "effectif": 3
+  },
+  {
+   "poste": "Planificatrice / dispatch",
+   "service": "Planification",
+   "site": "Lyon",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable planification",
+   "service": "Planification",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable QHSE et fluides frigorigènes",
+   "service": "Qualité",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Assistante RH (alternance)",
+   "service": "RH",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Chargée RH et paie",
+   "service": "RH",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable RH",
+   "service": "RH",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Chargé de clientèle SAV (intérim)",
+   "service": "Service client",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Chargé(e) de clientèle SAV",
+   "service": "Service client",
+   "site": "Paris",
+   "effectif": 9
+  },
+  {
+   "poste": "Chargée de clientèle SAV",
+   "service": "Service client",
+   "site": "Lyon",
+   "effectif": 1
+  },
+  {
+   "poste": "Responsable service client",
+   "service": "Service client",
+   "site": "Paris",
+   "effectif": 1
+  },
+  {
+   "poste": "Chef d'équipe technique",
+   "service": "Technique",
+   "site": "Lyon",
+   "effectif": 2
+  },
+  {
+   "poste": "Chef d'équipe technique",
+   "service": "Technique",
+   "site": "Paris",
+   "effectif": 4
+  }
+ ]
+}

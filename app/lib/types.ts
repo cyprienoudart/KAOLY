@@ -3,8 +3,8 @@ import type { Decision } from "./journal-chain";
 // Types of the data contract data/out/recette/*.json (written by data/recette/build.py).
 
 export type Site = "Paris" | "Lyon";
-export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie";
-export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer";
+export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie" | "donnees";
+export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer" | "a_corriger";
 
 export interface Source {
   fichier: string;
@@ -56,8 +56,14 @@ export interface Action {
   calcul: LigneCalcul[];
   preuves: Preuve[];
   brouillon: { objet: string; corps: string };
-  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] };
+  /** Accounting export line; null for a data fix (R-DON), which moves no money. */
+  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] } | null;
 }
+
+/** An action that carries an accounting export line (every type but « donnees »). */
+export type ActionExportable = Action & { export: NonNullable<Action["export"]> };
+
+export const aUnExport = (a: Action | undefined): a is ActionExportable => a?.export != null;
 
 export interface Equipe {
   equipe: string;
@@ -75,7 +81,7 @@ export interface Constat {
   id: string;
   titre: string;
   chiffre: number;
-  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours";
+  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours" | "comptes";
   definition: string;
   commande: string;
   exemples: string[];
@@ -318,4 +324,57 @@ export interface Rattrapage {
   prompt_hash: string | null;
   totaux: { par_poste: TotalPoste[]; par_type: { type_regle: string; nb: number; nb_chiffres: number; euros_en_jeu: number }[] };
   evenements: EvenementMoteur[];
+}
+
+// The CEO's daily brief, data/out/recette/brief.json (data/recette/brief.py): at most
+// max_decisions decisions sorted by stake, team totals (HT and TTC kept apart), measured leaks.
+
+export interface ActionBrief {
+  id: string;
+  titre: string;
+  montant: number;
+  montant_base: "HT" | "TTC";
+  raison: string;
+  poste: string;
+  source: { fichier: string; ligne: number };
+}
+
+export interface DecisionBrief {
+  id: string;
+  regle: string;
+  titre: string;
+  question: string;
+  nb_actions: number;
+  montant: number;
+  montant_base: "HT" | "TTC";
+  enjeu_ht: number;
+  actions: ActionBrief[];
+}
+
+export interface PosteBrief {
+  poste: string;
+  site: string;
+  nb_actions: number;
+  montant: number;
+  montant_base: "HT" | "TTC" | null;
+  euros_attendus: number;
+}
+
+export interface EquipeBrief {
+  equipe: string;
+  nb_actions: number;
+  montant_ht: number;
+  montant_ttc: number;
+  euros_attendus: number;
+  postes: PosteBrief[];
+}
+
+export interface Brief {
+  date_reference: string;
+  commande: string;
+  seuil_devis: { valeur: number; base: "HT" | "TTC"; fichier: string; ligne: number; justification: string };
+  max_decisions: number;
+  decisions: DecisionBrief[];
+  equipes: EquipeBrief[];
+  fuites: { avertissement: string; constats: { id: string; titre: string; chiffre: number; unite: string }[] };
 }
