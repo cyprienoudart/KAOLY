@@ -1,22 +1,22 @@
 import { Absent } from "@/components/Absent";
 import { FileDuJour } from "@/components/FileDuJour";
-import { lireActions, lireMeta } from "@/lib/data";
-import { alleger, type Action, type Meta } from "@/lib/types";
+import { lireActions } from "@/lib/data";
+import { lireParametres, paginer, type PageFile } from "@/lib/file";
 
 export const dynamic = "force-dynamic";
 
-export default async function PageFile() {
-  let donnees: [Action[], Meta];
+export default async function PageFileDuJour({ searchParams }: PageProps<"/file">) {
+  const { onglet, site, page } = lireParametres(await searchParams);
+  let donnees: PageFile;
   try {
-    donnees = await Promise.all([lireActions(), lireMeta()]);
+    donnees = paginer(await lireActions(), onglet, site, page);
   } catch (e) {
     return <Absent erreur={e} />;
   }
-  const [actions, meta] = donnees;
   return (
     <div>
       <h1 className="font-titre mb-3 text-2xl font-extrabold uppercase">File du jour</h1>
-      <FileDuJour actions={actions.map(alleger)} dateReference={meta.date_reference} />
+      <FileDuJour donnees={donnees} />
     </div>
   );
 }

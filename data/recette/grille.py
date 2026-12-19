@@ -50,6 +50,20 @@ def grille_tarifaire():
     return out
 
 
+NOMBRES = {"un": 1, "une": 1, "deux": 2, "trois": 3, "quatre": 4, "cinq": 5, "six": 6, "sept": 7,
+           "huit": 8, "neuf": 9, "dix": 10}
+
+
+def delai_cloture(texte):
+    """Closing rule of the accounts, in days, read from the sentence of conditions_contrats_2026.md:
+    « un rapport qui n'est pas facturé six semaines après l'intervention ne l'est plus jamais »."""
+    m = re.search(r"n'est pas factur\w* (\w+) (semaines?|jours?) après l'intervention", texte)
+    if not m:
+        raise ValueError("règle de clôture introuvable dans conditions_contrats_2026.md")
+    n = int(m.group(1)) if m.group(1).isdigit() else NOMBRES[m.group(1).lower()]
+    return n * 7 if m.group(2).startswith("semaine") else n
+
+
 def conditions_contrats():
     """Per formula: what a breakdown visit includes, and the catalogue price (base + per machine)."""
     tab = tableaux(F["conditions"])[0]
@@ -68,9 +82,7 @@ def conditions_contrats():
                     else:
                         out[f][cle] = cell.lower().startswith("inclu")
     texte = open(F["conditions"], encoding="utf-8").read()
-    m = re.search(r"six semaines|(\d+) semaines", texte)
-    semaines = 6 if m and m.group(0) == "six semaines" else int(m.group(1))
-    return dict(formules=out, cloture_jours=semaines * 7,
+    return dict(formules=out, cloture_jours=delai_cloture(texte),
                 retour="Le déplacement d'un retour n'est jamais refacturé ; la main-d'œuvre du retour seulement hors contrat.",
                 client_absent="Un client hors contrat absent paie le déplacement ; sous contrat, rien.",
                 source=rel(F["conditions"]))

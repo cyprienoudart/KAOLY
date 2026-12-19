@@ -32,9 +32,33 @@ def preuve(rec, cle_id, champs=None):
                 champs=champs if champs is not None else dict(rec["champs"]))
 
 
-def client_de(cid, noms):
-    return dict(id=cid or "", nom=noms.get(cid, "Client non renseigné dans l'export") if cid else
-                "Client non renseigné dans l'export")
+class Annuaire:
+    """Customer names; an invoice without customer id is resolved by its export label."""
+
+    def __init__(self, clients):
+        self.nom = {c["id"]: c["nom"] for c in clients}
+        par_nom = {}
+        for c in clients:
+            par_nom.setdefault(normal(c["nom"]), []).append(c["id"])
+        self.par_nom = par_nom
+
+    def client(self, cid, libelle=None):
+        if cid:
+            return dict(id=cid, nom=self.nom.get(cid, cid))
+        if libelle:
+            ids = self.par_nom.get(normal(libelle), [])
+            if len(ids) == 1:
+                return dict(id=ids[0], nom=self.nom[ids[0]])
+            return dict(id="", nom=f"{libelle} (id client absent de l'export)")
+        return dict(id="", nom="Client non renseigné dans l'export")
+
+
+def normal(nom):
+    return " ".join(nom.lower().split())
+
+
+def client_de(cid, noms, libelle=None):
+    return noms.client(cid, libelle)
 
 
 def action_bon(v, noms, pieces, tva, cloture):
@@ -50,13 +74,13 @@ def action_bon(v, noms, pieces, tva, cloture):
              "\n".join(f"- {l['libelle']} : {qte(l['quantite'])} × {eur(l['prix_unitaire'])} = {eur(l['total'])}"
                        for l in v["calcul"]) +
              f"\nTotal HT : {eur(m)} · TVA {tva * 100:g} % · Total TTC : {eur(round(m * (1 + tva), 2))}\n"
-             f"À émettre avant le {jj(limite)} (règle de clôture des 6 semaines).")
+             f"À émettre avant le {jj(limite)} (règle de clôture : {cloture} jours après l'intervention).")
     return dict(
         id=f"BON-{v['id']}", type="bon", site=v["site"], client=nom, montant=m, montant_base="HT",
         nature="a_facturer", date_limite=limite.isoformat(), jours_restants=reste, regle="R-BON-1",
         titre=f"Facturer le {lib} {v['id']} ({eur(m)} HT)",
         raison=(f"Visite terminée le {jj(v['date'])} chez un client sans contrat, aucune facture ne porte ce bon "
-                f"ni ne peut le couvrir ; il reste {reste} jours avant la clôture des 6 semaines."),
+                f"ni ne peut le couvrir ; il reste {reste} jours avant la clôture ({cloture} jours après l'intervention)."),
         calcul=v["calcul"], preuves=pr,
         brouillon=dict(objet=f"Facture intervention {v['id']} du {jj(v['date'])}", corps=corps),
         export=export.ligne(v["site"], D.REF, "VE", v["client"], v["id"],
@@ -66,7 +90,7 @@ def action_bon(v, noms, pieces, tva, cloture):
 
 def action_relance(f, noms, visite):
     retard = D.retard(f)
-    nom = client_de(f["client"], noms)
+    nom = client_de(f["client"], noms, f["libelle"])
     pr = [preuve(f, "numero")]
     justif = ""
     if visite:
@@ -89,7 +113,7 @@ def action_relance(f, noms, visite):
                      total=round(f["ttc"], 2), source=f["fichier"])],
         preuves=pr,
         brouillon=dict(objet=f"Facture {f['numero']} du {jj(f['date'])} — relance", corps=corps),
-        export=export.ligne(f["site"], D.REF, "VE", f["client"] or "", f["numero"],
+        export=export.ligne(f["site"], D.REF, "VE", nom["id"], f["numero"],
                             f"Relance 1 {f['numero']} échue {jj(f['echeance'])}", round(f["ttc"], 2)),
         _tranche=D.tranche(retard),
     )
@@ -98,9 +122,9 @@ def action_relance(f, noms, visite):
 def action_contentieux(f, noms, visite, proba, cohorte):
     """R-CTX: a receivable more than 180 days past due — a decision for the CFO, not a reminder."""
     retard = D.retard(f)
-    nom = client_de(f["client"], noms)
+    nom = client_de(f["client"], noms, f["libelle"])
     pr = [preuve(f, "numero")] + ([preuve_visite(visite)] if visite else [])
-    corps = (f"Note pour la DAF — créance {f['numero']} ({nom['nom']}, {f['client'] or 'client non renseigné'})\n\n"
+    corps = (f"Note pour la DAF — créance {f['numero']} ({nom['nom']}, {nom['id'] or 'id client absent'})\n\n"
              f"- Facture du {jj(f['date'])}, échue le {jj(f['echeance'])} : {retard} jours de retard au 01/12/2026.\n"
              f"- Reste dû : {eur(f['ttc'])} TTC ({eur(f['ht'])} HT). Relances enregistrées : {int(f['relances'] or 0)}.\n"
              f"- Historique : sur {cohorte} factures encore impayées {D.SEUIL_CONTENTIEUX} jours après échéance, "
@@ -119,7 +143,7 @@ def action_contentieux(f, noms, visite, proba, cohorte):
                      total=round(f["ttc"], 2), source=f["fichier"])],
         preuves=pr,
         brouillon=dict(objet=f"Créance {f['numero']} — injonction de payer ou passage en perte ?", corps=corps),
-        export=export.ligne(f["site"], D.REF, "OD", f["client"] or "", f["numero"],
+        export=export.ligne(f["site"], D.REF, "OD", nom["id"], f["numero"],
                             f"Créance douteuse {f['numero']} échue {jj(f['echeance'])}", round(f["ttc"], 2)),
         _tranche=D.tranche(retard),
     )

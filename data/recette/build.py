@@ -44,10 +44,11 @@ def charger():
     pieces = C.pieces()
     gr = G.grille_tarifaire()
     cond = G.conditions_contrats()
-    couv = Couverture(ctrs, parc)
+    clients = C.clients()
+    couv = Couverture(ctrs, parc, clients)
     visites = D.preparer_visites(C.interventions(), couv, gr, cond, pieces, cat)
     return dict(cat=cat, parc=parc, ctrs=ctrs, facts=facts, pieces=pieces, grille=gr, cond=cond,
-                couv=couv, visites=visites, clients=C.clients(), mails=C.courriels("contrats@"),
+                couv=couv, visites=visites, clients=clients, mails=C.courriels("contrats@"),
                 tva=C.taux_tva(facts))
 
 
@@ -55,18 +56,20 @@ def taux_mesures(X):
     """Rates measured on the history, shared by the priorities, the cash projection and the replay."""
     perte = D.perte_contrats(X["ctrs"], X["mails"])
     sans, avec = perte[False], perte[True]
-    proba, cohortes = {}, {}
+    proba, cohortes, gain = {}, {}, {}
     for t in D.TRANCHES:
         c, n = D.courbe_paiement(X["facts"], t)
         proba[t], cohortes[t] = sum(c), n
+        gain[t] = sum(D.courbe_paiement(X["facts"], t, avec_relance=True)[0]) - \
+            sum(D.courbe_paiement(X["facts"], t, avec_relance=False)[0])
     return dict(tva=X["tva"], perte=perte, perte_sans=sans[0] / sans[1], perte_avec=avec[0] / avec[1],
-                delta_perte=sans[0] / sans[1] - avec[0] / avec[1], proba=proba, cohortes=cohortes,
+                delta_perte=sans[0] / sans[1] - avec[0] / avec[1], proba=proba, cohortes=cohortes, gain_relance=gain,
                 paiement_bons={s: D.taux_paiement(X["facts"], {"intervention"}, s) for s in ("Paris", "Lyon")})
 
 
 def file_actions(X, r=None):
     r = r or taux_mesures(X)
-    noms = {c["id"]: c["nom"] for c in X["clients"]}
+    noms = A.Annuaire(X["clients"])
     cloture = X["cond"]["cloture_jours"]
     non_fact, _ = D.visites_sans_facture(X["visites"], X["facts"])
     bons, surveiller = D.bons_a_facturer(X["visites"], X["facts"], cloture)

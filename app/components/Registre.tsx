@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import type { Action, Etat, Evenement } from "@/lib/types";
 
 // The register replays the journal (Upstash via /api/journal) into a state per action.
@@ -17,7 +18,22 @@ interface Registre {
   brouillons: Map<string, { objet: string; corps: string }>;
   motifs: Map<string, string>;
   dictees: Action[];
-  noter: (e: Omit<Evenement, "horodatage" | "acteur" | "seq" | "prev_hash" | "hash"> & { acteur?: string }) => Promise<void>;
+  /** False while the journal status is unknown: decision buttons stay disabled. */
+  pret: boolean;
+  noter: (e: DemandeDecision) => Promise<void>;
+  /** Adds an entry the server already wrote (dictée), or keeps it locally without Redis. */
+  integrer: (e: Evenement) => void;
+}
+
+// What the browser asks for. `montant` is only kept for local display when the journal is
+// not connected; the server never receives it (it reads the amount from actions.json).
+export interface DemandeDecision {
+  action_id: string;
+  decision: Exclude<Evenement["decision"], "dictee">;
+  motif?: string;
+  payload?: unknown;
+  acteur?: string;
+  montant?: number | null;
 }
 
 const Ctx = createContext<Registre | null>(null);
@@ -54,7 +70,8 @@ function rejouer(evenements: Evenement[]) {
         brouillons.set(e.action_id, e.payload as { objet: string; corps: string });
         break;
       case "dictee":
-        dictees.push(e.payload as Action);
+        // Only bons written by /api/dictee (the journal refuses "dictee" from a browser).
+        if (e.acteur.endsWith(ACTEUR_DICTEE_SUFFIXE)) dictees.push(e.payload as Action);
         break;
     }
   }
@@ -101,8 +118,17 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  const garderLocal = useCallback((ev: Evenement) => {
+    setEvenements((prec) => {
+      const suite = [...prec, ev];
+      window.localStorage.setItem(CLE_LOCALE, JSON.stringify(suite));
+      return suite;
+    });
+  }, []);
+
   const noter = useCallback(
-    async (e: Omit<Evenement, "horodatage" | "acteur" | "seq" | "prev_hash" | "hash"> & { acteur?: string }) => {
+    async ({ montant, ...e }: DemandeDecision) => {
+      if (statut === "chargement") throw new Error("Journal en cours de chargement : réessayez dans un instant.");
       const demande = { ...e, acteur: e.acteur ?? ACTEUR_BUREAU };
       if (statut === "connecte") {
         const r = await fetch("/api/journal", {
@@ -114,20 +140,23 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
         if (!r.ok) throw new Error(corps.erreur ?? `Journal : erreur ${r.status}`);
         setEvenements((prec) => [...prec, corps.entree as Evenement]);
       } else {
-        const ev: Evenement = { ...demande, horodatage: new Date().toISOString() };
-        setEvenements((prec) => {
-          const suite = [...prec, ev];
-          window.localStorage.setItem(CLE_LOCALE, JSON.stringify(suite));
-          return suite;
-        });
+        garderLocal({ ...demande, montant: montant ?? null, horodatage: new Date().toISOString() });
       }
     },
-    [statut],
+    [statut, garderLocal],
+  );
+
+  const integrer = useCallback(
+    (ev: Evenement) => {
+      if (statut === "connecte") setEvenements((prec) => [...prec, ev]);
+      else garderLocal(ev);
+    },
+    [statut, garderLocal],
   );
 
   const valeur = useMemo<Registre>(
-    () => ({ statut, message, evenements, ...rejouer(evenements), noter }),
-    [statut, message, evenements, noter],
+    () => ({ statut, message, evenements, ...rejouer(evenements), pret: statut !== "chargement", noter, integrer }),
+    [statut, message, evenements, noter, integrer],
   );
 
   return <Ctx.Provider value={valeur}>{children}</Ctx.Provider>;

@@ -1,19 +1,19 @@
 import { z } from "zod";
+import { indexActions } from "@/lib/data";
 import { ajouter, ConflitChaine, JOURNAL_NON_CONNECTE, lister, redisOuNull } from "@/lib/journal";
-import { DECISIONS } from "@/lib/journal-chain";
+import { controler } from "@/lib/journal-regles";
 
 export const dynamic = "force-dynamic";
 
+// The browser sends a decision on an action; the server checks it against the queue and the
+// current journal, and takes the amount from actions.json (never from the request).
 const demandeSchema = z.object({
-  acteur: z.string().trim().min(1),
+  acteur: z.string(),
   action_id: z.string().min(1),
-  decision: z.enum(DECISIONS),
-  motif: z.string().trim().optional(),
-  montant: z.number().nullable(),
+  decision: z.string(),
+  motif: z.string().optional(),
   payload: z.unknown().optional(),
 });
-
-const AVEC_MOTIF = new Set(["ecarter", "perte"]);
 
 export async function GET() {
   const redis = redisOuNull();
@@ -24,13 +24,19 @@ export async function GET() {
 export async function POST(req: Request) {
   const redis = redisOuNull();
   if (!redis) return Response.json({ erreur: JOURNAL_NON_CONNECTE }, { status: 503 });
-  const parse = demandeSchema.safeParse(await req.json());
-  if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
-  if (AVEC_MOTIF.has(parse.data.decision) && !parse.data.motif) {
-    return Response.json({ erreur: "Cette décision exige un motif." }, { status: 400 });
-  }
+  let corps: unknown;
   try {
-    return Response.json({ entree: await ajouter(redis, parse.data) }, { status: 201 });
+    corps = await req.json();
+  } catch {
+    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+  }
+  const parse = demandeSchema.safeParse(corps);
+  if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
+  const index = await indexActions();
+  try {
+    const r = await ajouter(redis, (entrees) => controler(parse.data, (id) => index.get(id), entrees));
+    if (!r.ok) return Response.json({ erreur: r.erreur }, { status: r.statut });
+    return Response.json({ entree: r.entree }, { status: 201 });
   } catch (e) {
     if (e instanceof ConflitChaine) return Response.json({ erreur: e.message }, { status: 409 });
     throw e;

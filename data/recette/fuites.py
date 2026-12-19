@@ -52,7 +52,7 @@ def fuites(X, ctx):
 
     ajoute("lyon_non_facturees", f"Lyon : {len(ly)} visites jamais facturées",
            _somme(ly, "attendu"), "€ HT",
-           f"{len(ly)} visites Lyon terminées avant le {cut:%d/%m/%Y} (6 semaines échues), facturables selon la grille 2026, "
+           f"{len(ly)} visites Lyon terminées avant le {cut:%d/%m/%Y} (clôture de {X['cond']['cloture_jours']} jours échue), facturables selon la grille 2026, "
            "client sans aucun contrat à la date, aucune facture portant le n° de bon, aucune facture d'intervention "
            f"sans référence du même client dans les 90 jours (tout montant, 1 pour 1). Dont 12 derniers mois : "
            f"{len(ly12)} visites, {_somme(ly12, 'attendu'):.0f} € HT.",

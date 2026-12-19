@@ -9,7 +9,11 @@ import {
   rapprocherPiece,
   type Extraction,
 } from "@/lib/chiffrage";
+import { bornesDictee } from "@/lib/bornes";
 import { lireActions, lireClients, lireGrille, lireMeta } from "@/lib/data";
+import { controlerExtraction } from "@/lib/dictee-regles";
+import { ajouter, ConflitChaine, redisOuNull } from "@/lib/journal";
+import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { euros } from "@/lib/format";
 import type { Action } from "@/lib/types";
 
@@ -39,14 +43,23 @@ const extractionSchema = z.object({
   bon_papier: z.string().nullable().describe("Numéro de bon papier si dicté (ex. LY26-5637), sinon null"),
 });
 
-const requeteSchema = z.object({ texte: z.string().trim().min(10, "Texte trop court pour un compte rendu.") });
+const requeteSchema = z.object({
+  texte: z.string().trim().min(10, "Texte trop court pour un compte rendu.").max(4000, "Compte rendu trop long (4 000 caractères au plus)."),
+  acteur: z.string().trim().min(1),
+});
 
 function cleGateway(): boolean {
   return Boolean(process.env.AI_GATEWAY_API_KEY || process.env.VERCEL_OIDC_TOKEN);
 }
 
 export async function POST(req: Request) {
-  const parse = requeteSchema.safeParse(await req.json());
+  let corps: unknown;
+  try {
+    corps = await req.json();
+  } catch {
+    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+  }
+  const parse = requeteSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
 
   if (!cleGateway()) {
@@ -71,7 +84,12 @@ export async function POST(req: Request) {
     return Response.json({ erreur: `Extraction en échec (${MODELE}) : ${(e as Error).message}` }, { status: 502 });
   }
 
-  const [grille, clients, actions, meta] = await Promise.all([lireGrille(), lireClients(), lireActions(), lireMeta()]);
+  const [grille, clients, actions, meta, bornes] = await Promise.all([lireGrille(), lireClients(), lireActions(), lireMeta(), bornesDictee()]);
+
+  const problemes = controlerExtraction(extraction, bornes);
+  if (problemes.length > 0) {
+    return Response.json({ erreur: `À vérifier, rien n'est chiffré : ${problemes.join(" ")}`, extraction, bornes }, { status: 422 });
+  }
 
   const rc = rapprocherClient(clients, extraction.client, extraction.ville);
   if (!rc.trouve) {
@@ -163,5 +181,20 @@ export async function POST(req: Request) {
     export: { format: exp.format, colonnes: exp.colonnes, ligne: exp.ligne },
   };
 
-  return Response.json({ action, extraction, inclus: c.inclus, non_chiffre: [...c.non_chiffre, ...piecesInconnues] });
+  const reponse = { action, extraction, inclus: c.inclus, non_chiffre: [...c.non_chiffre, ...piecesInconnues] };
+
+  // The dictated bon enters the shared journal from here only, with the server's amount.
+  const redis = redisOuNull();
+  if (!redis) return Response.json({ ...reponse, journal: "non_connecte" });
+  try {
+    const r = await ajouter(redis, () => ({
+      ok: true,
+      demande: { acteur: parse.data.acteur + ACTEUR_DICTEE_SUFFIXE, action_id: id, decision: "dictee", montant: c.total, payload: action },
+    }));
+    if (!r.ok) return Response.json({ erreur: r.erreur }, { status: r.statut });
+    return Response.json({ ...reponse, journal: "ecrit", entree: r.entree });
+  } catch (e) {
+    if (e instanceof ConflitChaine) return Response.json({ erreur: e.message }, { status: 409 });
+    throw e;
+  }
 }

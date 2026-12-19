@@ -72,7 +72,8 @@ def rejeu(X, taux):
     pb = taux["paiement_bons"]
     impact = [
         dict(levier="bons facturés à temps", valeur_ht=round(sum(tjh[s] * pb[s] for s in tjh), 2),
-             formule="Σ par site (€ HT des bons signalés avant 42 j et jamais facturés × taux de paiement observé)",
+             formule=(f"Σ par site (€ HT des bons signalés avant la clôture de {X['cond']['cloture_jours']} j "
+                      "et jamais facturés × taux de paiement observé)"),
              taux=[dict(nom=f"taux de paiement des factures d'intervention {s}", valeur=round(pb[s], 3),
                         source="detecteurs.taux_paiement (factures d'intervention observables 210 j)") for s in pb],
              nature="estimation"),

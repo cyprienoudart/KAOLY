@@ -1,20 +1,21 @@
 import { Absent } from "@/components/Absent";
 import { BlocRejeu } from "@/components/BlocRejeu";
-import { lireRejeu } from "@/lib/data";
-import type { Rejeu } from "@/lib/types";
+import { lireGrille, lireRejeu } from "@/lib/data";
+import type { Grille, Rejeu } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function PageRejeu() {
   let rejeu: Rejeu;
+  let grille: Grille;
   try {
-    rejeu = await lireRejeu();
+    [rejeu, grille] = await Promise.all([lireRejeu(), lireGrille()]);
   } catch (e) {
     return <Absent erreur={e} />;
   }
   return (
     <div className="space-y-6">
-      <BlocRejeu rejeu={rejeu} complet />
+      <BlocRejeu rejeu={rejeu} complet clotureJours={grille.regles_contrat.cloture_jours} />
       <section>
         <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Mois par mois</h2>
         <div className="overflow-x-auto">

@@ -9,7 +9,7 @@ export const LIBELLE_ETAT: Record<Etat, string> = {
   valide: "Validé",
   ecarte: "Écarté",
   facture: "Facturé",
-  encaisse: "Encaissé",
+  encaisse: "Encaissé (simulé en démo)",
   injonction: "Injonction",
   perte: "Perte",
 };
@@ -37,7 +37,7 @@ const GESTES = {
 } as const;
 
 export function Gestes({ action, compact = false }: { action: ActionLegere; compact?: boolean }) {
-  const { etats, noter } = useRegistre();
+  const { etats, noter, pret } = useRegistre();
   const etat = etats.get(action.id) ?? "detecte";
   const [ecart, setEcart] = useState(false);
   const [motif, setMotif] = useState("");
@@ -53,7 +53,7 @@ export function Gestes({ action, compact = false }: { action: ActionLegere; comp
         action_id: action.id,
         decision: negatif ? g.non : g.oui,
         motif: negatif ? motif.trim() : undefined,
-        montant: action.montant,
+        montant: action.montant, // local display only; the server reads its own amount
       });
       setEcart(false);
       setMotif("");
@@ -72,7 +72,7 @@ export function Gestes({ action, compact = false }: { action: ActionLegere; comp
         <>
           <button
             type="button"
-            disabled={envoi}
+            disabled={envoi || !pret}
             onClick={() => faire(false)}
             className="border border-froid bg-froid px-3 py-1 text-sm font-bold text-white hover:bg-[#255a75] disabled:opacity-50"
           >
@@ -80,7 +80,7 @@ export function Gestes({ action, compact = false }: { action: ActionLegere; comp
           </button>
           <button
             type="button"
-            disabled={envoi}
+            disabled={envoi || !pret}
             onClick={() => setEcart(true)}
             className="border border-encre px-3 py-1 text-sm hover:bg-filet disabled:opacity-50"
           >
@@ -104,7 +104,7 @@ export function Gestes({ action, compact = false }: { action: ActionLegere; comp
             aria-label={`Motif : ${g.nonLibelle}`}
             className="w-56 border border-encre bg-white px-2 py-1 text-sm"
           />
-          <button type="submit" disabled={!motif.trim() || envoi} className="border border-encre bg-encre px-3 py-1 text-sm text-white disabled:opacity-40">
+          <button type="submit" disabled={!motif.trim() || envoi || !pret} className="border border-encre bg-encre px-3 py-1 text-sm text-white disabled:opacity-40">
             {g.nonLibelle}
           </button>
           <button type="button" onClick={() => setEcart(false)} className="px-2 py-1 text-sm underline">

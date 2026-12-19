@@ -4,10 +4,10 @@ import { BarreEtats } from "@/components/BarreEtats";
 import { Courbe } from "@/components/Courbe";
 import { Gestes } from "@/components/Gestes";
 import { BlocRejeu } from "@/components/BlocRejeu";
-import { lireActions, lireFuites, lireRejeu, lireTresorerie } from "@/lib/data";
-import { euros, LIBELLE_TYPE, nombre } from "@/lib/format";
+import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
+import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
 import { trierFile } from "@/lib/tri";
-import { alleger, type Action, type Constat, type Fuites, type Rejeu, type Tresorerie } from "@/lib/types";
+import { alleger, type Action, type Constat, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -21,7 +21,7 @@ function phrase(toutes: Action[]): string {
   const morceaux = [`Ce matin, ${actions.length} actions à signer`];
   const montants: string[] = [];
   if (ht > 0) montants.push(`${euros(ht)} HT à facturer ou renouveler`);
-  if (ttc > 0) montants.push(`${euros(ttc)} TTC à encaisser`);
+  if (ttc > 0) montants.push(`${euros(ttc)} TTC de reste dû relançable`);
   if (montants.length) morceaux.push(`pour ${montants.join(" et ")}`);
   let p = morceaux.join(" ") + ".";
   if (urgents > 0) p += ` ${urgents} expire${urgents > 1 ? "nt" : ""} dans les 7 jours.`;
@@ -42,6 +42,8 @@ const VERDICT: Record<string, string> = { vrai: "text-billet", faux: "text-vermi
 
 export default async function Accueil() {
   let actions: Action[];
+  let meta: Meta;
+  let grille: Grille;
   let fuites: Fuites | null = null;
   let tresorerie: Tresorerie | null = null;
   let erreurFuites: unknown = null;
@@ -49,7 +51,7 @@ export default async function Accueil() {
   let rejeu: Rejeu | null = null;
   let erreurRejeu: unknown = null;
   try {
-    actions = await lireActions();
+    [actions, meta, grille] = await Promise.all([lireActions(), lireMeta(), lireGrille()]);
   } catch (e) {
     return <Absent erreur={e} />;
   }
@@ -73,7 +75,7 @@ export default async function Accueil() {
   return (
     <div className="space-y-8">
       <section>
-        <p className="text-sm uppercase tracking-wide text-gris">Lundi 8 h · Marion, présidente</p>
+        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 h · Marion, présidente · état des données à cette date</p>
         <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">{phrase(actions)}</h1>
       </section>
 
@@ -159,7 +161,7 @@ export default async function Accueil() {
 
         <section>
           <div className="flex items-baseline justify-between border-b border-encre pb-1">
-            <h2 className="font-titre text-lg font-bold uppercase">Trésorerie récupérable</h2>
+            <h2 className="font-titre text-lg font-bold uppercase">Encaissements attendus de la file</h2>
             <span className="tampon text-vermillon">Estimation</span>
           </div>
           {tresorerie ? (
@@ -180,7 +182,7 @@ export default async function Accueil() {
           )}
         </section>
       </div>
-      {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} /> : <Absent erreur={erreurRejeu} />}
+      {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} clotureJours={grille.regles_contrat.cloture_jours} /> : <Absent erreur={erreurRejeu} />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { BarresMensuelles } from "./BarresMensuelles";
 const entier = (n: number) => nombre(Math.round(n));
 
 // Measured volumes (what the detectors would have flagged each month) and estimated impact.
-export function BlocRejeu({ rejeu, complet }: { rejeu: Rejeu; complet: boolean }) {
+export function BlocRejeu({ rejeu, complet, clotureJours }: { rejeu: Rejeu; complet: boolean; clotureJours: number }) {
   const mois = rejeu.mois.map((m) => m.mois);
   const t = rejeu.totaux;
   return (
@@ -30,7 +30,7 @@ export function BlocRejeu({ rejeu, complet }: { rejeu: Rejeu; complet: boolean }
             mois={mois}
             formater={entier}
             series={[
-              { libelle: "Bons signalés avant 42 j", couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_signales) },
+              { libelle: `Bons signalés avant ${clotureJours} j`, couleur: "#1c2733", valeurs: rejeu.mois.map((m) => m.bons_signales) },
               { libelle: "Contrats à J-90 sans proposition", couleur: "#2f6f8f", valeurs: rejeu.mois.map((m) => m.contrats_signales_j90) },
               { libelle: "Créances passées en contentieux", couleur: "#c8402a", valeurs: rejeu.mois.map((m) => m.contentieux_nouveaux) },
             ]}

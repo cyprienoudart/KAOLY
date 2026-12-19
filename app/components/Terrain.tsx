@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import type { Action } from "@/lib/types";
+import type { Action, Evenement } from "@/lib/types";
 import { euros, nombre } from "@/lib/format";
+import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { ACTEUR_TERRAIN, useRegistre } from "./Registre";
 
 // Minimal typing of the Web Speech API (not in TypeScript's DOM lib).
@@ -28,12 +29,14 @@ interface Resultat {
   action: Action;
   inclus: string[];
   non_chiffre: string[];
+  journal: "ecrit" | "non_connecte";
+  entree?: Evenement;
 }
 
 const GROS = "min-h-16 w-full px-4 text-lg font-bold";
 
 export function Terrain() {
-  const { noter, dictees } = useRegistre();
+  const { integrer, pret } = useRegistre();
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
   const [source, setSource] = useState<string | null>(null);
@@ -90,14 +93,26 @@ export function Terrain() {
     setResultat(null);
     setEnvoi(true);
     try {
-      const r = await fetch("/api/dictee", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texte }) });
+      const r = await fetch("/api/dictee", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texte, acteur: ACTEUR_TERRAIN }) });
       const corps = await r.json();
       if (!r.ok) {
         setErreur(corps.erreur ?? `Erreur ${r.status}`);
         if (corps.candidats) setCandidats(corps.candidats);
         return;
       }
-      setResultat(corps as Resultat);
+      const res = corps as Resultat;
+      // The server already wrote the bon in the shared journal; without Redis it stays in this browser.
+      integrer(
+        res.entree ?? {
+          horodatage: new Date().toISOString(),
+          acteur: ACTEUR_TERRAIN + ACTEUR_DICTEE_SUFFIXE,
+          action_id: res.action.id,
+          decision: "dictee",
+          montant: res.action.montant,
+          payload: res.action,
+        },
+      );
+      setResultat(res);
     } catch (e) {
       setErreur((e as Error).message);
     } finally {
@@ -105,7 +120,6 @@ export function Terrain() {
     }
   }
 
-  const dejaEnFile = resultat ? dictees.some((d) => d.id === resultat.action.id) : false;
 
   return (
     <div className="mx-auto max-w-md space-y-4 text-[18px]">
@@ -141,10 +155,10 @@ export function Terrain() {
       <button
         type="button"
         onClick={envoyer}
-        disabled={envoi || texte.trim().length < 10}
+        disabled={envoi || !pret || texte.trim().length < 10}
         className={`${GROS} border-2 border-encre bg-encre text-white disabled:opacity-40`}
       >
-        {envoi ? "Lecture du compte rendu…" : "Chiffrer ce bon"}
+        {envoi ? "Lecture du compte rendu…" : "Clôturer et chiffrer ce bon"}
       </button>
 
       {erreur && (
@@ -190,25 +204,12 @@ export function Terrain() {
           )}
           <p className="chiffre mt-2 text-right text-xl font-semibold">{euros(resultat.action.montant)} HT</p>
           <p className="text-xs text-gris">Montant calculé par la grille 2026 et le catalogue, pas par l’IA.</p>
-          {dejaEnFile ? (
-            <Link href="/file" className={`${GROS} mt-3 flex items-center justify-center border-2 border-billet text-billet`}>
-              Dans la file à facturer → voir
-            </Link>
-          ) : (
-            <button
-              type="button"
-              onClick={async () => {
-                try {
-                  await noter({ action_id: resultat.action.id, decision: "dictee", montant: resultat.action.montant, acteur: ACTEUR_TERRAIN, payload: resultat.action });
-                } catch (e) {
-                  setErreur((e as Error).message);
-                }
-              }}
-              className={`${GROS} mt-3 border-2 border-froid bg-froid text-white`}
-            >
-              Mettre dans la file à facturer
-            </button>
-          )}
+          <p className="mt-2 text-sm">
+            {resultat.journal === "ecrit" ? "Inscrit au journal partagé, dans la file à facturer." : "Journal non connecté : gardé dans ce navigateur seulement."}
+          </p>
+          <Link href="/file?type=bon" className={`${GROS} mt-3 flex items-center justify-center border-2 border-billet text-billet`}>
+            Voir dans la file à facturer →
+          </Link>
         </section>
       )}
     </div>

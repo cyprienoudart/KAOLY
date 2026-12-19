@@ -1,4 +1,4 @@
-import { readFile } from "node:fs/promises";
+import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Action, ClientIndex, Fuites, Grille, Meta, Rejeu, Tresorerie } from "./types";
 
@@ -12,15 +12,24 @@ export class DonneesAbsentes extends Error {
   }
 }
 
+// Parsed files are kept per process and re-read when their mtime changes (the data
+// agent regenerates them while the dev server runs).
+const memo = new Map<string, { mtime: number; valeur: unknown }>();
+
 async function lire<T>(fichier: string): Promise<T> {
-  let texte: string;
+  const chemin = path.join(DATA_DIR, fichier);
+  let mtime: number;
   try {
-    texte = await readFile(path.join(DATA_DIR, fichier), "utf8");
+    mtime = (await stat(chemin)).mtimeMs;
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === "ENOENT") throw new DonneesAbsentes(fichier);
     throw e;
   }
-  return JSON.parse(texte) as T;
+  const deja = memo.get(chemin);
+  if (deja && deja.mtime === mtime) return deja.valeur as T;
+  const valeur = JSON.parse(await readFile(chemin, "utf8")) as T;
+  memo.set(chemin, { mtime, valeur });
+  return valeur;
 }
 
 export const lireMeta = () => lire<Meta>("meta.json");
@@ -34,4 +43,8 @@ export const lireRejeu = () => lire<Rejeu>("rejeu.json");
 export async function lireAction(id: string): Promise<Action | undefined> {
   const actions = await lireActions();
   return actions.find((a) => a.id === id);
+}
+
+export async function indexActions(): Promise<Map<string, Action>> {
+  return new Map((await lireActions()).map((a) => [a.id, a]));
 }

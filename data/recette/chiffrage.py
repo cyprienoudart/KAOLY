@@ -16,8 +16,14 @@ import math
 class Couverture:
     """Which contract covers a visit, at the date of the visit."""
 
-    def __init__(self, contrats, parc):
+    def __init__(self, contrats, parc, clients=()):
         self.par_id = {c["id"]: c for c in contrats}
+        # customers sharing the same SIRET are one company filed under several ids (CRM duplicates)
+        par_siret = {}
+        for c in clients:
+            if c.get("siret"):
+                par_siret.setdefault(c["siret"], []).append(c["id"])
+        self.jumeaux = {i: ids for ids in par_siret.values() if len(ids) > 1 for i in ids}
         self.par_client = {}
         for c in contrats:
             self.par_client.setdefault(c["client"], []).append(c)
@@ -27,11 +33,17 @@ class Couverture:
     def actif(c, d):
         return d is not None and c["debut"] <= d and (c["fin"] is None or d <= c["fin"])
 
-    def contrat_client(self, client, d):
-        """Any contract of the customer valid at date d (customer level, used by R-BON)."""
-        for c in self.par_client.get(client, []):
-            if self.actif(c, d):
-                return c
+    def contrat_client(self, client, d, contrat_visite=None):
+        """Contract under which the customer is served at date d (used by R-BON, fuites, clients.json):
+        the contract written on the visit if active, else any contract of the customer, else any
+        contract of a customer with the same SIRET."""
+        c = self.par_id.get(contrat_visite)
+        if c and self.actif(c, d):
+            return c
+        for cid in [client] + [j for j in self.jumeaux.get(client, []) if j != client]:
+            for c in self.par_client.get(cid, []):
+                if self.actif(c, d):
+                    return c
         return None
 
     def contrat_equipement(self, contrat_visite, equipement, d):

@@ -11,7 +11,7 @@ const ETAPES: { etat: Etat; libelle: string; note: string; style: string }[] = [
   { etat: "detecte", libelle: "Détecté", note: "potentiel, non garanti", style: "hachure text-encre" },
   { etat: "valide", libelle: "Validé", note: "signé par un humain", style: "bg-white text-froid" },
   { etat: "facture", libelle: "Facturé", note: "exporté vers Sage / EBP", style: "bg-white text-encre" },
-  { etat: "encaisse", libelle: "Encaissé", note: "simulé en démo : aucun retour comptable", style: "bg-white text-billet" },
+  { etat: "encaisse", libelle: "Encaissé (simulé en démo)", note: "aucun retour comptable", style: "bg-white text-billet" },
 ];
 
 function sommes(actions: Montant[]) {
@@ -26,7 +26,7 @@ function sommes(actions: Montant[]) {
 
 // Euros per state. States are never added together: each cell is its own total.
 export function BarreEtats({ actions }: { actions: Montant[] }) {
-  const { etats, dictees, noter } = useRegistre();
+  const { etats, dictees, noter, pret } = useRegistre();
   const toutes: Montant[] = [...actions, ...dictees];
   const parEtat = (e: Etat) => toutes.filter((a) => (etats.get(a.id) ?? "detecte") === e);
   const factures = parEtat("facture");
@@ -48,6 +48,7 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
               {etat === "facture" && factures.length > 0 && (
                 <button
                   type="button"
+                  disabled={!pret}
                   onClick={async () => {
                     for (const a of factures) {
                       await noter({ action_id: a.id, decision: "encaisser_simule", montant: a.montant });

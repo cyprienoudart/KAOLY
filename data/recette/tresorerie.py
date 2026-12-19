@@ -1,12 +1,14 @@
-"""Cash projection 2027-01 -> 2027-06 per lever (ESTIMATION), rates measured on the history.
+"""Cash ATTRIBUTABLE to Recette, 2027-01 -> 2027-06 per lever (ESTIMATION), rates measured on the history.
+Cash that comes in anyway is never counted.
 
-- relances: for each queued reminder (31-180 days past due), the monthly payment curve of historical
-  invoices still unpaid at the start of the same age band (detecteurs.courbe_paiement). Reminders
-  are assumed sent at the end of December 2026, so month 1 = January 2027.
+- relances: for each queued reminder (31-180 days past due), amount due x (monthly payment curve of
+  historical invoices of the same age band WITH a reminder - WITHOUT one) (detecteurs.courbe_paiement).
+  Reminders are assumed sent at the end of December 2026, so month 1 = January 2027.
 - contentieux (> 180 days): not projected — no such invoice was ever paid in the history.
-- bons: invoices assumed issued on 2026-12-15; paid along the observed delay invoice -> payment of the
+- bons: without the action the bon is never invoiced (closing rule), so all its cash is attributable;
+  invoices assumed issued on 2026-12-15; paid along the observed delay invoice -> payment of the
   site's intervention invoices (unpaid ones count as never paid). Amount TTC.
-- renouvellements: signed with the observed renewal rate of express contracts that received a proposal,
+- renouvellements: gain = lapse rate without proposal - with proposal (express contracts at term),
   invoiced the day after the term, paid along the observed delay of contract invoices. Amount TTC.
 """
 from datetime import date, timedelta
@@ -38,7 +40,7 @@ def tresorerie(X, ctx, acts):
         avec, n1 = D.courbe_paiement(facts, t, avec_relance=True)
         sans, n0 = D.courbe_paiement(facts, t, avec_relance=False)
         tout, n = D.courbe_paiement(facts, t)
-        courbes[t], sans_par[t] = tout, sans
+        courbes[t], sans_par[t] = avec, sans
         hyp.append(dict(levier="relances" if t < D.SEUIL_CONTENTIEUX else "contentieux", taux=round(sum(tout), 3),
                         justification=(f"Factures historiques encore impayées {t} j après échéance ({n}) : "
                                        f"{100 * sum(tout):.1f} % payées dans les 6 mois suivants ; relancées "
@@ -50,13 +52,14 @@ def tresorerie(X, ctx, acts):
             continue
         t = D.tranche(D.retard(rel_by_id[a["id"]]))
         du += a["montant"]
-        gain += a["montant"] * (sum(courbes[t]) - sum(sans_par[t]))
         for k, m in enumerate(MOIS):
-            mois[m]["relances"] += a["montant"] * courbes[t][k]
+            g = a["montant"] * (courbes[t][k] - sans_par[t][k])
+            mois[m]["relances"] += g
+            gain += g
     hyp.append(dict(levier="relances (écart relancées − non relancées)", taux=round(gain / du, 3) if du else 0.0,
-                    justification=(f"Mois 1 après la relance = janvier 2027. Écart mesuré appliqué à la file : "
-                                   f"{gain:.0f} € TTC sur {du:.0f} € dus ; la colonne « relances » est le cash attendu de "
-                                   "ces factures, qui serait en grande partie encaissé sans relance.")))
+                    justification=(f"Mois 1 après la relance = janvier 2027. La colonne « relances » ne compte que "
+                                   f"l'écart mesuré : {gain:.0f} € TTC sur {du:.0f} € dus ; le reste serait encaissé "
+                                   "sans relance et n'est pas attribué à Recette.")))
 
     for site in ("Paris", "Lyon"):
         delais, n = D.delais_paiement(facts, {"intervention"}, site)
@@ -68,11 +71,12 @@ def tresorerie(X, ctx, acts):
             if a["type"] == "bon" and a["site"] == site:
                 ventiler(a["montant"] * (1 + tva), EMISSION_BONS, delais, n, mois, "bons")
 
-    taux_ren = 1 - r["perte_avec"]
+    taux_ren = r["delta_perte"]
     delais, n = D.delais_paiement(facts, {"contrat"})
     hyp.append(dict(levier="renouvellements", taux=round(taux_ren, 3),
-                    justification=(f"Taux de renouvellement observé des contrats exprès arrivés à terme qui ont reçu une "
-                                   f"proposition : {100 * taux_ren:.1f} % ({r['perte'][True][1]} contrats). Facture émise le "
+                    justification=(f"Renouvellements gagnés par la proposition : perte sans proposition "
+                                   f"{100 * r['perte_sans']:.1f} % − avec {100 * r['perte_avec']:.1f} % = {100 * taux_ren:.1f} % "
+                                   f"({r['perte'][False][1]} et {r['perte'][True][1]} contrats). Facture émise le "
                                    f"lendemain du terme, payée selon le délai observé sur {n} factures de contrat. Montant TTC.")))
     for a in acts:
         if a["type"] == "renouvellement":
@@ -85,5 +89,5 @@ def tresorerie(X, ctx, acts):
         for k in ("relances", "bons", "renouvellements"):
             m[k] = round(m[k], 2)
     return dict(hypotheses=hyp, mois=list(mois.values()), nature="estimation",
-                note=("Estimation, pas une mesure : encaissements attendus si toute la file du 01/12/2026 est traitée "
-                      "en décembre. Les contentieux (> 180 j) ne sont pas projetés : l'historique n'en paie aucun."))
+                note=("Estimation, pas une mesure : encaissements attribuables à Recette (gain mesuré de chaque action) si "
+                      "toute la file du 01/12/2026 est traitée en décembre. Les contentieux (> 180 j) ne sont pas projetés : l'historique n'en paie aucun."))

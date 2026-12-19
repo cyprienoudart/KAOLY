@@ -31,3 +31,14 @@ export const LIBELLE_NATURE: Record<string, string> = {
   a_renouveler: "à renouveler",
   a_decider: "à décider (injonction ou perte)",
 };
+
+/** « mardi 1 décembre 2026 » from an ISO date (the day of the week is computed, never typed). */
+export function jourFr(iso: string): string {
+  return new Date(`${iso.slice(0, 10)}T12:00:00Z`).toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}

@@ -29,13 +29,23 @@ export class ConflitChaine extends Error {}
 
 const TENTATIVES = 5;
 
-export async function ajouter(redis: Redis, demande: Demande): Promise<EntreeStockee> {
+export type Construction = { ok: true; demande: Demande } | { ok: false; statut: number; erreur: string };
+
+/**
+ * Builds the entry from the journal as it stands (the rules see the current states), then
+ * appends it only if nobody wrote in between; otherwise re-reads and re-checks.
+ */
+export async function ajouter(
+  redis: Redis,
+  construire: (entrees: EntreeStockee[]) => Construction,
+): Promise<{ ok: true; entree: EntreeStockee } | { ok: false; statut: number; erreur: string }> {
   for (let i = 0; i < TENTATIVES; i++) {
-    const brut = (await redis.lindex(CLE, -1)) as string | null;
-    const tete = brut ? (JSON.parse(brut) as EntreeStockee) : null;
-    const entree = chainer(tete, demande, new Date().toISOString());
+    const entrees = await lister(redis);
+    const c = construire(entrees);
+    if (!c.ok) return c;
+    const entree = chainer(entrees.at(-1) ?? null, c.demande, new Date().toISOString());
     const ok = await redis.eval<[string, string], number>(AJOUT_SI_TETE, [CLE], [entree.prev_hash, JSON.stringify(entree)]);
-    if (Number(ok) === 1) return entree;
+    if (Number(ok) === 1) return { ok: true, entree };
   }
   throw new ConflitChaine(`Journal : ${TENTATIVES} écritures concurrentes de suite, décision non enregistrée. Réessayez.`);
 }

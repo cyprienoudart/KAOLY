@@ -97,7 +97,7 @@ export function DetailAction({ action: a }: { action: Action }) {
         </ul>
       </section>
 
-      <section>
+      <section id="brouillon">
         <h2 className="font-titre text-lg font-bold uppercase">Brouillon</h2>
         <div className="mt-2 border border-filet bg-white p-3"><Brouillon action={a} /></div>
       </section>

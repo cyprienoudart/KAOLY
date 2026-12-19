@@ -121,8 +121,10 @@ def test_priorite_esperance_encaissable(file):
     for a in acts.values():
         if a["type"] == "relance":
             f = next(f for f in ctx["rel"] if f"REL-{f['numero']}" == a["id"])
-            p = sum(D.courbe_paiement(X["facts"], D.tranche(D.retard(f)))[0])
-            assert abs(a["euros_attendus"] - a["montant"] * p) < 0.01
+            t = D.tranche(D.retard(f))
+            gain = sum(D.courbe_paiement(X["facts"], t, avec_relance=True)[0]) - \
+                sum(D.courbe_paiement(X["facts"], t, avec_relance=False)[0])
+            assert abs(a["euros_attendus"] - a["montant"] * gain) < 0.01
     ordre = sorted(acts.values(), key=lambda a: -a["euros_attendus"])
     assert [a["priorite"] for a in ordre] == sorted((a["priorite"] for a in ordre), reverse=True)
 
@@ -166,3 +168,50 @@ def test_bons_dans_la_fenetre(file):
     _, acts, _ = file
     bons = [a for a in acts.values() if a["type"] == "bon"]
     assert bons and all(0 <= a["jours_restants"] <= 42 for a in bons)
+
+
+def test_bon_client_sous_contrat_par_visite_ou_jumeau(file):
+    _, acts, _ = file
+    assert "BON-INT-IDF-2026-16611" not in acts
+
+
+def test_couverture_contrat_visite_et_jumeau_siret():
+    from chiffrage import Couverture
+    ct = dict(id="CT-1", client="A", debut=date(2026, 1, 1), fin=None)
+    couv = Couverture([ct], {}, [dict(id="A", siret="123"), dict(id="B", siret="123"), dict(id="Z", siret="9")])
+    d = date(2026, 6, 1)
+    assert couv.contrat_client("B", d) is ct                 # same SIRET as the contract holder
+    assert couv.contrat_client("Z", d) is None
+    assert couv.contrat_client("Z", d, "CT-1") is ct         # contract written on the visit
+
+
+def test_bon_connu_seulement_apres_saisie():
+    intervention = D.REF - timedelta(days=10)
+    saisie = D.REF - timedelta(days=2)
+    v = dict(site="Lyon", id="LY-T", client="C", statut="terminee", attendu=100.0, date=intervention,
+             contrat_client=None, rapport="papier", connu_le=saisie)
+    assert D.bons_a_facturer([v], [], 42, D.REF - timedelta(days=5)) == ([], [])
+    assert D.bons_a_facturer([v], [], 42, D.REF)[0] == [v]
+    jamais = dict(v, connu_le=None)
+    assert D.bons_a_facturer([jamais], [], 42, D.REF) == ([], [])
+
+
+def test_libelle_client_quand_id_absent(file):
+    _, acts, _ = file
+    assert acts["REL-FA2026-013993"]["client"]["nom"] == "Le Rital"
+    assert not any("non renseigné" in a["client"]["nom"] for a in acts.values())
+
+
+def test_delai_cloture_lu_dans_le_document():
+    assert G.delai_cloture("un rapport qui n'est pas facturé six semaines après l'intervention ne l'est plus") == 42
+    assert G.delai_cloture("un rapport qui n'est pas facturé 10 jours après l'intervention") == 10
+    with pytest.raises(ValueError):
+        G.delai_cloture("aucune règle")
+
+
+def test_tresorerie_relances_seulement_le_gain(file):
+    import tresorerie as T
+    X, acts, ctx = file
+    t = T.tresorerie(X, ctx, list(acts.values()))
+    gain = sum(a["euros_attendus"] for a in acts.values() if a["type"] == "relance")
+    assert abs(sum(m["relances"] for m in t["mois"]) - gain) < 1

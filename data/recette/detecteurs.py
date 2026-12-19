@@ -22,7 +22,7 @@ TRANCHES = (30, 90, SEUIL_CONTENTIEUX)   # age bands (days past due) of the paym
 def preparer_visites(visites, couv, grille, conditions, pieces, catalogue):
     """Add contract coverage and the expected amounts to each visit (in place)."""
     for v in visites:
-        v["contrat_client"] = couv.contrat_client(v["client"], v["date"])
+        v["contrat_client"] = couv.contrat_client(v["client"], v["date"], v["contrat"])
         ce = couv.contrat_equipement(v["contrat"], v["equipement"], v["date"])
         v["formule_eq"] = ce["formule"] if ce else None
         v["contrat_eq"] = ce["id"] if ce else None
@@ -88,15 +88,16 @@ def delai_app(visites, facts, ref=REF):
 
 
 def bons_a_facturer(visites, facts, cloture_jours, ref=REF):
-    """R-BON as seen on `ref`: visits not invoiced (visites_sans_facture) still inside the 6-week window.
-    A report sent by the app is only queued once older than the app's measured grace period
+    """R-BON as seen on `ref`: visits not invoiced (visites_sans_facture) still inside the closing window,
+    and known to the office on `ref` (connu_le: typing date of a Lyon paper slip, visit date otherwise);
+    the countdown always starts at the visit. A report sent by the app is only queued once older than the app's measured grace period
     (delai_app); younger ones are returned apart, 'à surveiller'.
     Returns (queued, watched)."""
     nf, _ = visites_sans_facture(visites, facts, ref)
     _, seuil, _ = delai_app(visites, facts, ref)
     file, surveiller = [], []
     for v in nf:
-        if not dans_fenetre(v["date"], cloture_jours, ref):
+        if not dans_fenetre(v["date"], cloture_jours, ref) or not (v["connu_le"] and v["connu_le"] <= ref):
             continue
         (surveiller if v["rapport"] == "app" and (ref - v["date"]).days <= seuil else file).append(v)
     return file, surveiller
@@ -276,24 +277,27 @@ def euros_attendus(action, r):
     r carries the measured rates:
     - bon: amount HT x (1 + VAT) x observed payment rate of the site's intervention invoices
       (lost entirely after the 6-week cut-off, so the whole amount is at stake);
-    - relance: amount due x probability of payment within 6 months measured on the history for the
-      invoice's age band (probabilite_paiement);
+    - relance: amount due x (share paid within 6 months WITH a reminder - WITHOUT a reminder), measured on
+      the history for the invoice's age band: only the gain the reminder brings, never the cash that
+      comes in anyway;
     - renouvellement: annual amount HT x (1 + VAT) x (lapse rate without proposal - with proposal);
-    - contentieux: amount due x probability of payment measured beyond 180 days (0 in the history).
+    - contentieux: the same reminder gain measured beyond 180 days (0 in the history).
     """
     t, m = action["type"], action["montant"]
     if t == "bon":
         return m * (1 + r["tva"]) * r["paiement_bons"][action["site"]]
     if t == "renouvellement":
         return m * (1 + r["tva"]) * r["delta_perte"]
-    return m * r["proba"][action["_tranche"]]
+    return m * r["gain_relance"][action["_tranche"]]
 
 
 def priorites(actions, r):
-    """euros_attendus on each action; priorite = round(100 x ln(1 + e) / ln(1 + e_max)) over the queue."""
+    """euros_attendus on each action; priorite = round(100 x ln(1 + e) / ln(1 + e_max)) over the queue,
+    and 0 when the measured gain is not positive (the action brings nothing measurable)."""
     for a in actions:
         a["euros_attendus"] = round(euros_attendus(a, r), 2)
     emax = max([a["euros_attendus"] for a in actions] + [1])
     for a in actions:
-        a["priorite"] = int(round(100 * math.log1p(a["euros_attendus"]) / math.log1p(emax)))
+        e = a["euros_attendus"]
+        a["priorite"] = int(round(100 * math.log1p(e) / math.log1p(emax))) if e > 0 else 0
     return actions

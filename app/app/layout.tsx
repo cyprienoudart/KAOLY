@@ -6,7 +6,7 @@ import "@fontsource/ibm-plex-mono/latin-400.css";
 import "@fontsource/ibm-plex-mono/latin-600.css";
 import Link from "next/link";
 import { BandeauJournal, RegistreProvider } from "@/components/Registre";
-import { lireMeta } from "@/lib/data";
+import { DonneesAbsentes, lireMeta } from "@/lib/data";
 import { dateFr } from "@/lib/format";
 import "./globals.css";
 
@@ -21,8 +21,10 @@ async function dateDonnees(): Promise<string> {
   try {
     const meta = await lireMeta();
     return `Données arrêtées au ${dateFr(meta.date_reference)}`;
-  } catch {
-    return "Données absentes : lancer python3 data/recette/build.py";
+  } catch (e) {
+    // Only a missing file is expected; a corrupt file or a permission error must surface.
+    if (e instanceof DonneesAbsentes) return e.message;
+    throw e;
   }
 }
 
@@ -38,7 +40,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
                 Recette
               </Link>
               <nav className="flex gap-4 text-sm">
-                <Link href="/" className="hover:underline">Lundi 8 h</Link>
+                <Link href="/" className="hover:underline">Ce matin</Link>
                 <Link href="/file" className="hover:underline">File du jour</Link>
                 <Link href="/terrain" className="hover:underline">Terrain</Link>
                 <Link href="/rejeu" className="hover:underline">Rejeu</Link>

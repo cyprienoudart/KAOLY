@@ -153,14 +153,16 @@ export interface Evenement {
   hash?: string;
 }
 
-// What list screens send to the browser: the queue without its proofs and breakdown
-// (those stay on /action/[id]), to keep the page light.
-export type ActionLegere = Omit<Action, "preuves" | "calcul">;
+// What list screens send to the browser: no proofs, breakdown, draft or export line
+// (those stay on /action/[id] and /api/export), to keep pages light.
+export type ActionLegere = Omit<Action, "preuves" | "calcul" | "brouillon" | "export">;
 
 export function alleger(a: Action): ActionLegere {
   const reste: Partial<Action> = { ...a };
   delete reste.preuves;
   delete reste.calcul;
+  delete reste.brouillon;
+  delete reste.export;
   return reste as ActionLegere;
 }
 

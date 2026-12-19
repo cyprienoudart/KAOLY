@@ -112,6 +112,8 @@ def interventions():
                         date=debut, type=r["type"], statut=r["statut"], resultat=r["resultat"],
                         equipement=r["equipement_id"] or None, contrat=r["contrat_id"] or None,
                         minutes=nombre_fr(r["duree_sur_site_min"]), rapport=r["rapport"],
+                        # the office knows an app report the day of the visit; paper (no typing date) idem
+                        connu_le=debut,
                         fichier=rel(F["int_idf"]), ligne=n, champs=r))
     for n, r in lire_csv(F["int_ly"], lyon=True):
         mat = r["Matériel"].strip()
@@ -120,6 +122,8 @@ def interventions():
                         statut=ETATS_LY.get(r["Etat"], r["Etat"]), resultat=r["Résultat"],
                         equipement=mat if EQ_ID.match(mat) else None, contrat=None,
                         minutes=duree_min(r["Durée"]), rapport="papier",
+                        # a Lyon paper slip exists for the office only once typed in ('Saisi le')
+                        connu_le=date_fr(r["Saisi le"]),
                         fichier=rel(F["int_ly"]), ligne=n, champs=r))
     return out
 
@@ -128,6 +132,7 @@ def factures():
     out = []
     for n, r in lire_csv(F["fact_idf"]):
         out.append(dict(site="Paris", numero=r["numero"], client=r["client_ref"] or None,
+                        libelle=r["client_libelle"] or None,
                         nature=r["nature"].lower(), ref=r["intervention_id"] or None,
                         contrat=r["contrat_id"] or None,
                         date=date_fr(r["date_facture"]), echeance=date_fr(r["date_echeance"]),
@@ -137,7 +142,7 @@ def factures():
                         fichier=rel(F["fact_idf"]), ligne=n, champs=r))
     for n, r in lire_csv(F["fact_ly"], lyon=True):
         ht, ttc = nombre_fr(r["Total HT"]), nombre_fr(r["Total TTC"])
-        out.append(dict(site="Lyon", numero=r["N° pièce"], client=r["Code client"] or None,
+        out.append(dict(site="Lyon", numero=r["N° pièce"], client=r["Code client"] or None, libelle=None,
                         nature=r["Nature"].lower(), ref=r["Réf. bon"] or None, contrat=None,
                         date=date_fr(r["Date"]), echeance=date_fr(r["Echéance"]),
                         reglement=date_fr(r["Réglée le"]), ht=ht, ttc=ttc,
@@ -164,9 +169,11 @@ def clients():
     out = []
     for n, r in lire_csv(F["cli_idf"]):
         out.append(dict(id=r["id_client"], nom=r["raison_sociale"], site="Paris", ville=r["ville"],
+                        siret=re.sub(r"\D", "", r["siret"]) or None,
                         fichier=rel(F["cli_idf"]), ligne=n))
     for n, r in lire_csv(F["cli_ly"], lyon=True):
         out.append(dict(id=r["Code"], nom=r["Nom"], site="Lyon", ville=r["Ville"],
+                        siret=re.sub(r"\D", "", r["Siret"]) or None,
                         fichier=rel(F["cli_ly"]), ligne=n))
     return out
 
