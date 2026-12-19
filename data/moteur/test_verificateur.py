@@ -83,6 +83,14 @@ def test_heure_absente_rejetee():
         "brouillon : heure 14h30 absent du dossier"]
 
 
+def test_puces_de_liste_ignorees_mais_pas_les_quantites():
+    assert verifier(action_preparee="Étapes : 1) appeler le client ; 2) vérifier LY-F2026-01412")["ok"]
+    assert verifier(action_preparee="1) relancer\n2) clore")["ok"]
+    assert verifier(action_preparee="Rappeler (appel du 28/11 à 09:14)")["ok"]
+    assert verifier(action_preparee="Le dossier montre 5 interventions (3 dépannages)")["rejets"] == [
+        "action_preparee : nombre 5 absent du dossier", "action_preparee : nombre 3 absent du dossier"]
+
+
 def test_autres_champs_texte_verifies():
     assert verifier(action_preparee="Émettre un avoir de 80 €")["rejets"] == [
         "action_preparee : nombre 80 absent du dossier"]
