@@ -65,6 +65,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
               <nav className="flex gap-4 text-sm">
                 <Link href="/" className="hover:underline">Ce matin</Link>
                 <Link href="/file" className="hover:underline">File du jour</Link>
+                <Link href="/rattrapage" className="hover:underline">Rattrapage</Link>
                 <Link href="/terrain" className="hover:underline">Terrain</Link>
                 <Link href="/rejeu" className="hover:underline">Rejeu</Link>
                 <Link href="/journal" className="hover:underline">Journal</Link>

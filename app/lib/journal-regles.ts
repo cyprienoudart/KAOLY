@@ -28,7 +28,7 @@ export const ACTEUR_DICTEE_SUFFIXE = " via /api/dictee";
 export interface ActionConnue {
   id: string;
   type: string;
-  montant: number;
+  montant: number | null;
 }
 
 export interface DemandeClient {
