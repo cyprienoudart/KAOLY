@@ -15,12 +15,13 @@ flowchart LR
         ACT["actions.py → actions.json<br/>each action + file/line proof"]
         ROUTE["equipes.py → equipes.json<br/>each action routed to the real<br/>team and job that handles it"]
         BRIEF["brief.py → brief.json<br/>CEO: at most 3 decisions,<br/>sorted by stake"]
-        HIST["fuites · tresorerie · rejeu · rappels<br/>measured history, cash projection,<br/>month-by-month replay, dated reminders"]
+        HIST["fuites · tresorerie · rejeu<br/>measured history, cash projection,<br/>month-by-month replay"]
+        RAP["rappels.py → rappels.json<br/>dated 'you forgot' reminders<br/>(no page reads it yet)"]
     end
 
     subgraph ENG["Catch-up engine (data/moteur)"]
         STOCK["mail / Teams / call ingestion,<br/>playbook.json → rattrapage.json<br/>(in progress, PR #16)"]
-        LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply"]
+        LOT["lot.py: batch LLM pass<br/>Gemini 2.5 Flash by default<br/>type, urgency, draft reply<br/>(in progress: needs the stock)"]
         VERIF["verificateur.py<br/>every number, id, date, time and job<br/>in the draft must exist in the facts"]
     end
 
@@ -39,17 +40,19 @@ flowchart LR
     RAW --> LOAD --> DET --> ACT --> ROUTE --> BRIEF
     PRICE --> DET
     LOAD --> HIST
+    LOAD --> RAP
     ACT --> UI --> HUM --> LOG
     HIST --> UI
     TER --> DIC --> HUM
     UI --> EXP --> LOG
-    RAW -.-> STOCK -.-> LOT --> VERIF -.-> LIVE -.-> HUM
+    RAW -.-> STOCK -.-> LOT -.-> VERIF -.-> LIVE -.-> HUM
     ROUTE -.-> RD
     BRIEF -.-> RD
+    RAP -.-> RD
     RD -.-> HUM
 
     classDef encours stroke-dasharray: 5 5,stroke:#888,color:#555
-    class STOCK,LIVE,RD encours
+    class STOCK,LOT,LIVE,RD encours
 ```
 
 Rules that hold everywhere: no LLM ever computes an amount (every euro comes from Python or TypeScript code reading `data/out/`); every amount links back to its source file and line; an LLM output is shown only after the code check passes, and the provider and model are shown next to it; nothing is sent to a customer without a human click.
@@ -85,8 +88,9 @@ flowchart TD
     end
 
     subgraph CHECK["Verification loop"]
-        GARDE["garde.sh hook<br/>no force push, no secrets,<br/>one heavy build per machine"]
-        CI["CI checks.sh on every PR<br/>secrets + gitleaks, pytest,<br/>data/out rebuilt from code,<br/>lint, tests, next build"]
+        GARDE["garde.sh hook: no push to main,<br/>no force push, no blanket git add,<br/>one heavy build per machine"]
+        PRE["pre-commit<br/>gitleaks, private keys,<br/>large files"]
+        CI["CI checks.sh on every PR<br/>secret patterns + gitleaks, pytest,<br/>data/out rebuilt from code,<br/>lint, tests, next build"]
         RT["Red-team QA agent<br/>actions traced to raw lines"]
         VER["Verifier agent<br/>PR vs the task's 'done when'"]
     end
