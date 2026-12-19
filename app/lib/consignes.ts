@@ -24,11 +24,11 @@ export function consignesApprises(entrees: EntreeStockee[], evenements: Evenemen
 
 export function promptAvecConsignes(prompt: string, consignes: Consigne[]): string {
   if (consignes.length === 0) return prompt;
-  const lignes = consignes.map((c) => `- ${c.type ? `[${c.type}] ` : ""}${c.texte} (écarté sur ${c.evenement_id} le ${c.horodatage.slice(0, 10)})`);
+  const lignes = consignes.map((c) => `- ${c.type ? `[${c.type}] ` : ""}${c.texte}`);
   return [
     prompt,
     "",
-    "Consignes apprises de la direction (refus motivés sur des cartes précédentes) : elles priment sur tes habitudes. Applique chacune aux messages du même type ou de même nature, et dis dans action_preparee laquelle tu as suivie.",
+    "Consignes apprises de la direction (refus motivés sur des cartes précédentes) : elles priment sur tes habitudes. Applique chacune aux messages du même type ou de même nature, et dis dans action_preparee laquelle tu as suivie en reprenant ses mots, sans numéro ni identifiant de consigne.",
     ...lignes,
   ].join("\n");
 }

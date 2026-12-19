@@ -54,5 +54,6 @@ test("the prompt is unchanged without rules and carries each rule otherwise", ()
   assert.equal(promptAvecConsignes("BASE", []), "BASE");
   const p = promptAvecConsignes("BASE", consignesApprises([entree(1, "M-1", "ecarter", "Toujours tutoyer ce client")], evenements));
   assert.ok(p.startsWith("BASE\n"));
-  assert.match(p, /\[panne\] Toujours tutoyer ce client \(écarté sur M-1 le 2026-12-19\)/);
+  assert.match(p, /\n- \[panne\] Toujours tutoyer ce client$/);
+  assert.doesNotMatch(p, /M-1|2026-12-19/);
 });
