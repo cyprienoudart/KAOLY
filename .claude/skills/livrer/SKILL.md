@@ -22,10 +22,10 @@ Commit ou push sur `main`, `push --force`, `git add -A`/`.`/`-u`, `commit -a`, `
 
 ## Fusionner (= mettre en ligne)
 
-`main` est protégée : PR, squash seul, `checks` vert. La session qui a ouvert la PR la fusionne d'office dès que les checks GitHub passent, sans attendre le pilote ni de relecture : `ExitWorktree`, puis `bash tools/git/finir.sh fusion <n>` depuis le clone principal.
+Tout passe par une PR fusionnée en squash, `checks` vert (`main` n'a pas de protection GitHub : la barrière est `finir.sh`). La session qui a ouvert la PR la fusionne d'office dès que les checks GitHub passent, sans attendre le pilote ni de relecture : `ExitWorktree`, puis `bash tools/git/finir.sh fusion <n>` depuis le clone principal.
 
 Le script vérifie l'état `OPEN`, `MERGEABLE`, `checks` vert et l'absence de ligne « Pas de fusion » (description ou commentaire), fusionne en squash avec `--match-head-commit` (un commit poussé après les contrôles n'entre pas), fait `git pull --ff-only` du clone principal, attend le déploiement de production s'il y en a un (sinon : le dire tout de suite, avec le lien), puis retire les worktrees fusionnés (`tache.sh clean`).
 
 Conflit : `git fetch origin main && git merge origin/main` dans le worktree, tests de la zone, repousser ; un conflit entre deux comportements : question au pilote. Le sous-agent `verificateur` ne se lance qu'à la demande de l'humain.
 
-L'Action passe la tâche `complete` (sauf « ClickUp : ne pas clore » ; sans le secret `CLICKUP_TOKEN`, à la main). Une PR liée au fil qui fusionne settle aussi le fil (réglage T3 par défaut). On se parle dans ClickUp, pas dans les issues GitHub (bugs seulement). `main` ne bloque que sur `checks`.
+L'Action passe la tâche `complete` (sauf « ClickUp : ne pas clore » ; sans le secret `CLICKUP_TOKEN`, à la main). Une PR liée au fil qui fusionne settle aussi le fil (réglage T3 par défaut). On se parle dans ClickUp, pas dans les issues GitHub (bugs seulement).
