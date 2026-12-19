@@ -1,6 +1,7 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import tempfile
 import time
@@ -14,6 +15,8 @@ FAITS_ENVOYES = ("id", "source", "date", "site", "fil", "client_id", "client_nom
                  "type_regle", "poste", "equipe", "euros_en_jeu", "dossier")
 TOURS_QUOTA = 5
 JETONS_MAX = int(os.environ.get("MOTEUR_JETONS_MAX", "8192"))
+ATTENTE_MAX = 120
+UNITES = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
 
 
 class SortieInvalide(ValueError):
@@ -21,6 +24,10 @@ class SortieInvalide(ValueError):
 
 
 class ErreurFournisseur(RuntimeError):
+    pass
+
+
+class QuotaEpuise(ErreurFournisseur):
     pass
 
 
@@ -64,29 +71,56 @@ def schema(types):
     return {"type": "object", "properties": proprietes, "required": list(CHAMPS), "additionalProperties": False}
 
 
+def duree(texte):
+    if texte is None:
+        return None
+    t = texte.strip()
+    if re.fullmatch(r"\d+(?:\.\d+)?", t):
+        return float(t)
+    morceaux = re.findall(r"(\d+(?:\.\d+)?)(ms|h|m|s)", t)
+    if not morceaux or "".join(n + u for n, u in morceaux) != t:
+        raise ErreurFournisseur(f"durée illisible dans les en-têtes : {texte!r}")
+    return sum(float(n) * UNITES[u] for n, u in morceaux)
+
+
+def _pause_avant_suivant(entetes):
+    restants = entetes.get("x-ratelimit-remaining-tokens")
+    if restants is not None and int(restants) < JETONS_MAX:
+        time.sleep(min(duree(entetes.get("x-ratelimit-reset-tokens")) or 0, ATTENTE_MAX))
+
+
+def _delai_quota(entetes, detail):
+    delais = [duree(entetes.get(k)) for k in ("Retry-After", "x-ratelimit-reset-tokens")]
+    if entetes.get("x-ratelimit-remaining-requests") == "0":
+        delais.append(duree(entetes.get("x-ratelimit-reset-requests")))
+    delais = [d for d in delais if d is not None]
+    if delais:
+        return max(delais)
+    erreur = json.loads(detail) if detail.lstrip().startswith("{") else {}
+    for d in (erreur.get("error") or {}).get("details", []):
+        if d.get("@type", "").endswith("RetryInfo"):
+            return duree(d["retryDelay"])
+    raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
+
+
 def _poster(url, corps, entetes):
     requete = urllib.request.Request(url, data=json.dumps(corps).encode("utf-8"),
                                      headers={"Content-Type": "application/json", "User-Agent": "kaoly-moteur/1", **entetes})
     for _ in range(TOURS_QUOTA):
         try:
             with urllib.request.urlopen(requete, timeout=120) as r:
-                return json.load(r)
+                reponse = json.load(r)
+                _pause_avant_suivant(r.headers)
+                return reponse
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")
             if e.code != 429:
                 raise ErreurFournisseur(f"HTTP {e.code} : {detail[:300]}") from e
-            time.sleep(_delai_quota(e.headers.get("Retry-After"), detail))
+            delai = _delai_quota(e.headers, detail)
+            if delai > ATTENTE_MAX:
+                raise QuotaEpuise(f"quota du fournisseur épuisé, reprise possible dans {delai / 60:.0f} min") from e
+            time.sleep(delai)
     raise ErreurFournisseur(f"quota toujours dépassé après {TOURS_QUOTA} attentes")
-
-
-def _delai_quota(retry_after, detail):
-    if retry_after:
-        return float(retry_after)
-    erreur = json.loads(detail) if detail.lstrip().startswith("{") else {}
-    for d in (erreur.get("error") or {}).get("details", []):
-        if d.get("@type", "").endswith("RetryInfo"):
-            return float(d["retryDelay"].rstrip("s"))
-    raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
 
 
 def gemini(modele, systeme, texte, types):

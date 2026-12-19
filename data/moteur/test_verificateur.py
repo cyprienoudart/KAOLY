@@ -298,3 +298,64 @@ def test_lot_recalcule_si_le_fournisseur_change(stock):
     lot.executer(stock, {**SOURCE, "fournisseur": "autre"}, appel, {POSTE})
     out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
     assert len(appels) == 4 and out["evenements"][0]["llm"]["fournisseur"] == "autre"
+
+
+def test_duree_des_entetes():
+    assert L.duree("2h52m48s") == 2 * 3600 + 52 * 60 + 48
+    assert L.duree("32.97s") == 32.97 and L.duree("120ms") == 0.12 and L.duree("7") == 7
+    with pytest.raises(L.ErreurFournisseur, match="illisible"):
+        L.duree("bientôt")
+
+
+@pytest.fixture
+def pauses(monkeypatch):
+    faites = []
+    monkeypatch.setattr(L.time, "sleep", faites.append)
+    return faites
+
+
+def reponse_ok():
+    return {"choices": [{"message": {"content": json.dumps(sortie())}}]}
+
+
+def test_openai_ralentit_quand_le_quota_de_jetons_baisse(serveur, monkeypatch, pauses):
+    monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"])
+    serveur["reponses"] += [
+        (200, {"x-ratelimit-remaining-tokens": "100", "x-ratelimit-reset-tokens": "7.5s"}, reponse_ok()),
+        (429, {"x-ratelimit-remaining-tokens": "0", "x-ratelimit-reset-tokens": "12s"}, {}),
+        (200, {"x-ratelimit-remaining-tokens": "60000"}, reponse_ok())]
+    L.openai("m", "s", "t", ["litige_facture"])
+    L.openai("m", "s", "t", ["litige_facture"])
+    assert pauses == [7.5, 12]
+
+
+@pytest.mark.parametrize("entetes", [
+    {"Retry-After": "3600"},
+    {"x-ratelimit-remaining-requests": "0", "x-ratelimit-reset-requests": "2h52m48s",
+     "x-ratelimit-reset-tokens": "1s"},
+])
+def test_openai_quota_du_jour_epuise_sans_attendre(serveur, monkeypatch, pauses, entetes):
+    monkeypatch.setenv("MOTEUR_BASE_URL", serveur["url"])
+    serveur["reponses"].append((429, entetes, {"error": {"message": "rate limit"}}))
+    with pytest.raises(L.QuotaEpuise, match="épuisé"):
+        L.openai("m", "s", "t", ["litige_facture"])
+    assert pauses == [] and len(serveur["requetes"]) == 1
+
+
+def test_lot_garde_le_cache_et_s_arrete_proprement_si_quota_epuise(stock, monkeypatch, capsys):
+    appels = []
+
+    def appel(systeme, texte, types):
+        appels.append(texte)
+        if len(appels) > 1:
+            raise L.QuotaEpuise("quota du fournisseur épuisé, reprise possible dans 173 min")
+        return json.dumps(sortie())
+    monkeypatch.setattr(L, "fournisseur", lambda: (SOURCE, appel))
+    monkeypatch.setattr(lot.V, "postes_salaries", lambda: {POSTE})
+    monkeypatch.setattr(sys, "argv", ["lot.py", "--dossier", str(stock)])
+    with pytest.raises(SystemExit) as fin:
+        lot.main()
+    assert "épuisé" in str(fin.value.code) and "Cache gardé" in str(fin.value.code)
+    out = json.loads((stock / "rattrapage.json").read_text(encoding="utf-8"))
+    assert out["evenements"][0]["llm"]["modele"] == "v1" and out["evenements"][1]["llm"] is None
+    assert len(appels) == 2

@@ -90,7 +90,11 @@ def main():
     p.add_argument("--parallele", type=int, default=1, help="number of LLM calls in flight")
     args = p.parse_args()
     source, appel = L.fournisseur()
-    print(executer(args.dossier, source, appel, V.postes_salaries(), args.limite, args.tout, args.parallele))
+    try:
+        print(executer(args.dossier, source, appel, V.postes_salaries(), args.limite, args.tout, args.parallele))
+    except L.QuotaEpuise as e:
+        stock = lire(args.dossier / "rattrapage.json")
+        sys.exit(f"Arrêt : {e}. Cache gardé, relancer la même commande plus tard. {bilan(stock['evenements'])}")
 
 
 if __name__ == "__main__":
