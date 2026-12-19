@@ -1,11 +1,13 @@
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -16,8 +18,12 @@ import pseudo as P  # noqa: E402
 CHAMPS = {"type": str, "urgence": int, "equipement": str, "demande": str, "brouillon": str, "action_preparee": str}
 URGENCES = (1, 2, 3)
 FAITS_ENVOYES = ("id", "source", "date", "site", "fil", "client_id", "client_nom", "texte", "ids_cites",
-                 "type_regle", "poste", "equipe", "dossier")
+                 "type_regle", "poste", "equipe", "euros_en_jeu", "dossier")
 TOURS_QUOTA = 5
+JETONS_MAX = int(os.environ.get("MOTEUR_JETONS_MAX", "8192"))
+ATTENTE_MAX = 120
+SOURCE = ("fournisseur", "modele")
+UNITES = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
 
 
 class SortieInvalide(ValueError):
@@ -25,6 +31,10 @@ class SortieInvalide(ValueError):
 
 
 class ErreurFournisseur(RuntimeError):
+    pass
+
+
+class QuotaEpuise(ErreurFournisseur):
     pass
 
 
@@ -68,27 +78,57 @@ def schema(types):
     return {"type": "object", "properties": proprietes, "required": list(CHAMPS), "additionalProperties": False}
 
 
+def duree(texte):
+    if texte is None:
+        return None
+    t = texte.strip()
+    if re.fullmatch(r"\d+(?:\.\d+)?", t):
+        return float(t)
+    morceaux = re.findall(r"(\d+(?:\.\d+)?)(ms|h|m|s)", t)
+    if not morceaux or "".join(n + u for n, u in morceaux) != t:
+        raise ErreurFournisseur(f"durée illisible dans les en-têtes : {texte!r}")
+    return sum(float(n) * UNITES[u] for n, u in morceaux)
+
+
+def _pause_avant_suivant(entetes):
+    restants = entetes.get("x-ratelimit-remaining-tokens")
+    if restants is not None and int(restants) < JETONS_MAX:
+        time.sleep(min(duree(entetes.get("x-ratelimit-reset-tokens")) or 0, ATTENTE_MAX))
+
+
+def _delai_quota(entetes, detail):
+    delais = [duree(entetes.get(k)) for k in ("Retry-After", "x-ratelimit-reset-tokens")]
+    if entetes.get("x-ratelimit-remaining-requests") == "0":
+        delais.append(duree(entetes.get("x-ratelimit-reset-requests")))
+    delais = [d for d in delais if d is not None]
+    if delais:
+        return max(delais)
+    erreur = json.loads(detail) if detail.lstrip().startswith("{") else {}
+    for d in (erreur.get("error") or {}).get("details", []):
+        if d.get("@type", "").endswith("RetryInfo"):
+            return duree(d["retryDelay"])
+    raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
+
+
 def _poster(url, corps, entetes):
     P.controler(P.detecteur(), json.dumps(corps, ensure_ascii=False))
     requete = urllib.request.Request(url, data=json.dumps(corps).encode("utf-8"),
-                                     headers={"Content-Type": "application/json", **entetes})
+                                     headers={"Content-Type": "application/json", "User-Agent": "kaoly-moteur/1", **entetes})
     for _ in range(TOURS_QUOTA):
         try:
             with urllib.request.urlopen(requete, timeout=120) as r:
-                return json.load(r)
+                reponse = json.load(r)
+                _pause_avant_suivant(r.headers)
+                return reponse
         except urllib.error.HTTPError as e:
             detail = e.read().decode("utf-8", "replace")
             if e.code != 429:
                 raise ErreurFournisseur(f"HTTP {e.code} : {detail[:300]}") from e
-            time.sleep(_delai_quota(detail))
+            delai = _delai_quota(e.headers, detail)
+            if delai > ATTENTE_MAX:
+                raise QuotaEpuise(f"quota du fournisseur épuisé, reprise possible dans {delai / 60:.0f} min") from e
+            time.sleep(delai)
     raise ErreurFournisseur(f"quota toujours dépassé après {TOURS_QUOTA} attentes")
-
-
-def _delai_quota(detail):
-    for d in json.loads(detail).get("error", {}).get("details", []):
-        if d.get("@type", "").endswith("RetryInfo"):
-            return float(d["retryDelay"].rstrip("s"))
-    raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
 
 
 def gemini(modele, systeme, texte, schema_sortie):
@@ -125,7 +165,52 @@ def claude_cli(modele, systeme, texte, schema_sortie):
     return json.dumps(reponse["structured_output"], ensure_ascii=False)
 
 
-FOURNISSEURS = {"gemini": (gemini, "gemini-2.5-flash"), "claude-cli": (claude_cli, "claude-haiku-5-5")}
+def _variable(nom):
+    valeur = os.environ.get(nom)
+    if not valeur:
+        raise ErreurFournisseur(f"{nom} absente")
+    return valeur
+
+
+def openai(modele, systeme, texte, schema_sortie):
+    cle = os.environ.get("MOTEUR_CLE")
+    reponse = _poster(
+        _variable("MOTEUR_BASE_URL").rstrip("/") + "/chat/completions",
+        {"model": modele, "temperature": 0.2, "max_tokens": JETONS_MAX,
+         "messages": [{"role": "system", "content": systeme}, {"role": "user", "content": texte}],
+         "response_format": {"type": "json_schema",
+                             "json_schema": {"name": "sortie", "strict": True, "schema": schema_sortie}}},
+        {"Authorization": f"Bearer {cle}"} if cle else {})
+    try:
+        return reponse["choices"][0]["message"]["content"]
+    except (KeyError, IndexError, TypeError) as e:
+        raise SortieInvalide(f"réponse chat/completions sans contenu : {json.dumps(reponse)[:300]}") from e
+
+
+def anthropic(modele, systeme, texte, schema_sortie):
+    reponse = _poster(
+        os.environ.get("MOTEUR_BASE_URL", "https://api.anthropic.com").rstrip("/") + "/v1/messages",
+        {"model": modele, "max_tokens": JETONS_MAX, "system": systeme, "temperature": 0.2,
+         "messages": [{"role": "user", "content": texte}],
+         "tools": [{"name": "sortie", "description": "Sortie du moteur", "input_schema": schema_sortie}],
+         "tool_choice": {"type": "tool", "name": "sortie"}},
+        {"x-api-key": _variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01"})
+    for bloc in reponse.get("content", []):
+        if bloc.get("type") == "tool_use":
+            return json.dumps(bloc["input"], ensure_ascii=False)
+    raise SortieInvalide(f"réponse Anthropic sans sortie structurée : {json.dumps(reponse)[:300]}")
+
+
+FOURNISSEURS = {"gemini": (gemini, "gemini-2.5-flash"), "claude-cli": (claude_cli, "claude-haiku-5-5"),
+                "openai": (openai, None), "anthropic": (anthropic, "claude-haiku-5-5")}
+
+
+def nom_fournisseur(nom):
+    if nom != "openai":
+        return nom
+    hote = urllib.parse.urlparse(_variable("MOTEUR_BASE_URL")).hostname or ""
+    parties = [p for p in hote.split(".") if p not in ("api", "www")]
+    return parties[0] if parties else hote
 
 
 def fournisseur():
@@ -134,7 +219,10 @@ def fournisseur():
         raise ErreurFournisseur(f"MOTEUR_LLM={nom} inconnu ; connus : {', '.join(FOURNISSEURS)}")
     appel, defaut = FOURNISSEURS[nom]
     modele = os.environ.get("MOTEUR_MODELE", defaut)
-    return f"{nom}/{modele}", sortie_unique(appel, modele)
+    if not modele:
+        raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
+    source = dict(zip(SOURCE, (nom_fournisseur(nom), modele)))
+    return source, sortie_unique(appel, modele)
 
 
 def sortie_unique(appel, modele):

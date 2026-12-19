@@ -34,8 +34,8 @@ def extraire(evenement, playbook, appel):
         return None, f"sortie LLM invalide : {e}"
 
 
-def appliquer(evenement, sortie, erreur, postes):
-    evenement["llm"] = sortie
+def appliquer(evenement, sortie, erreur, postes, source):
+    evenement["llm"] = {**sortie, **source} if sortie else None
     evenement["verification"] = V.verifier(evenement, sortie, postes) if sortie else {"ok": False, "rejets": [erreur]}
     evenement["pre_calcule"] = True
 
@@ -52,25 +52,25 @@ def bilan(evenements):
             f"nombre, id, date ou poste · sorties invalides {invalides}")
 
 
-def executer(dossier, modele, appel, postes, limite=None, tout=False, parallele=1):
+def executer(dossier, source, appel, postes, limite=None, tout=False, parallele=1):
     playbook = lire(dossier / "playbook.json")
     if playbook["sortie"] != list(L.CHAMPS):
         raise ValueError(f"playbook.json sortie {playbook['sortie']} ≠ champs validés {list(L.CHAMPS)}")
     chemin = dossier / "rattrapage.json"
     stock = lire(chemin)
     empreinte = L.hash_prompt(playbook["prompt_systeme"])
-    if tout or stock.get("prompt_hash") != empreinte or stock.get("modele") != modele:
+    if tout or stock.get("prompt_hash") != empreinte or any(stock.get(k) != v for k, v in source.items()):
         for e in stock["evenements"]:
             e["llm"] = None
             e["verification"] = None
-    stock["modele"] = modele
+    stock.update(source)
     stock["prompt_hash"] = empreinte
     a_faire = [e for e in stock["evenements"] if e.get("llm") is None][:limite]
     with ThreadPoolExecutor(max_workers=parallele) as pool:
         futurs = {pool.submit(extraire, e, playbook, appel): e for e in a_faire}
         try:
             for i, futur in enumerate(as_completed(futurs), 1):
-                appliquer(futurs[futur], *futur.result(), postes)
+                appliquer(futurs[futur], *futur.result(), postes, source)
                 if i % ECRIRE_TOUS == 0:
                     ecrire(chemin, stock)
                     print(f"{i}/{len(a_faire)}", file=sys.stderr)
@@ -89,8 +89,12 @@ def main():
     p.add_argument("--dossier", type=Path, default=SORTIE, help="folder holding playbook.json and rattrapage.json")
     p.add_argument("--parallele", type=int, default=1, help="number of LLM calls in flight")
     args = p.parse_args()
-    modele, appel = L.fournisseur()
-    print(executer(args.dossier, modele, appel, V.postes_salaries(), args.limite, args.tout, args.parallele))
+    source, appel = L.fournisseur()
+    try:
+        print(executer(args.dossier, source, appel, V.postes_salaries(), args.limite, args.tout, args.parallele))
+    except L.QuotaEpuise as e:
+        stock = lire(args.dossier / "rattrapage.json")
+        sys.exit(f"Arrêt : {e}. Cache gardé, relancer la même commande plus tard. {bilan(stock['evenements'])}")
 
 
 if __name__ == "__main__":

@@ -95,3 +95,14 @@ def test_published_update_is_current_and_passes_the_verifier(publie, lignes, dos
     assert publie["lignes"] == lignes and publie["modele"]
     assert publie["verification"] == {"ok": True, "rejets": []}
     assert Q.verifier(publie, dossier, lignes)["ok"]
+
+
+def test_main_records_provider_and_model_apart(monkeypatch, tmp_path, capsys):
+    ecrits = []
+    reponse = json.dumps({"point": "x", "decisions": ["Signez-vous ?"]})
+    monkeypatch.setattr(Q.L, "fournisseur", lambda: ({"fournisseur": "groq", "modele": "openai/gpt-oss-120b"},
+                                                     lambda s, t, sc: reponse))
+    monkeypatch.setattr(Q, "ecrire", ecrits.append)
+    Q.main()
+    assert (ecrits[0]["fournisseur"], ecrits[0]["modele"]) == ("groq", "openai/gpt-oss-120b")
+    assert "groq · openai/gpt-oss-120b" in capsys.readouterr().out

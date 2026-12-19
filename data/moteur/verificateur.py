@@ -15,11 +15,12 @@ IDENTIFIANT = re.compile(r"\b(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]+(?:-[A-
 DATE_ISO = re.compile(r"\b(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?)?")
 DATE_FR = re.compile(r"\b(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?\b")
 DATE_LONGUE = re.compile(r"\b(\d{1,2})(?:er)?\s+(" + "|".join(MOIS) + r")(?:\s+(\d{4}))?\b", re.IGNORECASE)
+PUCE = re.compile(r"(?:^|(?<=[\s:;]))\d{1,2}\)")
 HEURE = re.compile(r"\b(\d{1,2})\s?[h:]\s?(\d{2})\b")
 NOMBRE = re.compile(r"\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?")
 
 CHAMPS_TEXTE = ("equipement", "demande", "brouillon", "action_preparee")
-FAITS = ("date", "fil", "client_id", "client_nom", "texte", "ids_cites", "dossier")
+FAITS = ("date", "fil", "client_id", "client_nom", "texte", "ids_cites", "euros_en_jeu", "dossier")
 
 
 def _annee(texte):
@@ -55,6 +56,8 @@ def elements(texte, source):
     retirer(DATE_FR, lambda m: jour(_annee(m[3]), int(m[2]), int(m[1])))
     retirer(DATE_LONGUE, lambda m: jour(_annee(m[3]), MOIS.index(m[2].lower()) + 1, int(m[1])))
     retirer(HEURE, lambda m: [("heure", int(m[1]), int(m[2]))])
+    if not source:
+        retirer(PUCE, lambda m: [])
     retirer(NOMBRE, lambda m: [("nombre", C.nombre_fr(m[0]))])
     return trouves
 

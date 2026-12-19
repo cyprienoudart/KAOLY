@@ -128,7 +128,8 @@ def test_a_value_with_quotes_is_put_back_as_valid_json(detecteur):
 
 
 def test_no_provider_is_called_outside_the_single_exit():
-    autorises = {"data/moteur/llm.py", "app/lib/llm.ts", "app/lib/llm.test.ts", "data/moteur/test_pseudo.py"}
+    autorises = {"data/moteur/llm.py", "data/moteur/test_verificateur.py", "app/lib/llm.ts", "app/lib/llm.test.ts",
+                 "data/moteur/test_pseudo.py"}
     fautifs = []
     for zone, suffixes in (("data", (".py",)), ("app", (".ts", ".tsx", ".js", ".mjs"))):
         for f in (RACINE / zone).rglob("*"):

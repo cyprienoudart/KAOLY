@@ -147,11 +147,11 @@ def ecrire(resultat):
 
 
 def main():
-    modele, appel = L.fournisseur()
-    resultat = dict(modele=modele, **rediger(appel))
+    source, appel = L.fournisseur()
+    resultat = dict(**source, **rediger(appel))
     ecrire(resultat)
     v = resultat["verification"]
-    print(f"quinzaine {modele} : {len(resultat['lignes'])} lignes, {len(resultat['decisions'])} décisions, "
+    print(f"quinzaine {source['fournisseur']} · {source['modele']} : {len(resultat['lignes'])} lignes, {len(resultat['decisions'])} décisions, "
           f"vérificateur {'ok' if v['ok'] else 'rejets : ' + ' ; '.join(v['rejets'])}")
 
 
