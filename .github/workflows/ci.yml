@@ -37,6 +37,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installer pytest
+        run: python3 -m pip install --quiet pytest
       - name: Contrôles
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
