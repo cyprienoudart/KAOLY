@@ -26,10 +26,24 @@ test("each post sees only its actions, with the totals of equipes.json", () => {
 test("a team sees the sum of its posts", () => {
   for (const g of equipes) {
     const p = paginer(actions, { onglet: "courantes", site: "tous", equipe: g.equipe, poste: null }, 1);
-    assert.equal(p.totaux.nb, g.postes.reduce((s, x) => s + x.nb_actions, 0), g.equipe);
+    const nb = table.filter((e) => e.equipe === g.equipe).reduce((s, e) => s + e.nb_actions, 0);
+    assert.equal(p.totaux.nb, nb, g.equipe);
   }
   const tous = paginer(actions, { onglet: "courantes", site: "tous", equipe: null, poste: null }, 1);
   assert.equal(tous.totaux.nb, actions.length);
+});
+
+test("the count next to each post follows the site filter, like the list", () => {
+  for (const s of ["tous", "Paris", "Lyon"] as const) {
+    const p = paginer(actions, { onglet: "courantes", site: s, equipe: null, poste: null }, 1);
+    for (const e of table) {
+      const vue = paginer(actions, { onglet: "courantes", site: s, equipe: e.equipe, poste: e.poste }, 1);
+      assert.equal(p.parPoste[e.poste] ?? 0, vue.totaux.nb, `${e.poste} (${s})`);
+    }
+  }
+  // Lyon report entry has no Paris action: its count on Paris must be 0, not the all-sites figure.
+  const paris = paginer(actions, { onglet: "courantes", site: "Paris", equipe: null, poste: null }, 1);
+  assert.equal(paris.parPoste["Assistante d'exploitation (saisie des rapports)"] ?? 0, 0);
 });
 
 test("team and post survive the URL, pagination included", () => {
