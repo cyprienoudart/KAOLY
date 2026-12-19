@@ -4,6 +4,7 @@ Run from the repository root:  python3 data/recette/build.py
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 from datetime import datetime
@@ -12,28 +13,43 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import actions as A  # noqa: E402
+import brief as BR  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
 import equipes as EQ  # noqa: E402
 import export  # noqa: E402
 import fuites as FU  # noqa: E402
 import grille as G  # noqa: E402
+import rappels as RP  # noqa: E402
 import rejeu as RJ  # noqa: E402
 import tresorerie as T  # noqa: E402
 from chiffrage import Couverture  # noqa: E402
 
 SORTIE = C.RACINE / "data" / "out" / "recette"
 COMMANDE = "python3 data/recette/build.py"
+ENTREES = ["data/raw"]
 
 
-def ecrire(nom, obj):
+def genere_le():
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=C.RACINE, capture_output=True, text=True, check=True,
+                              env={**os.environ, "TZ": "Europe/Paris"}).stdout.strip()
+    if git("rev-parse", "--is-shallow-repository") == "true":
+        sys.exit("genere_le: shallow clone, the inputs' commit date is unknown; fetch the full history (fetch-depth: 0).")
+    date = git("log", "-1", "--date=format-local:%Y-%m-%dT%H:%M:%S", "--format=%cd", "--", *ENTREES)
+    if not date:
+        sys.exit(f"genere_le: no commit touches {' '.join(ENTREES)}; commit the inputs before building.")
+    return date
+
+
+def ecrire(nom, obj, dossier=SORTIE):
     """Write through a temporary file then rename (shared tree)."""
-    SORTIE.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
+    dossier.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=dossier, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"), default=C.iso)
     os.chmod(tmp, 0o644)
-    os.replace(tmp, SORTIE / nom)
+    os.replace(tmp, dossier / nom)
 
 
 def charger():
@@ -46,7 +62,7 @@ def charger():
     gr = G.grille_tarifaire()
     cond = G.conditions_contrats()
     clients = C.clients()
-    couv = Couverture(ctrs, parc, clients)
+    couv = Couverture(ctrs, parc)
     visites = D.preparer_visites(C.interventions(), couv, gr, cond, pieces, cat)
     gdoc = G.garanties_fabricants()
     demandes = C.garanties()
@@ -125,14 +141,18 @@ def main():
     acts, ctx = file_actions(X)
     r = ctx["taux"]
     ecrire("actions.json", acts)
-    ecrire("equipes.json", EQ.equipes_json(acts))
-    ecrire("fuites.json", FU.fuites(X, ctx))
+    equipes, fuites = EQ.equipes_json(acts), FU.fuites(X, ctx)
+    ecrire("equipes.json", equipes)
+    ecrire("fuites.json", fuites)
+    ecrire("brief.json", BR.brief(X, acts, equipes, fuites, COMMANDE))
     ecrire("tresorerie.json", T.tresorerie(X, ctx, acts))
     ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
+    ecrire("rappels.json", RP.rappels(X, ctx["taux"]))
     ecrire("grille.json", G.grille_json(X["cat"]))
     ecrire("clients.json", clients_json(X))
+    ecrire("qualite.json", C.qualite(), SORTIE.parent)
     ecrire("meta.json", dict(
-        genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=D.REF.isoformat(),
+        genere_le=genere_le(), date_reference=D.REF.isoformat(),
         commande=COMMANDE, export_note=export.A_VALIDER,
         # Rates the app reuses to value a dictated bon exactly like detecteurs.euros_attendus.
         taux=dict(tva=r["tva"], paiement_bons=r["paiement_bons"]),
