@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { lireRepertoire } from "./data.ts";
+import { controler, Detecteur, DonneePersonnelle, Table, type Repertoire } from "./pseudo.ts";
 
 // The one LLM entry point of the app (engine and dictation). Provider and model come from the
 // environment, like data/moteur/llm.py: MOTEUR_LLM (gemini by default, openai for any
@@ -19,7 +21,7 @@ interface Reponse {
   jetons: number | null;
 }
 
-type Appel = (modele: string, systeme: string, texte: string, schema: object) => Promise<Reponse>;
+type Appel = (detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object) => Promise<Reponse>;
 
 function variable(nom: string): string {
   const v = process.env[nom];
@@ -34,7 +36,8 @@ export function quotaAtteint(retryAfter: string | null): string {
   return `quota gratuit atteint, réessayer ${attente} (HTTP 429)`;
 }
 
-async function poster(url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
+export async function poster(detecteur: Detecteur, url: string, entetes: Record<string, string>, corps: object): Promise<unknown> {
+  controler(detecteur, JSON.stringify(corps));
   const r = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json", "User-Agent": "kaoly-moteur/1.0", ...entetes },
@@ -46,8 +49,9 @@ async function poster(url: string, entetes: Record<string, string>, corps: objec
   return JSON.parse(brut);
 }
 
-async function gemini(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
+async function gemini(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
+    detecteur,
     `https://generativelanguage.googleapis.com/v1beta/models/${modele}:generateContent`,
     { "x-goog-api-key": variable("GEMINI_API_KEY") },
     {
@@ -62,9 +66,9 @@ async function gemini(modele: string, systeme: string, texte: string, schema: ob
 }
 
 // Any OpenAI-compatible endpoint (OpenAI, Mistral, Groq, OpenRouter, a local server…).
-async function openai(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
+async function openai(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const base = variable("MOTEUR_BASE_URL").replace(/\/+$/, "");
-  const reponse = (await poster(`${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
+  const reponse = (await poster(detecteur, `${base}/chat/completions`, { Authorization: `Bearer ${variable("MOTEUR_CLE")}` }, {
     model: modele,
     temperature: 0.2,
     max_tokens: jetonsMax(),
@@ -80,8 +84,9 @@ async function openai(modele: string, systeme: string, texte: string, schema: ob
 }
 
 // Anthropic Messages API: the schema is a forced tool, its input is the JSON output.
-async function anthropic(modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
+async function anthropic(detecteur: Detecteur, modele: string, systeme: string, texte: string, schema: object): Promise<Reponse> {
   const reponse = (await poster(
+    detecteur,
     "https://api.anthropic.com/v1/messages",
     { "x-api-key": variable("MOTEUR_CLE"), "anthropic-version": "2023-06-01" },
     {
@@ -127,6 +132,17 @@ function fournisseur() {
   return { appel: f.appel, source: { fournisseur: nomFournisseur(nom), modele } };
 }
 
+const detecteurs = new WeakMap<Repertoire, Detecteur>();
+
+async function detecteurCourant(): Promise<Detecteur> {
+  const rep = await lireRepertoire();
+  const deja = detecteurs.get(rep);
+  if (deja) return deja;
+  const d = new Detecteur(rep);
+  detecteurs.set(rep, d);
+  return d;
+}
+
 export function schemaJson(schema: z.ZodType): object {
   const json: Record<string, unknown> = z.toJSONSchema(schema);
   delete json.$schema;
@@ -137,22 +153,29 @@ export function schemaJson(schema: z.ZodType): object {
  * One call, JSON output constrained by the schema and parsed by it, returned with its source and the tokens the provider counted. Any failure
  * (configuration, provider, quota, off-schema answer) is an ErreurLlm naming the provider setting.
  */
-export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; source: SourceLlm; jetons: number | null }> {
+export async function genererJson<T>(
+  systeme: string,
+  texte: string,
+  schema: z.ZodType<T>,
+): Promise<{ sortie: T; source: SourceLlm; jetons: number | null; envoye: string }> {
   const reglage = `${process.env.MOTEUR_LLM ?? "gemini"}${process.env.MOTEUR_MODELE ? `/${process.env.MOTEUR_MODELE}` : ""}`;
   try {
     const { appel, source } = fournisseur();
-    const { texte: brut, jetons } = await appel(source.modele, systeme, texte, schemaJson(schema));
+    const detecteur = await detecteurCourant();
+    const table = new Table(detecteur);
+    const envoye = table.masquer(texte);
+    const { texte: brut, jetons } = await appel(detecteur, source.modele, table.masquer(systeme), envoye, schemaJson(schema));
     let valeur: unknown;
     try {
       valeur = JSON.parse(brut);
     } catch (e) {
       throw new ErreurLlm(`JSON illisible : ${(e as Error).message}`);
     }
-    const p = schema.safeParse(valeur);
+    const p = schema.safeParse(table.reidentifier(valeur));
     if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
-    return { sortie: p.data, source, jetons };
+    return { sortie: p.data, source, jetons, envoye };
   } catch (e) {
-    if (e instanceof ErreurLlm) throw new ErreurLlm(`${reglage} : ${e.message}`);
+    if (e instanceof ErreurLlm || e instanceof DonneePersonnelle) throw new ErreurLlm(`${reglage} : ${e.message}`);
     if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} injoignable ou réponse illisible : ${e.message}`);
     throw e;
   }

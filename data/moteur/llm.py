@@ -2,10 +2,16 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import pseudo as P  # noqa: E402
 
 CHAMPS = {"type": str, "urgence": int, "equipement": str, "demande": str, "brouillon": str, "action_preparee": str}
 URGENCES = (1, 2, 3)
@@ -63,6 +69,7 @@ def schema(types):
 
 
 def _poster(url, corps, entetes):
+    P.controler(P.detecteur(), json.dumps(corps, ensure_ascii=False))
     requete = urllib.request.Request(url, data=json.dumps(corps).encode("utf-8"),
                                      headers={"Content-Type": "application/json", **entetes})
     for _ in range(TOURS_QUOTA):
@@ -102,6 +109,8 @@ def gemini(modele, systeme, texte, schema_sortie):
 
 
 def claude_cli(modele, systeme, texte, schema_sortie):
+    P.controler(P.detecteur(), systeme)
+    P.controler(P.detecteur(), texte)
     commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema_sortie),
                 "--output-format", "json", "--no-session-persistence", "--tools", "", "--strict-mcp-config"]
     with tempfile.TemporaryDirectory() as neutre:
@@ -125,7 +134,14 @@ def fournisseur():
         raise ErreurFournisseur(f"MOTEUR_LLM={nom} inconnu ; connus : {', '.join(FOURNISSEURS)}")
     appel, defaut = FOURNISSEURS[nom]
     modele = os.environ.get("MOTEUR_MODELE", defaut)
-    return f"{nom}/{modele}", lambda systeme, texte, schema_sortie: appel(modele, systeme, texte, schema_sortie)
+    return f"{nom}/{modele}", sortie_unique(appel, modele)
+
+
+def sortie_unique(appel, modele):
+    def appeler(systeme, texte, schema_sortie):
+        table = P.Table(P.detecteur())
+        return table.reidentifier_json(appel(modele, table.masquer(systeme), table.masquer(texte), schema_sortie))
+    return appeler
 
 
 def extraire(playbook, evenement, appel):
