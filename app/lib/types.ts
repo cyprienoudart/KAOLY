@@ -91,7 +91,7 @@ export interface Constat {
 export interface Entretien {
   qui: string;
   affirmation: string;
-  verdict: "vrai" | "faux" | "à moitié";
+  verdict: Verdict;
   preuve: string;
 }
 
@@ -480,3 +480,5 @@ export interface Croissance {
   compteur: { objectif_ht: number; base: "resultat"; lignes: LigneCompteur[] };
   evenements: EvenementCroissance[];
 }
+
+export type Verdict = "vrai" | "faux" | "à moitié";

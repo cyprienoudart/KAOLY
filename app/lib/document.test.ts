@@ -43,7 +43,7 @@ test("devis outside contract: travel, labour by started half hour, catalogue par
   const mo = grille.main_oeuvre.Paris;
   const attendu = grille.deplacement.Paris + 1.5 * mo.taux_horaire_ht + 2 * piece.prix_vente_ht + grille.forfaits.find((f) => f.site === "Paris")!.prix_ht;
   assert.equal(d.total_ht, Math.round(attendu * 100) / 100);
-  assert.deepEqual(d.non_chiffre, ["licorne dorée : absente du catalogue, à chiffrer à la main"]);
+  assert.deepEqual(d.non_chiffre, ["licorne dorée: not in the catalogue, to price by hand"]);
 });
 
 test("the mail check rejects a figure absent from the document and accepts the document's own", () => {

@@ -39,8 +39,8 @@ export interface DemandeDecision {
 const Ctx = createContext<Registre | null>(null);
 const CLE_LOCALE = "recette:journal-local:v2";
 // Declared, not authenticated: the demo has no login. Shown as such on /journal.
-export const ACTEUR_BUREAU = "Marion (bureau)";
-export const ACTEUR_TERRAIN = "Technicien (terrain)";
+export const ACTEUR_BUREAU = "Marion (office)";
+export const ACTEUR_TERRAIN = "Technician (field)";
 
 function rejouer(evenements: Evenement[]) {
   const etats = new Map<string, Etat>();
@@ -100,7 +100,7 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
           setEvenements(lireLocal());
         } else if (!r.ok) {
           setStatut("erreur");
-          setMessage(corps.erreur ?? `Journal : erreur ${r.status}`);
+          setMessage(corps.erreur ?? `Journal: error ${r.status}`);
           setEvenements(lireLocal());
         } else {
           setStatut("connecte");
@@ -110,7 +110,7 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
       .catch((e: Error) => {
         if (annule) return;
         setStatut("erreur");
-        setMessage(`Journal injoignable : ${e.message}`);
+        setMessage(`Journal unreachable: ${e.message}`);
         setEvenements(lireLocal());
       });
     return () => {
@@ -128,7 +128,7 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
 
   const noter = useCallback(
     async ({ montant, ...e }: DemandeDecision) => {
-      if (statut === "chargement") throw new Error("Journal en cours de chargement : réessayez dans un instant.");
+      if (statut === "chargement") throw new Error("Journal loading: try again in a moment.");
       const demande = { ...e, acteur: e.acteur ?? ACTEUR_BUREAU };
       if (statut === "connecte") {
         const r = await fetch("/api/journal", {
@@ -137,7 +137,7 @@ export function RegistreProvider({ children }: { children: React.ReactNode }) {
           body: JSON.stringify(demande),
         });
         const corps = await r.json();
-        if (!r.ok) throw new Error(corps.erreur ?? `Journal : erreur ${r.status}`);
+        if (!r.ok) throw new Error(corps.erreur ?? `Journal: error ${r.status}`);
         setEvenements((prec) => [...prec, corps.entree as Evenement]);
       } else {
         garderLocal({ ...demande, montant: montant ?? null, horodatage: new Date().toISOString() });
@@ -173,9 +173,9 @@ export function BandeauJournal() {
   if (statut === "connecte" || statut === "chargement") return null;
   return (
     <div role="status" className="border-b border-vermillon bg-[#fbe9e5] px-4 py-2 text-sm text-encre">
-      <strong className="font-titre uppercase tracking-wide text-vermillon">Mode local</strong>
+      <strong className="font-titre uppercase tracking-wide text-vermillon">Local mode</strong>
       {" · "}
-      {message} Les décisions restent dans ce navigateur seulement.
+      {message} Decisions stay in this browser only.
     </div>
   );
 }

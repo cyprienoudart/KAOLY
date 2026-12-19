@@ -50,7 +50,7 @@ async function preparer(message: string) {
   const reconnu = reconnaitreClient(clients, message, lecture.sortie);
   if (!reconnu.trouve) {
     return Response.json(
-      { erreur: `Client « ${lecture.sortie.client} » non reconnu sans ambiguïté.`, lecture: lecture.sortie, candidats: reconnu.candidats },
+      { erreur: `Customer “${lecture.sortie.client}” not matched without ambiguity.`, lecture: lecture.sortie, candidats: reconnu.candidats },
       { status: 422 },
     );
   }
@@ -73,11 +73,11 @@ async function envoyer(id: string, acteur: string, message: string, demande: Dem
   if (!redis) return Response.json({ erreur: JOURNAL_NON_CONNECTE }, { status: 503 });
   const document = await documentDe(demande);
   const verification = verifierMail(document, mail, message);
-  if (!verification.ok) return Response.json({ erreur: "Le mail cite des chiffres absents du document.", verification }, { status: 422 });
-  if (document.non_chiffre.length > 0) return Response.json({ erreur: `À compléter avant envoi : ${document.non_chiffre.join(" ; ")}` }, { status: 422 });
+  if (!verification.ok) return Response.json({ erreur: "The email cites figures that are not in the document.", verification }, { status: 422 });
+  if (document.non_chiffre.length > 0) return Response.json({ erreur: `To complete before sending: ${document.non_chiffre.join("; ")}` }, { status: 422 });
   const r = await ajouter(redis, (entrees) =>
     entrees.some((e) => e.action_id === id)
-      ? { ok: false, statut: 409, erreur: `Document ${id} déjà envoyé.` }
+      ? { ok: false, statut: 409, erreur: `Document ${id} already sent.` }
       : {
           ok: true,
           demande: { acteur: acteur.trim(), action_id: id, decision: "document_envoye", montant: document.total_ht, payload: { demande, document, mail, envoi: "simule" } },
@@ -92,7 +92,7 @@ export async function POST(req: Request) {
   try {
     brut = await req.json();
   } catch {
-    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+    return Response.json({ erreur: "Request body: JSON expected." }, { status: 400 });
   }
   const parse = corpsSchema.safeParse(brut);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });

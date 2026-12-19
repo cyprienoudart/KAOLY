@@ -13,12 +13,12 @@ function phrases(parole: string): string[] {
   return parole.split(/(?<=[.:])\s+/).filter((p) => p.trim().length > 0);
 }
 
-function voixFrancaise(): SpeechSynthesisVoice | undefined {
+function voixAnglaise(): SpeechSynthesisVoice | undefined {
   const voix = window.speechSynthesis.getVoices();
-  return voix.find((v) => v.lang === "fr-FR") ?? voix.find((v) => v.lang.toLowerCase().startsWith("fr"));
+  return voix.find((v) => v.lang === "en-GB") ?? voix.find((v) => v.lang.toLowerCase().startsWith("en"));
 }
 
-/** « Écouter le briefing » : the CEO's morning brief, read aloud (Web Speech API) and shown as text. */
+/** "Listen to the brief": the CEO's morning brief, read aloud (Web Speech API) and shown as text. */
 export function BriefingVocal() {
   const [etat, setEtat] = useState<Etat>({ phase: "chargement" });
   const [lecture, setLecture] = useState(false);
@@ -34,7 +34,7 @@ export function BriefingVocal() {
         if (!r.ok) setEtat({ phase: "erreur", message: corps.erreur ?? `HTTP ${r.status}` });
         else setEtat({ phase: "pret", briefing: corps as ReponseBriefing });
       })
-      .catch((e: Error) => actif && setEtat({ phase: "erreur", message: `Briefing injoignable : ${e.message}` }));
+      .catch((e: Error) => actif && setEtat({ phase: "erreur", message: `Brief unreachable: ${e.message}` }));
     return () => {
       actif = false;
       if ("speechSynthesis" in window) window.speechSynthesis.cancel();
@@ -45,11 +45,11 @@ export function BriefingVocal() {
     const synth = window.speechSynthesis;
     synth.cancel();
     const jeton = ++enCours.current;
-    const voix = voixFrancaise();
+    const voix = voixAnglaise();
     const liste = phrases(parole);
     liste.forEach((p, i) => {
       const u = new SpeechSynthesisUtterance(p);
-      u.lang = "fr-FR";
+      u.lang = "en-GB";
       if (voix) u.voice = voix;
       if (i === liste.length - 1) u.onend = () => jeton === enCours.current && setLecture(false);
       u.onerror = () => jeton === enCours.current && setLecture(false);
@@ -67,7 +67,7 @@ export function BriefingVocal() {
   return (
     <section className="border border-encre bg-white p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-titre text-lg font-bold uppercase">Briefing du matin</h2>
+        <h2 className="font-titre text-lg font-bold uppercase">Morning brief</h2>
         {etat.phase === "pret" && supporte && (
           <button
             type="button"
@@ -75,20 +75,20 @@ export function BriefingVocal() {
             aria-pressed={lecture}
             className={`font-titre px-4 py-2 font-bold uppercase text-papier ${lecture ? "bg-vermillon" : "bg-encre"}`}
           >
-            {lecture ? "■ Arrêter" : "▶ Écouter le briefing"}
+            {lecture ? "■ Stop" : "▶ Listen to the brief"}
           </button>
         )}
       </div>
-      {etat.phase === "chargement" && <p className="mt-2 text-sm text-gris">Préparation du briefing…</p>}
+      {etat.phase === "chargement" && <p className="mt-2 text-sm text-gris">Preparing the brief…</p>}
       {etat.phase === "erreur" && <p className="chiffre mt-2 text-sm text-vermillon">{etat.message}</p>}
       {etat.phase === "pret" && (
         <>
-          {!supporte && <p className="mt-2 text-sm text-vermillon">Lecture vocale indisponible dans ce navigateur : le texte est ci-dessous.</p>}
+          {!supporte && <p className="mt-2 text-sm text-vermillon">Speech is not available in this browser: the text is below.</p>}
           <p className="mt-2 max-w-4xl">{etat.briefing.texte}</p>
           <p className="mt-2 text-xs text-gris">
             {etat.briefing.source.origine === "llm"
-              ? `Mis en phrases par ${etat.briefing.source.fournisseur} · ${etat.briefing.source.modele} ; chaque chiffre vérifié contre brief.json.`
-              : `Texte du gabarit, chiffres de brief.json sans retouche ; ${etat.briefing.source.motif}.`}
+              ? `Phrased by ${etat.briefing.source.fournisseur} · ${etat.briefing.source.modele}; every figure checked against brief.json.`
+              : `Template text, figures from brief.json untouched; ${etat.briefing.source.motif}.`}
           </p>
         </>
       )}

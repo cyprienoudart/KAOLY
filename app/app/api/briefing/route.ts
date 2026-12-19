@@ -6,7 +6,7 @@ import { ErreurLlm, genererJson } from "@/lib/llm";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
 
-const sortieSchema = z.object({ texte: z.string().describe("Le briefing réécrit, à dire à voix haute") });
+const sortieSchema = z.object({ texte: z.string().describe("The rewritten brief, to be read aloud") });
 
 // One rewording per template text and server instance: the same brief.json never costs a second call.
 // Provider errors (missing key, quota) are not kept, so the next request tries again.

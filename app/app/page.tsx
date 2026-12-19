@@ -8,10 +8,10 @@ import { BlocRejeu } from "@/components/BlocRejeu";
 import { BriefingVocal } from "@/components/BriefingVocal";
 import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
 import { aRecuperer } from "@/lib/file";
-import { euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
+import { BASE, euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
 import { construireTitre, montantsRecuperables } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
-import { alleger, type Action, type Constat, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
+import { alleger, type Action, type Constat, type Verdict, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -19,23 +19,23 @@ function Titre({ actions }: { actions: Action[] }) {
   const { du, ventes, garanties, contentieux } = construireTitre(actions);
   const urgents = actions.filter((a) => a.nature !== "a_decider" && a.jours_restants !== null && a.jours_restants <= 7).length;
   const suite: string[] = [];
-  if (garanties.actions > 0) suite.push(`${garanties.actions} garanties fabricant à réclamer (${euros(garanties.euros)} ${garanties.base}, avoirs sans TVA).`);
-  if (urgents > 0) suite.push(`${urgents} action${urgents > 1 ? "s expirent" : " expire"} dans les 7 jours.`);
+  if (garanties.actions > 0) suite.push(`${garanties.actions} manufacturer warranties to claim (${euros(garanties.euros)} ${BASE[garanties.base]}, credit notes carry no VAT).`);
+  if (urgents > 0) suite.push(`${urgents} action${urgents > 1 ? "s expire" : " expires"} within 7 days.`);
   if (contentieux.actions > 0) {
-    suite.push(`${contentieux.actions} créances de plus de 180 jours (${euros(contentieux.euros)} ${contentieux.base}) à trancher : injonction ou perte, pas d’encaissement attendu.`);
+    suite.push(`${contentieux.actions} debts over 180 days old (${euros(contentieux.euros)} ${BASE[contentieux.base]}) to settle: court order or write-off, no payment expected.`);
   }
   return (
     <>
       <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">
         <span className="block">
-          Argent dû : {du.actions} bons et relances qui rapportent {euros(du.euros)} {du.base} de plus que si on ne fait rien.
+          Money owed: {du.actions} jobs and reminders that bring in {euros(du.euros)} {BASE[du.base]} more than doing nothing.
         </span>
         <span className="mt-1 block text-2xl sm:text-3xl">
-          Ventes probables : {ventes.actions} devis et renouvellements, {euros(ventes.euros)} {ventes.base} attendus.
+          Likely sales: {ventes.actions} quotes and renewals, {euros(ventes.euros)} {BASE[ventes.base]} expected.
         </span>
       </h1>
       <p className="mt-2 text-xs text-gris">
-        <span className="tampon text-vermillon">Estimation</span> ces deux montants sont attendus, pas encaissés : taux mesurés sur l’historique (voir Hypothèses).
+        <span className="tampon text-vermillon">Estimate</span> both amounts are expected, not collected: rates measured on the history (see Assumptions).
       </p>
       {suite.length > 0 && <p className="mt-2 max-w-4xl text-gris">{suite.join(" ")}</p>}
     </>
@@ -48,7 +48,11 @@ function valeurConstat(c: Constat): string {
   return `${nombre(c.chiffre)} ${c.unite}`;
 }
 
-const VERDICT: Record<string, string> = { vrai: "text-billet", faux: "text-vermillon", "à moitié": "text-froid" };
+const VERDICT: Record<Verdict, { couleur: string; libelle: string }> = {
+  vrai: { couleur: "text-billet", libelle: "true" },
+  faux: { couleur: "text-vermillon", libelle: "false" },
+  "à moitié": { couleur: "text-froid", libelle: "half true" },
+};
 
 export default async function Accueil() {
   let actions: Action[];
@@ -86,7 +90,7 @@ export default async function Accueil() {
   return (
     <div className="space-y-8">
       <section>
-        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 h · Marion, présidente · état des données à cette date</p>
+        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 am · Marion, CEO · data as of that date</p>
         <Titre actions={actions} />
       </section>
 
@@ -98,9 +102,9 @@ export default async function Accueil() {
 
       <section>
         <div className="flex items-baseline justify-between border-b border-encre pb-1">
-          <h2 className="font-titre text-lg font-bold uppercase">Les 3 à signer d’abord</h2>
+          <h2 className="font-titre text-lg font-bold uppercase">The 3 to sign first</h2>
           <Link href="/file" className="text-sm font-bold text-froid underline">
-            Ouvrir la file du jour ({recuperation.length}) →
+            Open the daily queue ({recuperation.length}) →
           </Link>
         </div>
         <ol className="divide-y divide-filet">
@@ -111,7 +115,7 @@ export default async function Accueil() {
                   <span className="text-xs uppercase text-gris">{LIBELLE_TYPE[a.type]} · {a.site}</span>
                   {a.jours_restants !== null && (
                     <span className={`chiffre text-xs ${a.jours_restants <= 7 ? "font-bold text-vermillon" : "text-gris"}`}>
-                      J-{a.jours_restants}
+                      D-{a.jours_restants}
                     </span>
                   )}
                 </div>
@@ -121,7 +125,7 @@ export default async function Accueil() {
                 <p className="text-sm text-gris">{a.raison}</p>
               </div>
               <div className="chiffre text-lg font-semibold md:text-right">
-                {euros(a.montant)} <span className="text-xs">{a.montant_base}</span>
+                {euros(a.montant)} <span className="text-xs">{BASE[a.montant_base]}</span>
               </div>
               <Gestes action={alleger(a)} />
             </li>
@@ -131,10 +135,10 @@ export default async function Accueil() {
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
         <section>
-          <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Ce que vos données prouvent</h2>
+          <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">What your data proves</h2>
           {fuites ? (
             <>
-              <p className="mt-1 text-xs text-gris">{fuites.avertissement ?? "Historique mesuré, non actionnable."}</p>
+              <p className="mt-1 text-xs text-gris">{fuites.avertissement ?? "Measured history, not actionable."}</p>
               <Lecons constats={fuites.constats} />
               <ul className="divide-y divide-filet">
                 {fuites.constats.map((c) => (
@@ -145,21 +149,21 @@ export default async function Accueil() {
                     </div>
                     <p className="text-sm text-gris">{c.definition}</p>
                     <details className="text-xs">
-                      <summary className="cursor-pointer text-froid">Reproduire ce chiffre</summary>
+                      <summary className="cursor-pointer text-froid">Reproduce this figure</summary>
                       <code className="chiffre block break-all bg-white p-2">{c.commande}</code>
-                      {c.exemples.length > 0 && <p className="chiffre mt-1">Exemples : {c.exemples.join(", ")}</p>}
+                      {c.exemples.length > 0 && <p className="chiffre mt-1">Examples: {c.exemples.join(", ")}</p>}
                     </details>
                   </li>
                 ))}
               </ul>
-              <h3 className="font-titre mt-4 text-sm font-bold uppercase">Ce qu’on nous a dit, vérifié</h3>
+              <h3 className="font-titre mt-4 text-sm font-bold uppercase">What we were told, checked</h3>
               <ul className="divide-y divide-filet">
                 {fuites.entretiens.map((e, i) => (
                   <li key={i} className="grid grid-cols-[auto_1fr] gap-3 py-2 text-sm">
-                    <span className={`tampon ${VERDICT[e.verdict] ?? ""}`}>{e.verdict}</span>
+                    <span className={`tampon ${VERDICT[e.verdict].couleur}`}>{VERDICT[e.verdict].libelle}</span>
                     <div>
                       <p>
-                        <span className="font-bold">{e.qui}</span> : « {e.affirmation} »
+                        <span className="font-bold">{e.qui}</span>: “{e.affirmation}”
                       </p>
                       <p className="text-xs text-gris">{e.preuve}</p>
                     </div>
@@ -174,17 +178,17 @@ export default async function Accueil() {
 
         <section>
           <div className="flex items-baseline justify-between border-b border-encre pb-1">
-            <h2 className="font-titre text-lg font-bold uppercase">Encaissements attendus de la file</h2>
-            <span className="tampon text-vermillon">Estimation</span>
+            <h2 className="font-titre text-lg font-bold uppercase">Expected collections from the queue</h2>
+            <span className="tampon text-vermillon">Estimate</span>
           </div>
           {tresorerie ? (
             <>
               <Courbe tresorerie={tresorerie} />
-              <h3 className="font-titre mt-3 text-sm font-bold uppercase">Hypothèses</h3>
+              <h3 className="font-titre mt-3 text-sm font-bold uppercase">Assumptions</h3>
               <ul className="text-sm">
                 {tresorerie.hypotheses.map((h, i) => (
                   <li key={i} className="border-b border-filet py-1">
-                    <span className="font-bold">{h.levier}</span> :{" "}
+                    <span className="font-bold">{h.levier}</span>:{" "}
                     <span className="chiffre">{nombre(h.taux * 100)} %</span> — {h.justification}
                   </li>
                 ))}
@@ -206,12 +210,12 @@ const PAIRES: { a: string; b: string; texte: (a: string, b: string) => string }[
   {
     a: "paiement_30j_relancees",
     b: "paiement_30j_non_relancees",
-    texte: (a, b) => `Relancer seul ne change rien : ${a} des factures relancées payées sous 6 mois, contre ${b} sans relance.`,
+    texte: (a, b) => `Chasing alone changes nothing: ${a} of chased invoices paid within 6 months, against ${b} without a reminder.`,
   },
   {
     a: "contrats_perdus_sans_proposition",
     b: "contrats_perdus_avec_proposition",
-    texte: (a, b) => `Un contrat sans proposition de renouvellement est perdu à ${a}, contre ${b} avec proposition.`,
+    texte: (a, b) => `A contract with no renewal offer is lost ${a} of the time, against ${b} with an offer.`,
   },
 ];
 

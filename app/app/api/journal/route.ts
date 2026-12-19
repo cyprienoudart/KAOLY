@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   try {
     corps = await req.json();
   } catch {
-    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+    return Response.json({ erreur: "Request body: JSON expected." }, { status: 400 });
   }
   const parse = demandeSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });

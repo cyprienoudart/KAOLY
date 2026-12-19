@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cleRappel, debut, declenches, lendemain, LIBRE, nouveaux, prendre, rappelsDuMois, retenu, type GestePrise, type Horloge, type Prise } from "@/lib/rappels";
-import { dateFr, euros, jourFr, LIBELLE_TYPE, moisFr, nombre } from "@/lib/format";
+import { BASE, dateFr, euros, jourFr, LIBELLE_TYPE, moisFr, nombre } from "@/lib/format";
 import type { Rappel, Rappels as DonneesRappels } from "@/lib/types";
 
 // Pace of the replay clock and how long a reminder stays on screen (display only, not data).
@@ -38,7 +38,7 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
   const duMois = useMemo(() => rappelsDuMois(donnees.rappels, horloge.mois), [donnees.rappels, horloge.mois]);
   const passes = declenches(duMois, horloge.jour).reverse();
   const totaux = donnees.mois.find((m) => m.mois === horloge.mois)?.types ?? {};
-  const etiquette = `Rejeu des données au ${dateFr(dateReference)}`;
+  const etiquette = `Replay of the data as of ${dateFr(dateReference)}`;
 
   // The clock moves one day at a time, and only once every toast of the day has been seen.
   useEffect(() => {
@@ -108,7 +108,7 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
 
       <div className="flex flex-wrap items-center gap-3 border border-filet bg-white p-3">
         <p className="chiffre text-sm" aria-live="off">
-          Horloge du rejeu : <span className="font-semibold">{jourFr(horloge.jour)}</span>
+          Replay clock: <span className="font-semibold">{jourFr(horloge.jour)}</span>
         </p>
         <button
           ref={boutonLecture}
@@ -117,10 +117,10 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
           onClick={() => setLecture((l) => !l)}
           className="border border-encre px-2 py-0.5 text-sm font-bold hover:bg-encre hover:text-papier"
         >
-          {lecture ? "Pause" : "Lecture"}
+          {lecture ? "Pause" : "Play"}
         </button>
         <label className="text-sm">
-          Mois{" "}
+          Month{" "}
           <select value={horloge.mois} onChange={(e) => allerAuMois(e.target.value)} className="chiffre border border-filet bg-papier px-1">
             {mois.map((m) => (
               <option key={m} value={m}>
@@ -152,7 +152,7 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
             </p>
             <p className="mt-1 text-sm">{courant.texte}</p>
             <p className="mt-1 text-xs text-gris">
-              Pour : {courant.poste} ({courant.equipe}, {courant.site})
+              For: {courant.poste} ({courant.equipe}, {courant.site})
             </p>
             <div className="mt-2 flex items-center gap-2">
               <a
@@ -163,12 +163,12 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
                 }}
                 className="border border-encre bg-encre px-2 py-0.5 text-sm font-bold text-papier"
               >
-                Ouvrir
+                Open
               </a>
               <button type="button" onClick={fermer} className="px-2 py-0.5 text-sm underline">
-                Fermer
+                Close
               </button>
-              {file.length > 1 && <span className="chiffre ml-auto text-xs text-gris">+{file.length - 1} ce jour-là</span>}
+              {file.length > 1 && <span className="chiffre ml-auto text-xs text-gris">+{file.length - 1} that day</span>}
             </div>
           </div>
         )}
@@ -182,11 +182,11 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
             <div key={type} className="border border-filet bg-white p-2 text-sm">
               <p className="font-bold">{LIBELLE_TYPE[type]}</p>
               <p className="chiffre">
-                {nombre(t.rappels)} rappels dans le mois, {nombre(t.affiches)} listés · {euros(t.montant)} {t.montant_base}{" "}
-                <span className="text-xs text-gris">(mesure)</span>
+                {nombre(t.rappels)} reminders this month, {nombre(t.affiches)} listed · {euros(t.montant)} {BASE[t.montant_base]}{" "}
+                <span className="text-xs text-gris">(measured)</span>
               </p>
               <p className="chiffre text-gris">
-                {euros(t.euros_attendus)} attendus <span className="text-xs text-vermillon">(estimation)</span>
+                {euros(t.euros_attendus)} expected <span className="text-xs text-vermillon">(estimate)</span>
               </p>
             </div>
           );
@@ -195,10 +195,10 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
 
       <div>
         <h3 className="font-titre text-sm font-bold uppercase">
-          Rappels partis en {moisFr(horloge.mois)}, au {dateFr(horloge.jour)} ({passes.length} sur {duMois.length} listés)
+          Reminders sent in {moisFr(horloge.mois)}, as of {dateFr(horloge.jour)} ({passes.length} of {duMois.length} listed)
         </h3>
         {passes.length === 0 ? (
-          <p className="mt-1 text-sm text-gris">Aucun rappel n&apos;est encore parti ce mois-ci.</p>
+          <p className="mt-1 text-sm text-gris">No reminder has gone out this month yet.</p>
         ) : (
           <ul className="mt-1 divide-y divide-filet">
             {passes.map((r) => (
@@ -208,20 +208,20 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
                 </p>
                 <p className="text-sm">{r.texte}</p>
                 <p className="text-xs">
-                  Pour : {r.poste} ({r.equipe}) · seuil : {r.seuil}
+                  For: {r.poste} ({r.equipe}) · threshold: {r.seuil}
                 </p>
                 <p className="chiffre text-xs">
-                  {euros(r.montant)} {r.montant_base} <span className="text-gris">(mesure)</span> · {euros(r.euros_attendus)} attendus{" "}
-                  <span className="text-vermillon">(estimation)</span>
+                  {euros(r.montant)} {BASE[r.montant_base]} <span className="text-gris">(measured)</span> · {euros(r.euros_attendus)} expected{" "}
+                  <span className="text-vermillon">(estimate)</span>
                 </p>
-                <p className="text-xs">Ce qui s&apos;est passé ensuite : {r.issue}</p>
+                <p className="text-xs">What happened next: {r.issue}</p>
                 <p className="chiffre text-xs text-gris">
-                  {r.preuves.map((p) => `${p.fichier} · ligne ${p.ligne}`).join(" ; ")}
+                  {r.preuves.map((p) => `${p.fichier} · row ${p.ligne}`).join(" ; ")}
                   {ouvertes.has(r.action) && (
                     <>
                       {" · "}
                       <Link href={`/action/${encodeURIComponent(r.action)}`} className="font-bold text-froid underline">
-                        encore ouverte : voir l&apos;action →
+                        still open: see the action →
                       </Link>
                     </>
                   )}
@@ -232,7 +232,7 @@ export function Rappels({ donnees, dateReference, actionsOuvertes }: Props) {
         )}
       </div>
       <p className="text-xs text-gris">
-        Reproduire : <code className="chiffre">{donnees.commande}</code>
+        Reproduce: <code className="chiffre">{donnees.commande}</code>
       </p>
     </section>
   );

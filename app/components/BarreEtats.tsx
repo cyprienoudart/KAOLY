@@ -8,10 +8,10 @@ import { euros } from "@/lib/format";
 import { useRegistre } from "./Registre";
 
 const ETAPES: { etat: Etat; libelle: string; note: string; style: string }[] = [
-  { etat: "detecte", libelle: "Détecté", note: "potentiel, non garanti", style: "hachure text-encre" },
-  { etat: "valide", libelle: "Validé", note: "signé par un humain", style: "bg-white text-froid" },
-  { etat: "facture", libelle: "Facturé", note: "exporté vers Sage / EBP", style: "bg-white text-encre" },
-  { etat: "encaisse", libelle: "Encaissé (simulé en démo)", note: "aucun retour comptable", style: "bg-white text-billet" },
+  { etat: "detecte", libelle: "Detected", note: "potential, not guaranteed", style: "hachure text-encre" },
+  { etat: "valide", libelle: "Approved", note: "signed by a human", style: "bg-white text-froid" },
+  { etat: "facture", libelle: "Invoiced", note: "exported to Sage / EBP", style: "bg-white text-encre" },
+  { etat: "encaisse", libelle: "Collected (simulated in the demo)", note: "no feedback from accounting", style: "bg-white text-billet" },
 ];
 
 function sommes(actions: Montant[]) {
@@ -32,7 +32,7 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
   const factures = parEtat("facture");
 
   return (
-    <section aria-label="Euros par état">
+    <section aria-label="Euros by state">
       <div className="grid grid-cols-1 border border-encre sm:grid-cols-4">
         {ETAPES.map(({ etat, libelle, note, style }, i) => {
           const s = sommes(parEtat(etat));
@@ -42,8 +42,8 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
                 <span className="font-titre text-sm font-bold uppercase tracking-wide">{libelle}</span>
                 <span className="chiffre text-xs">{s.n} action{s.n > 1 ? "s" : ""}</span>
               </div>
-              <div className="chiffre mt-1 text-lg font-semibold">{euros(s.ht)} <span className="text-xs font-normal">HT</span></div>
-              <div className="chiffre text-sm">{euros(s.ttc)} <span className="text-xs">TTC dû</span></div>
+              <div className="chiffre mt-1 text-lg font-semibold">{euros(s.ht)} <span className="text-xs font-normal">ex VAT</span></div>
+              <div className="chiffre text-sm">{euros(s.ttc)} <span className="text-xs">inc VAT owed</span></div>
               <div className="mt-1 text-xs italic opacity-80">{note}</div>
               {etat === "facture" && factures.length > 0 && (
                 <button
@@ -56,7 +56,7 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
                   }}
                   className="mt-2 border border-billet px-2 py-0.5 text-xs text-billet hover:bg-billet hover:text-white"
                 >
-                  Simuler l’encaissement (démo)
+                  Simulate collection (demo)
                 </button>
               )}
             </div>
@@ -64,7 +64,7 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
         })}
       </div>
       <p className="mt-1 text-xs text-gris">
-        Chaque case est un total à part : on n’additionne jamais deux états, ni le HT (bons, renouvellements, garanties) et le TTC (reste dû des relances).
+        Each box is a separate total: two states are never added up, nor ex VAT (jobs, renewals, warranties) and inc VAT (balance owed on reminders).
       </p>
     </section>
   );

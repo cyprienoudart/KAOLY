@@ -50,7 +50,7 @@ export interface Demande {
 export function canonique(v: unknown): string {
   if (v === null) return "null";
   if (typeof v === "number") {
-    if (!Number.isFinite(v)) throw new Error("JSON canonique : nombre non fini");
+    if (!Number.isFinite(v)) throw new Error("Canonical JSON: non-finite number");
     return JSON.stringify(v);
   }
   if (typeof v === "string" || typeof v === "boolean") return JSON.stringify(v);
@@ -62,7 +62,7 @@ export function canonique(v: unknown): string {
       .sort();
     return `{${cles.map((k) => `${JSON.stringify(k)}:${canonique(o[k])}`).join(",")}}`;
   }
-  throw new Error(`JSON canonique : type ${typeof v} non sérialisable`);
+  throw new Error(`Canonical JSON: type ${typeof v} not serialisable`);
 }
 
 export function sha256(texte: string): string {
@@ -111,10 +111,10 @@ export function verifier(entrees: EntreeStockee[]): Verification {
   for (let i = 0; i < entrees.length; i++) {
     const e = entrees[i];
     const casse = (raison: string): Verification => ({ ok: false, n: entrees.length, seq: e.seq, index: i, raison });
-    if (e.seq !== i + 1) return casse(`numéro ${e.seq} attendu ${i + 1} (entrée supprimée ou insérée)`);
-    if (e.prev_hash !== prev) return casse("prev_hash ne correspond pas au hash du maillon précédent");
-    if (sha256(canonique(e.payload ?? null)) !== e.payload_hash) return casse("payload modifié (payload_hash faux)");
-    if (hashEntree(e) !== e.hash) return casse("contenu modifié (hash recalculé différent)");
+    if (e.seq !== i + 1) return casse(`number ${e.seq}, expected ${i + 1} (entry deleted or inserted)`);
+    if (e.prev_hash !== prev) return casse("prev_hash does not match the previous link's hash");
+    if (sha256(canonique(e.payload ?? null)) !== e.payload_hash) return casse("payload changed (wrong payload_hash)");
+    if (hashEntree(e) !== e.hash) return casse("content changed (recomputed hash differs)");
     prev = e.hash;
   }
   return { ok: true, n: entrees.length, tete: prev };

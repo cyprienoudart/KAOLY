@@ -1,4 +1,4 @@
-# AI orchestration — Recette (Brévane 2.0)
+# AI orchestration — Weaver (Brévane 2.0)
 
 Two diagrams: how the **product** turns Brévane's raw exports into human-validated actions, and how the **team** built it with AI agents. No prompts, only roles and checks. Solid boxes run on `main` today; dashed boxes marked *in progress* are on an open branch or PR and are not live yet.
 
@@ -77,7 +77,7 @@ flowchart TD
         A2 --> QA1
         A3 --> QA1
     end
-    DEC["Human choice (pilot Cyprien, Amar):<br/>Recette, first module of the 'bras droit'"]
+    DEC["Human choice (pilot Cyprien, Amar):<br/>Weaver, first module of the 'bras droit'"]
 
     subgraph ORG["Orchestration"]
         CU["ClickUp: tasks, checklists,<br/>journal markers ([START] … [RESULT])"]

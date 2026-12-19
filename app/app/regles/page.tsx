@@ -13,8 +13,8 @@ function Consignes({ connecte, consignes }: { connecte: boolean; consignes: Cons
   if (consignes.length === 0) {
     return (
       <p className="text-sm text-gris">
-        Aucune pour l’instant. Écartez une carte avec un motif sur <Link href="/rattrapage" className="underline">Rattrapage</Link> ou{" "}
-        <Link href="/croissance" className="underline">Croissance</Link> : le motif devient une consigne, et le moteur la suit dès l’appel suivant.
+        None yet. Dismiss a card with a reason on <Link href="/rattrapage" className="underline">Catch-up</Link> or{" "}
+        <Link href="/croissance" className="underline">Growth</Link>: the reason becomes an instruction, and the engine follows it from the next call.
       </p>
     );
   }
@@ -24,7 +24,7 @@ function Consignes({ connecte, consignes }: { connecte: boolean; consignes: Cons
         <li key={c.seq} className="border-l-4 border-froid bg-white px-3 py-2">
           <p>{c.texte}</p>
           <p className="chiffre mt-1 text-xs text-gris">
-            {c.type ?? "tout type"} · écarté par {c.acteur} sur {c.evenement_id} · {c.horodatage.slice(0, 16).replace("T", " ")} · entrée n° {c.seq} du journal
+            {c.type ?? "any type"} · dismissed by {c.acteur} on {c.evenement_id} · {c.horodatage.slice(0, 16).replace("T", " ")} · journal entry #{c.seq}
           </p>
         </li>
       ))}
@@ -68,24 +68,24 @@ export default async function PageRegles() {
   return (
     <div className="space-y-8">
       <header className="border-b border-encre pb-4">
-        <p className="text-xs uppercase text-gris">Phase 2 · poser la base</p>
-        <h1 className="font-titre text-2xl font-extrabold uppercase">Les règles de l’entreprise</h1>
+        <p className="text-xs uppercase text-gris">Phase 2 · lay the foundation</p>
+        <h1 className="font-titre text-2xl font-extrabold uppercase">The company rules</h1>
         <p className="mt-1 max-w-3xl">
-          Qui traite quoi, ce qu’il faut préparer, et ce que la direction a corrigé. Une seule source, le playbook (version{" "}
-          <span className="chiffre">{playbook.version}</span>) : l’équipe et le moteur suivent la même ligne.
+          Who handles what, what to prepare, and what management has corrected. One source, the playbook (version{" "}
+          <span className="chiffre">{playbook.version}</span>): the team and the engine follow the same line.
         </p>
       </header>
 
       <section className="space-y-3">
         <h2 className="font-titre text-xl font-bold">
-          Consignes apprises <span className="chiffre text-sm font-normal text-gris">· {consignes.length} · ajoutées au prompt à chaque appel du moteur</span>
+          Learned instructions <span className="chiffre text-sm font-normal text-gris">· {consignes.length} · added to the prompt on every engine call</span>
         </h2>
         <Consignes connecte={connecte} consignes={consignes} />
       </section>
 
       <section className="space-y-3">
         <h2 className="font-titre text-xl font-bold">
-          Qui traite quoi <span className="chiffre text-sm font-normal text-gris">· {playbook.types.length} types d’événements</span>
+          Who handles what <span className="chiffre text-sm font-normal text-gris">· {playbook.types.length} event types</span>
         </h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] border-collapse bg-white text-sm">
@@ -94,7 +94,7 @@ export default async function PageRegles() {
                 <th className="p-2">Type</th>
                 <th className="p-2">Paris</th>
                 <th className="p-2">Lyon</th>
-                <th className="p-2">À préparer</th>
+                <th className="p-2">To prepare</th>
               </tr>
             </thead>
             <tbody>
@@ -116,15 +116,15 @@ export default async function PageRegles() {
 
       <section className="space-y-3">
         <h2 className="font-titre text-xl font-bold">
-          L’organisation <span className="chiffre text-sm font-normal text-gris">· {playbook.postes.length} postes hors terrain</span>
+          The organisation <span className="chiffre text-sm font-normal text-gris">· {playbook.postes.length} office roles</span>
         </h2>
         <Postes playbook={playbook} />
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-titre text-xl font-bold">Le prompt de base du moteur</h2>
+        <h2 className="font-titre text-xl font-bold">The engine’s base prompt</h2>
         <details className="border border-filet bg-white p-3">
-          <summary className="cursor-pointer text-sm">Le texte exact envoyé au modèle, généré depuis le playbook et l’annuaire</summary>
+          <summary className="cursor-pointer text-sm">The exact text sent to the model, generated from the playbook and the directory</summary>
           <pre className="chiffre mt-2 whitespace-pre-wrap text-xs">{playbook.prompt_systeme}</pre>
         </details>
       </section>

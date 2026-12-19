@@ -148,5 +148,5 @@ export function controler(detecteur: Detecteur, texte: string): void {
   const trouves = detecteur.trouver(texte);
   if (trouves.length === 0) return;
   const genres = [...new Set(trouves.map((t) => t.categorie))].sort();
-  throw new DonneePersonnelle(`appel LLM refusé : ${trouves.length} donnée(s) personnelle(s) en clair (${genres.join(", ")})`);
+  throw new DonneePersonnelle(`LLM call refused: ${trouves.length} personal data item(s) in clear (${genres.join(", ")})`);
 }

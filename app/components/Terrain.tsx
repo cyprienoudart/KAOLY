@@ -66,11 +66,11 @@ export function Terrain() {
     }
     const C = constructeur();
     if (!C) {
-      setErreur("Dictée vocale non disponible dans ce navigateur : tapez le compte rendu ci-dessous.");
+      setErreur("Voice dictation is not available in this browser: type the report below.");
       return;
     }
     const r = new C();
-    r.lang = "fr-FR";
+    r.lang = "en-GB";
     r.continuous = true;
     r.interimResults = false;
     r.onresult = (e) => {
@@ -78,7 +78,7 @@ export function Terrain() {
       for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ajout += e.results[i][0].transcript;
       if (ajout) setTexte((t) => (t ? `${t} ${ajout.trim()}` : ajout.trim()));
     };
-    r.onerror = (e) => setErreur(`Dictée interrompue : ${e.error}`);
+    r.onerror = (e) => setErreur(`Dictation interrupted: ${e.error}`);
     r.onend = () => setEcoute(false);
     reco.current = r;
     setSource(null);
@@ -95,7 +95,7 @@ export function Terrain() {
       return;
     }
     setTexte(corps.texte);
-    setSource(`${corps.source.fichier}, ligne ${corps.source.ligne} (${corps.source.id})`);
+    setSource(`${corps.source.fichier}, row ${corps.source.ligne} (${corps.source.id})`);
     setResultat(null);
   }
 
@@ -108,7 +108,7 @@ export function Terrain() {
       const r = await fetch("/api/dictee", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texte, acteur: ACTEUR_TERRAIN }) });
       const corps = await r.json();
       if (!r.ok) {
-        setErreur(corps.erreur ?? `Erreur ${r.status}`);
+        setErreur(corps.erreur ?? `Error ${r.status}`);
         if (corps.candidats) setCandidats(corps.candidats);
         return;
       }
@@ -135,7 +135,7 @@ export function Terrain() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 text-[18px]">
-      <h1 className="font-titre text-2xl font-extrabold uppercase">Clôturer le bon</h1>
+      <h1 className="font-titre text-2xl font-extrabold uppercase">Close the job</h1>
 
       <button
         type="button"
@@ -144,14 +144,14 @@ export function Terrain() {
         className={`${GROS} border-2 ${ecoute ? "border-vermillon bg-vermillon text-white" : "border-froid bg-froid text-white"}`}
       >
         <span aria-hidden="true">{ecoute ? "■ " : "● "}</span>
-        {ecoute ? "Arrêter la dictée" : "Dites ce que vous avez fait"}
+        {ecoute ? "Stop dictation" : "Say what you did"}
       </button>
       <p role="status" className="text-base font-bold text-vermillon">
-        {ecoute ? "J’écoute… parlez, puis touchez « Arrêter la dictée »." : ""}
+        {ecoute ? "Listening… speak, then tap “Stop dictation”." : ""}
       </p>
 
       <label className="block text-sm uppercase text-gris">
-        Compte rendu (ou tapez-le)
+        Report (or type it)
         <textarea
           value={texte}
           onChange={(e) => {
@@ -160,10 +160,10 @@ export function Terrain() {
           }}
           rows={6}
           className="mt-1 block w-full border-2 border-encre bg-white p-3 text-[18px] normal-case text-encre"
-          placeholder="Chez …, armoire froide : condensateur de démarrage remplacé, 1 h 20 sur place."
+          placeholder="At …, cold cabinet: start capacitor replaced, 1 h 20 on site, visit on 27 November."
         />
       </label>
-      {source && <p className="chiffre text-xs text-gris [overflow-wrap:anywhere]">Texte libre réel : {source}</p>}
+      {source && <p className="chiffre text-xs text-gris [overflow-wrap:anywhere]">Real free text: {source}</p>}
 
       <button
         type="button"
@@ -172,17 +172,17 @@ export function Terrain() {
         aria-describedby={tropCourt ? "terrain-aide" : undefined}
         className={`${GROS} border-2 border-encre bg-encre text-white disabled:opacity-40`}
       >
-        {envoi ? "Lecture du compte rendu…" : "Clôturer et chiffrer ce bon"}
+        {envoi ? "Reading the report…" : "Close and price this job"}
       </button>
       {tropCourt && (
         <p id="terrain-aide" className="text-sm text-gris">
-          Dictez ou tapez le compte rendu (au moins une phrase) pour pouvoir clôturer.
+          Dictate or type the report (at least one sentence) to close the job.
         </p>
       )}
-      <p role="status" className="sr-only">{envoi ? "Lecture du compte rendu en cours." : ""}</p>
+      <p role="status" className="sr-only">{envoi ? "Reading the report." : ""}</p>
 
       <button type="button" onClick={exemple} className={`${GROS} border-2 border-encre bg-white text-encre`}>
-        Exemple : un vrai bon de Lyon
+        Example: a real Lyon job
       </button>
 
       {erreur && (
@@ -192,7 +192,7 @@ export function Terrain() {
             <ul className="mt-2 text-sm text-encre">
               {candidats.map((c) => (
                 <li key={c.id}>
-                  Candidat : {c.nom} <span className="chiffre">({c.id}, {c.site})</span>
+                  Candidate: {c.nom} <span className="chiffre">({c.id}, {c.site})</span>
                 </li>
               ))}
             </ul>
@@ -201,8 +201,8 @@ export function Terrain() {
       )}
 
       {resultat && (
-        <section ref={zoneResultat} tabIndex={-1} aria-label="Bon clôturé" className="scroll-mt-4 border-2 border-billet bg-white p-3 text-base">
-          <p className="mb-2 font-bold text-billet"><span aria-hidden="true">✓ </span>Bon clôturé et chiffré</p>
+        <section ref={zoneResultat} tabIndex={-1} aria-label="Job closed" className="scroll-mt-4 border-2 border-billet bg-white p-3 text-base">
+          <p className="mb-2 font-bold text-billet"><span aria-hidden="true">✓ </span>Job closed and priced</p>
           <p className="text-xs uppercase text-gris">{resultat.action.site} · {resultat.action.client.id}</p>
           <p className="font-bold">{resultat.action.client.nom}</p>
           <p className="text-sm">{resultat.action.raison}</p>
@@ -219,21 +219,21 @@ export function Terrain() {
           </table>
           {resultat.inclus.length > 0 && (
             <ul className="mt-2 bg-jaune p-2 text-sm">
-              {resultat.inclus.map((s) => <li key={s}>Inclus : {s}</li>)}
+              {resultat.inclus.map((s) => <li key={s}>Included: {s}</li>)}
             </ul>
           )}
           {resultat.non_chiffre.length > 0 && (
             <ul className="mt-2 text-sm text-vermillon">
-              {resultat.non_chiffre.map((s) => <li key={s}>À compléter : {s}</li>)}
+              {resultat.non_chiffre.map((s) => <li key={s}>To complete: {s}</li>)}
             </ul>
           )}
-          <p className="chiffre mt-2 text-right text-xl font-semibold">{euros(resultat.action.montant)} HT</p>
-          <p className="text-xs text-gris">Montant calculé par la grille 2026 et le catalogue, pas par l’IA.</p>
+          <p className="chiffre mt-2 text-right text-xl font-semibold">{euros(resultat.action.montant)} ex VAT</p>
+          <p className="text-xs text-gris">Amount computed from the 2026 price list and the catalogue, not by the AI.</p>
           <p className="mt-2 text-sm">
-            {resultat.journal === "ecrit" ? "Inscrit au journal partagé, dans la file à facturer." : "Journal non connecté : gardé dans ce navigateur seulement."}
+            {resultat.journal === "ecrit" ? "Written to the shared journal, in the queue to invoice." : "Journal not connected: kept in this browser only."}
           </p>
           <Link href="/file?type=bon" className={`${GROS} mt-3 flex items-center justify-center border-2 border-billet text-billet`}>
-            Voir dans la file à facturer →
+            See it in the queue to invoice →
           </Link>
         </section>
       )}

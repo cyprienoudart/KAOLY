@@ -77,14 +77,14 @@ export function Atelier({ depart }: { depart: string }) {
     <div className="space-y-4">
       <style>{IMPRESSION}</style>
       <section className="border border-encre bg-white p-4">
-        <h2 className="font-titre text-lg font-bold uppercase">Message du client</h2>
+        <h2 className="font-titre text-lg font-bold uppercase">Customer message</h2>
         <textarea
           value={message}
           onChange={(x) => setMessage(x.target.value)}
           rows={6}
           maxLength={4000}
-          aria-label="Message du client"
-          placeholder="Bonjour, nous souhaitons un contrat d'entretien pour nos chambres froides…"
+          aria-label="Customer message"
+          placeholder="Hello, we would like a maintenance contract for our cold rooms…"
           className="mt-2 w-full border border-encre bg-white p-2 text-sm"
         />
         <div className="flex flex-wrap items-center gap-3">
@@ -94,7 +94,7 @@ export function Atelier({ depart }: { depart: string }) {
             disabled={attente || message.trim().length < 20}
             className="border border-froid bg-froid px-3 py-1 text-sm font-bold text-white disabled:opacity-50"
           >
-            {attente && !prep ? "Le cerveau prépare…" : "Préparer le document"}
+            {attente && !prep ? "The brain is preparing…" : "Prepare the document"}
           </button>
           {erreur && <span className="text-sm text-vermillon">{erreur}</span>}
         </div>
@@ -104,10 +104,10 @@ export function Atelier({ depart }: { depart: string }) {
         <>
           <Fiche prep={prep} setPrep={setPrep} modifiable={modifiable} rechiffrer={rechiffrer} />
           <section className="border border-encre bg-white p-4">
-            <h2 className="font-titre text-lg font-bold uppercase">Mail d’accompagnement</h2>
+            <h2 className="font-titre text-lg font-bold uppercase">Cover email</h2>
             <p className="chiffre text-xs text-gris">
-              Rédigé par {prep.source.fournisseur}/{prep.source.modele} · vérificateur :{" "}
-              {prep.verification.ok ? "ok, aucun chiffre hors document" : `${prep.verification.rejets.length} rejet(s)`}
+              Written by {prep.source.fournisseur}/{prep.source.modele} · checker:{" "}
+              {prep.verification.ok ? "ok, no figure outside the document" : `${prep.verification.rejets.length} rejection(s)`}
             </p>
             {!prep.verification.ok && (
               <ul className="mt-1 list-disc pl-5 text-sm text-vermillon">
@@ -117,7 +117,7 @@ export function Atelier({ depart }: { depart: string }) {
               </ul>
             )}
             <label className="mt-2 block text-sm">
-              Objet
+              Subject
               <input
                 value={prep.mail.objet}
                 disabled={!modifiable}
@@ -127,7 +127,7 @@ export function Atelier({ depart }: { depart: string }) {
               />
             </label>
             <label className="mt-2 block text-sm">
-              Corps
+              Body
               <textarea
                 value={prep.mail.corps}
                 disabled={!modifiable}
@@ -146,16 +146,16 @@ export function Atelier({ depart }: { depart: string }) {
                 disabled={attente || !prep.verification.ok || prep.document.non_chiffre.length > 0}
                 className="border border-encre px-3 py-1 text-sm font-bold disabled:opacity-50"
               >
-                Valider le document et le mail
+                Approve the document and the email
               </button>
             )}
             {etat === "valide" && (
               <>
                 <button type="button" onClick={() => setEtat("brouillon")} className="border border-encre px-3 py-1 text-sm">
-                  Rouvrir
+                  Reopen
                 </button>
                 <label className="text-sm">
-                  Validé par{" "}
+                  Approved by{" "}
                   <input value={acteur} onChange={(x) => setActeur(x.target.value)} maxLength={80} className="border border-encre px-2 py-1" />
                 </label>
                 <button
@@ -164,17 +164,17 @@ export function Atelier({ depart }: { depart: string }) {
                   disabled={attente || !acteur.trim()}
                   className="border border-froid bg-froid px-3 py-1 text-sm font-bold text-white disabled:opacity-50"
                 >
-                  Envoyer (simulé)
+                  Send (simulated)
                 </button>
               </>
             )}
             {etat === "envoye" && (
               <p className="text-sm font-bold">
-                Envoyé (simulé) · entrée n° {journal} du journal · {prep.id} · aucun mail réel n’est parti.
+                Sent (simulated) · journal entry #{journal} · {prep.id} · no real email went out.
               </p>
             )}
             <button type="button" onClick={() => window.print()} className="ml-auto border border-encre px-3 py-1 text-sm">
-              Imprimer / PDF
+              Print / PDF
             </button>
           </section>
         </>
@@ -191,11 +191,11 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
       <p className="chiffre text-xs text-gris">{prep.id}</p>
       <h2 className="font-titre text-2xl font-extrabold uppercase">{d.titre}</h2>
       <p className="mt-1">
-        <strong>{d.client.nom}</strong> ({d.client.id}) · {d.client.ville} · agence {d.client.site}
-        {d.client.contrat && ` · contrat en cours ${d.client.contrat.id} (${d.client.contrat.formule})`}
+        <strong>{d.client.nom}</strong> ({d.client.id}) · {d.client.ville} · {d.client.site} branch
+        {d.client.contrat && ` · current contract ${d.client.contrat.id} (${d.client.contrat.formule})`}
       </p>
       <label className="mt-3 block text-sm">
-        Objet
+        Subject
         <input
           value={demande.objet}
           disabled={!modifiable}
@@ -206,7 +206,7 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
       </label>
       {d.type === "contrat" && (
         <label className="mt-2 block text-sm">
-          Formule{" "}
+          Plan{" "}
           <select
             value={demande.formule ?? ""}
             disabled={!modifiable}
@@ -224,7 +224,7 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
       {d.type === "devis" && (
         <div className="mt-2 flex flex-wrap gap-4 text-sm">
           <label>
-            Durée de travaux (min){" "}
+            Labour time (min){" "}
             <input
               type="number"
               min={0}
@@ -254,7 +254,7 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
               disabled={!modifiable}
               onChange={(x) => changer({ controle_etancheite: x.target.checked })}
             />{" "}
-            Contrôle d’étanchéité
+            Leak check
           </label>
         </div>
       )}
@@ -262,10 +262,10 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
       <table className="chiffre mt-4 w-full text-sm">
         <thead>
           <tr className="border-b border-encre text-left">
-            <th className="py-1">Désignation</th>
-            <th className="text-right">Qté</th>
-            <th className="text-right">PU HT</th>
-            <th className="text-right">Total HT</th>
+            <th className="py-1">Item</th>
+            <th className="text-right">Qty</th>
+            <th className="text-right">Unit ex VAT</th>
+            <th className="text-right">Total ex VAT</th>
           </tr>
         </thead>
         <tbody>
@@ -279,7 +279,7 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
           ))}
           <tr className="font-bold">
             <td className="py-1" colSpan={3}>
-              Total HT{d.type === "contrat" ? " annuel" : ""}
+              Total ex VAT{d.type === "contrat" ? " per year" : ""}
             </td>
             <td className="text-right">{euros(d.total_ht)}</td>
           </tr>
@@ -300,7 +300,7 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
         </ul>
       )}
 
-      <h3 className="mt-4 font-bold">Parc ({d.parc.length} équipements)</h3>
+      <h3 className="mt-4 font-bold">Equipment ({d.parc.length} units)</h3>
       <table className="chiffre w-full text-xs">
         <tbody>
           {d.parc.map((e) => (
@@ -317,13 +317,13 @@ function Fiche({ prep, setPrep, modifiable, rechiffrer }: { prep: Preparation; s
         </tbody>
       </table>
 
-      <h3 className="mt-4 font-bold">Conditions</h3>
+      <h3 className="mt-4 font-bold">Terms</h3>
       <ul className="list-disc pl-5 text-sm">
         {d.conditions.map((c) => (
           <li key={c}>{c}</li>
         ))}
       </ul>
-      <p className="chiffre mt-3 text-xs text-gris">Prix calculés par le code · sources : {d.sources.join(" · ")}</p>
+      <p className="chiffre mt-3 text-xs text-gris">Prices computed by the code · sources: {d.sources.join(" · ")}</p>
     </section>
   );
 }

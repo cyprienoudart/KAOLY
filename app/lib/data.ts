@@ -19,7 +19,7 @@ export class DonneesAbsentes extends Error {
   fichier: string;
 
   constructor(fichier: string, commande: string) {
-    super(`Fichier de données absent : ${fichier}. Lancer : ${commande}`);
+    super(`Data file missing: ${fichier}. Run: ${commande}`);
     this.fichier = fichier;
   }
 }

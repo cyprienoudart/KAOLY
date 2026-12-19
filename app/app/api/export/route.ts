@@ -18,12 +18,12 @@ const demandeSchema = z.object({
 // server-side, one checked entry per line. Only the lines the journal accepted go into the file.
 export async function POST(req: Request) {
   const redis = redisOuNull();
-  if (!redis) return Response.json({ erreur: `${JOURNAL_NON_CONNECTE} Export impossible : il doit être inscrit au journal.` }, { status: 503 });
+  if (!redis) return Response.json({ erreur: `${JOURNAL_NON_CONNECTE} Export impossible: it must be written to the journal.` }, { status: 503 });
   let corps: unknown;
   try {
     corps = await req.json();
   } catch {
-    return Response.json({ erreur: "Corps de requête : JSON attendu." }, { status: 400 });
+    return Response.json({ erreur: "Request body: JSON expected." }, { status: 400 });
   }
   const parse = demandeSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
   for (const id of [...new Set(ids)]) {
     const action = trouver(id);
     if (action && !aUnExport(action)) {
-      refusees.push({ id, erreur: "Action sans ligne d'export (correction de données)." });
+      refusees.push({ id, erreur: "Action with no export line (data fix)." });
       continue;
     }
     if (action && action.export.format !== format) {

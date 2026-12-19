@@ -23,18 +23,18 @@ export default async function PageRejeu() {
       <BlocRejeu rejeu={rejeu} complet clotureJours={grille.regles_contrat.cloture_jours} />
       <Rappels donnees={rappels} dateReference={meta.date_reference} actionsOuvertes={actionsOuvertes(rappels.rappels, actions)} />
       <section>
-        <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Mois par mois</h2>
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Mois par mois, tableau défilable">
+        <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Month by month</h2>
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Month by month, scrollable table">
           <table className="chiffre mt-2 w-full border-collapse text-xs">
             <thead className="text-left uppercase text-gris">
               <tr className="border-b border-encre">
-                <th className="py-1 pr-2 font-normal">Mois</th>
-                <th className="py-1 pr-2 text-right font-normal">Bons</th>
-                <th className="py-1 pr-2 text-right font-normal">dont jamais facturés</th>
-                <th className="py-1 pr-2 text-right font-normal">€ HT jamais facturés</th>
-                <th className="py-1 pr-2 text-right font-normal">Contrats J-90</th>
-                <th className="py-1 pr-2 text-right font-normal">Contentieux</th>
-                <th className="py-1 font-normal">Exemples</th>
+                <th className="py-1 pr-2 font-normal">Month</th>
+                <th className="py-1 pr-2 text-right font-normal">Jobs</th>
+                <th className="py-1 pr-2 text-right font-normal">of which never invoiced</th>
+                <th className="py-1 pr-2 text-right font-normal">€ ex VAT never invoiced</th>
+                <th className="py-1 pr-2 text-right font-normal">Contracts D-90</th>
+                <th className="py-1 pr-2 text-right font-normal">Debt recovery</th>
+                <th className="py-1 font-normal">Examples</th>
               </tr>
             </thead>
             <tbody>
@@ -43,7 +43,7 @@ export default async function PageRejeu() {
                   <td className="py-1 pr-2">{m.mois}</td>
                   <td className="py-1 pr-2 text-right">{m.bons_signales}</td>
                   <td className="py-1 pr-2 text-right">{m.bons_jamais_factures}</td>
-                  <td className="py-1 pr-2 text-right">{m.bons_jamais_factures_ht.toLocaleString("fr-FR", { minimumFractionDigits: 2 })}</td>
+                  <td className="py-1 pr-2 text-right">{m.bons_jamais_factures_ht.toLocaleString("en-GB", { minimumFractionDigits: 2 })}</td>
                   <td className="py-1 pr-2 text-right">{m.contrats_signales_j90}</td>
                   <td className="py-1 pr-2 text-right">{m.contentieux_nouveaux}</td>
                   <td className="py-1 text-gris">{[...m.exemples.bons, ...m.exemples.contrats, ...m.exemples.contentieux].join(", ")}</td>

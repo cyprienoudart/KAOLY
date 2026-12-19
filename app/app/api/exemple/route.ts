@@ -33,11 +33,11 @@ export async function GET() {
     if (v.length !== entetes.length) continue;
     if (v[c.type] !== "DEP" || v[c.etat] !== "TERMINEE" || !v[c.client] || !v[c.resultat].startsWith("resolu")) continue;
     if (!REF_PIECE.test(v[c.obs]) || !/remplac/i.test(v[c.obs])) continue;
-    const texte = `Bon ${v[c.bon]}, intervention du ${v[c.date]} chez ${v[c.client]}. ${v[c.materiel]} : ${v[c.panne]}. ${v[c.obs]} Durée sur place ${v[c.duree]}.`;
+    const texte = `Job ${v[c.bon]}, visit on ${v[c.date]} at ${v[c.client]}. ${v[c.materiel]}: ${v[c.panne]}. ${v[c.obs]} Time on site ${v[c.duree]}.`;
     return Response.json({
       texte,
       source: { fichier: FICHIER, ligne: i + 1, id: v[c.bon], champs: Object.fromEntries(entetes.map((h, j) => [h, v[j]])) },
     });
   }
-  return Response.json({ erreur: `Aucun bon DEP terminé avec pièce remplacée dans ${FICHIER}` }, { status: 404 });
+  return Response.json({ erreur: `No finished DEP job with a replaced part in ${FICHIER}` }, { status: 404 });
 }

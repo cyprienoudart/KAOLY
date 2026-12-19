@@ -72,7 +72,7 @@ function formuleDe(grille: Grille, demandee: string | null, client: ClientIndex,
   const connues = Object.keys(grille.regles_contrat.formules);
   const trouver = (f: string | null) => (f ? connues.find((k) => normaliser(k) === normaliser(f)) : undefined);
   const choix = trouver(demandee) ?? trouver(proposee) ?? trouver(client.contrat?.formule ?? null);
-  if (!choix) throw new Error(`Formule à choisir parmi ${connues.join(", ")} : ni demandée, ni proposée par le moteur, ni en cours.`);
+  if (!choix) throw new Error(`Plan to choose among ${connues.join(", ")}: neither requested, nor proposed by the engine, nor current.`);
   return choix;
 }
 
@@ -82,7 +82,7 @@ export function demandeDepuis(lecture: Lecture, client: ClientIndex, grille: Gri
   for (const p of lecture.pieces) {
     const r = rapprocherPiece(grille.pieces, p.designation, p.ref);
     if (r.trouve) pieces.push({ ref: r.trouve.ref, quantite: p.quantite });
-    else inconnues.push(`${p.designation} : absente du catalogue, à chiffrer à la main`);
+    else inconnues.push(`${p.designation}: not in the catalogue, to price by hand`);
   }
   return {
     demande: {
@@ -109,19 +109,19 @@ function contrat(grille: Grille, formule: string, parc: Equipement[]) {
   const lignes: LigneCalcul[] = [
     { libelle: `Formule ${formule} : prix de base annuel`, quantite: 1, prix_unitaire: f.prix_base, total: f.prix_base, source },
     {
-      libelle: "Par équipement au parc",
+      libelle: "Per unit in the equipment register",
       quantite: parc.length,
       prix_unitaire: f.prix_par_equipement,
       total: arrondi(parc.length * f.prix_par_equipement),
       source,
     },
   ];
-  const oui = (b: boolean) => (b ? "inclus" : "facturé");
+  const oui = (b: boolean) => (b ? "included" : "billed");
   const inclus = [
-    `Dépannage, déplacement : ${oui(f.deplacement_inclus)}`,
-    `Dépannage, main-d'œuvre : ${oui(f.main_oeuvre_incluse)}`,
-    `Dépannage, pièces : ${oui(f.pieces_incluses)}`,
-    `Contrôle d'étanchéité réglementaire : ${oui(f.controle_inclus)}`,
+    `Breakdown call-out, travel: ${oui(f.deplacement_inclus)}`,
+    `Breakdown call-out, labour: ${oui(f.main_oeuvre_incluse)}`,
+    `Breakdown call-out, parts: ${oui(f.pieces_incluses)}`,
+    `Mandatory leak check: ${oui(f.controle_inclus)}`,
   ];
   return { lignes, inclus, non_chiffre: [] as string[] };
 }
@@ -156,7 +156,7 @@ function devis(grille: Grille, client: ClientIndex, demande: Demande) {
   if (demande.controle_etancheite) {
     const forfait = grille.forfaits.find((f) => f.site === client.site && normaliser(f.libelle).includes("etancheite"));
     if (!forfait) throw new Error(`Forfait de contrôle d'étanchéité absent de grille.json pour ${client.site}`);
-    if (formule && grille.regles_contrat.formules[formule]?.controle_inclus) inclus.push(`${forfait.libelle} : inclus dans la formule ${formule}`);
+    if (formule && grille.regles_contrat.formules[formule]?.controle_inclus) inclus.push(`${forfait.libelle}: included in the ${formule} plan`);
     else lignes.push({ libelle: forfait.libelle, quantite: 1, prix_unitaire: forfait.prix_ht, total: forfait.prix_ht, source: grille.sources[0] });
   }
   return { lignes, inclus, non_chiffre: c.non_chiffre };
@@ -169,16 +169,16 @@ export function construire(grille: Grille, client: ClientIndex, parc: Equipement
   const conditions =
     demande.type === "contrat"
       ? [
-          "Le contrat couvre les équipements rattachés au contrat dans le fichier parc.",
-          "Facturation en une fois, à la signature puis à chaque date anniversaire.",
-          "Reconduction expresse : le contrat prend fin à l'échéance sans signature de la proposition de renouvellement.",
+          "The contract covers the equipment attached to it in the equipment register.",
+          "Invoiced in one go, on signature and then on each anniversary date.",
+          "Express renewal: the contract ends on its due date unless the renewal offer is signed.",
           regles.retour,
           regles.client_absent,
         ]
-      : ["Prix HT, selon la grille tarifaire 2026 et le catalogue des pièces.", "Main-d'œuvre facturée par demi-heure entamée, une heure minimum.", regles.retour];
+      : ["Prices ex VAT, per the 2026 price list and the parts catalogue.", "Labour billed per half hour started, one hour minimum.", regles.retour];
   return {
     type: demande.type,
-    titre: demande.type === "contrat" ? `Contrat de maintenance ${demande.formule ?? ""}`.trim() : "Devis",
+    titre: demande.type === "contrat" ? `Maintenance contract ${demande.formule ?? ""}`.trim() : "Quote",
     objet: demande.objet,
     client,
     parc,
@@ -214,31 +214,31 @@ export function verifierMail(d: Document, mail: Mail, message: string): { ok: bo
     for (const el of elements(texte, false)) {
       if (sources.has(el.cle) || vus.has(el.cle)) continue;
       vus.add(el.cle);
-      rejets.push(`${champ} : ${el.libelle} absent du document`);
+      rejets.push(`${champ === "objet" ? "subject" : "body"}: ${el.libelle} not in the document`);
     }
   }
   return { ok: rejets.length === 0, rejets };
 }
 
 export const CONSIGNE_LECTURE = [
-  "Tu lis le message d'un client d'une entreprise de froid commercial (chambres froides, vitrines, climatisation).",
-  "type : « contrat » s'il demande un contrat d'entretien ou de maintenance, « devis » s'il demande un chiffrage, une réparation, un remplacement ou une installation.",
-  "client : le nom de l'établissement tel qu'écrit ; ville si elle est écrite, sinon null.",
-  "formule : Essentiel, Confort ou Premium si le client en nomme une, sinon null.",
-  "objet : la demande en une phrase, sans chiffre inventé.",
-  "pieces : seulement les pièces nommées par le client, avec leur référence si elle est écrite ; sinon liste vide.",
-  "duree_minutes : seulement si le message donne une durée de travaux, sinon null.",
-  "controle_etancheite : vrai si le client demande un contrôle d'étanchéité.",
-  "Tu n'inventes aucun prix ni aucun chiffre.",
+  "You read a message from a customer of a commercial refrigeration company (cold rooms, display cabinets, air conditioning).",
+  "type: \"contrat\" if they ask for a servicing or maintenance contract, \"devis\" if they ask for a quote, a repair, a replacement or an installation.",
+  "client: the business name as written; city if written, otherwise null.",
+  "formule: Essentiel, Confort or Premium if the customer names one, otherwise null.",
+  "objet: the request in one English sentence, with no invented figure.",
+  "pieces: only the parts the customer names, with their reference if written, the designation in the French wording of a refrigeration parts catalogue; otherwise an empty list.",
+  "duree_minutes: only if the message gives a labour time, otherwise null.",
+  "controle_etancheite: true if the customer asks for a leak check.",
+  "You invent no price and no figure.",
 ].join("\n");
 
 export const CONSIGNE_MAIL = [
-  "Tu rédiges le mail d'accompagnement du document joint, au nom du service commercial, en français, vouvoiement, sobre.",
-  "Le DOCUMENT est la seule source : chaque chiffre, montant, date ou identifiant que tu écris doit y figurer à l'identique.",
-  "Tu ne changes ni la formule, ni les prix, ni les quantités. Tu n'ajoutes aucune remise ni aucun délai.",
-  "Désigne le client par son nom. Ne liste pas les équipements un par un : leur nombre suffit.",
-  "Écris les montants comme dans le document, en chiffres simples (2210 €), sans espace insécable ; français correctement accentué.",
-  "Pas de signature nominative : termine par « Le service commercial ».",
+  "You write the cover email for the attached document, on behalf of the sales team, in British English, formal and plain.",
+  "The DOCUMENT is the only source: every figure, amount, date or identifier you write must appear in it identically.",
+  "You change neither the plan, nor the prices, nor the quantities. You add no discount and no deadline.",
+  "Name the customer by their name. Do not list the equipment one by one: their number is enough.",
+  "Write amounts as in the document, as plain digits (2210 €), with no thousands separator and no non-breaking space.",
+  "No personal signature: end with \"The sales team\".",
 ].join("\n");
 
 export function texteMail(d: Document, message: string): string {

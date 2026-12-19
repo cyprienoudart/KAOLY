@@ -29,6 +29,8 @@ export function message(e: EvenementMoteur): string {
 }
 
 const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+const MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"];
+const rangMois = (nom: string) => Math.max(MOIS.indexOf(nom), MONTHS.indexOf(nom)) + 1;
 
 // Python's \b on str is Unicode-aware; these bounds give JavaScript the same word edges.
 const AVANT = String.raw`(?<![\p{L}\p{N}_])`;
@@ -36,7 +38,7 @@ const APRES = String.raw`(?![\p{L}\p{N}_])`;
 const IDENTIFIANT = new RegExp(String.raw`${AVANT}(?=[A-Z0-9-]*\d)(?=[A-Z0-9-]*[A-Z])[A-Z0-9]+(?:-[A-Z0-9]+)*${APRES}`, "gu");
 const DATE_ISO = new RegExp(String.raw`${AVANT}(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::\d{2})?)?`, "gu");
 const DATE_FR = new RegExp(String.raw`${AVANT}(\d{1,2})/(\d{1,2})(?:/(\d{4}|\d{2}))?${APRES}`, "gu");
-const DATE_LONGUE = new RegExp(String.raw`${AVANT}(\d{1,2})(?:er)?\s+(${MOIS.join("|")})(?:\s+(\d{4}))?${APRES}`, "giu");
+const DATE_LONGUE = new RegExp(String.raw`${AVANT}(\d{1,2})(?:er|st|nd|rd|th)?\s+(${[...MOIS, ...MONTHS].join("|")})(?:\s+(\d{4}))?${APRES}`, "giu");
 const HEURE = new RegExp(String.raw`${AVANT}(\d{1,2})\s?[h:]\s?(\d{2})${APRES}`, "gu");
 const NOMBRE = /\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:,\d+)?|\d+(?:[.,]\d+)?/gu;
 
@@ -47,7 +49,7 @@ interface Element {
 }
 
 const deux = (n: number) => String(n).padStart(2, "0");
-const nombreEl = (n: number): Element => ({ cle: `nombre:${n}`, libelle: `nombre ${n}` });
+const nombreEl = (n: number): Element => ({ cle: `nombre:${n}`, libelle: `number ${n}` });
 
 export function nombreFr(texte: string): number {
   let t = texte.trim().replace(/[\u00a0\u202f ]/g, "");
@@ -77,11 +79,11 @@ export function elements(texte: string, source: boolean): Element[] {
     for (const m of texte.matchAll(motif)) trouves.push(...lire(m));
     texte = texte.replace(motif, " ");
   };
-  const heure = (h: string, mn: string): Element => ({ cle: `heure:${Number(h)}:${Number(mn)}`, libelle: `heure ${Number(h)}h${mn}` });
+  const heure = (h: string, mn: string): Element => ({ cle: `heure:${Number(h)}:${Number(mn)}`, libelle: `time ${Number(h)}h${mn}` });
   retirer(DATE_ISO, (m) => [...jour(Number(m[1]), Number(m[2]), Number(m[3]), source), ...(m[4] ? [heure(m[4], m[5])] : [])]);
   retirer(IDENTIFIANT, (m) => [{ cle: `id:${m[0]}`, libelle: `id ${m[0]}` }]);
   retirer(DATE_FR, (m) => jour(annee(m[3]), Number(m[2]), Number(m[1]), source));
-  retirer(DATE_LONGUE, (m) => jour(annee(m[3]), MOIS.indexOf(m[2].toLowerCase()) + 1, Number(m[1]), source));
+  retirer(DATE_LONGUE, (m) => jour(annee(m[3]), rangMois(m[2].toLowerCase()), Number(m[1]), source));
   retirer(HEURE, (m) => [heure(m[1], m[2])]);
   retirer(NOMBRE, (m) => [nombreEl(nombreFr(m[0]))]);
   return trouves;
@@ -103,12 +105,12 @@ export function verifier(e: EvenementMoteur, llm: SortieLlm, postes: Set<string>
     for (const el of elements(llm[champ], false)) {
       if (sources.has(el.cle) || vus.has(el.cle)) continue;
       vus.add(el.cle);
-      rejets.push(`${champ} : ${el.libelle} absent du dossier`);
+      rejets.push(`${champ}: ${el.libelle} not in the file`);
     }
   }
-  if (!postes.has(e.poste)) rejets.push(`poste « ${e.poste} » absent des postes du playbook (salaries.csv)`);
+  if (!postes.has(e.poste)) rejets.push(`role “${e.poste}” missing from the playbook roles (salaries.csv)`);
   if (e.type_regle !== null && llm.type !== e.type_regle) {
-    rejets.push(`type LLM ${llm.type} ≠ type règle ${e.type_regle} : à revoir par un humain`);
+    rejets.push(`LLM type ${llm.type} ≠ rule type ${e.type_regle}: to be reviewed by a human`);
   }
   return { ok: rejets.length === 0, rejets };
 }

@@ -1,6 +1,6 @@
-# Recette — Brévane 2.0
+# Weaver — Brévane 2.0
 
-> **One-line pitch:** Recette is the first module of Brévane's "right hand": every morning it turns Brévane's own exports into a ranked queue of cash actions (unbilled visits, overdue invoices, unsent quotes, expiring contracts, unclaimed warranties, disputes to decide), each proven down to the source line, signed by a human and written to a tamper-evident journal.
+> **One-line pitch:** Weaver is the first module of Brévane's "right hand": every morning it turns Brévane's own exports into a ranked queue of cash actions (unbilled visits, overdue invoices, unsent quotes, expiring contracts, unclaimed warranties, disputes to decide), each proven down to the source line, signed by a human and written to a tamper-evident journal.
 
 | Field | Details |
 |---|---|
@@ -29,11 +29,11 @@
 
 1. A deterministic Python pipeline reads Brévane's 20 raw files (Paris and Lyon formats, mails, Teams, calls, contracts, warranties), cleans them in one layer (schema check, exact duplicates dropped, duplicate customer ids merged, Lyon technician initials resolved, report in `data/out/qualite.json`) and runs six money rules: **R-BON** unbilled visits, **R-REL** overdue invoices, **R-DEV** quotes to send or follow up, **R-REN** expiring contracts, **R-GAR** unclaimed manufacturer warranties, **R-CTX** disputes over 180 days; plus **R-DON**, 0 € data fixes for the data team (duplicate customer accounts to close in their CRM, Lyon slips signed with shared initials).
 2. Each action is ranked by **the euros the action itself brings** (measured rates), not by gross amount. The morning page keeps **cash due** (bons, dunning) apart from **probable sales** (quotes, renewals) and never adds HT to TTC; warranties are counted apart; disputes carry 0 € of expected cash and are routed to the CFO (Directeur administratif et financier) as a decision.
-3. The web app shows the queue, the proof of every line ("why this amount?"), a replay "if Recette had run since December 2024", and a mobile dictation screen that closes and prices a field report.
+3. The web app shows the queue, the proof of every line ("why this amount?"), a replay "if Weaver had run since December 2024", and a mobile dictation screen that closes and prices a field report.
 4. A human validates or dismisses (with a reason); every decision is appended to a SHA-256 hash-chained journal (Upstash Redis) with a one-click integrity check. If Redis is not connected the app says so with a red banner ("Journal non connecté") and keeps decisions in the browser only.
 5. Each action is routed to the team (Cash, Contrats et clients, Données) and the job that handles it (`data/out/recette/equipes.json`); the queue filters by team and by job with its totals, and the bon export is limited to the filter.
 6. **Rattrapage:** a rule-based catch-up engine reads the mails, Teams messages and calls, routes each unanswered event to its job with the euros at stake (`data/out/moteur/rattrapage.json`); `/api/moteur` drafts a reply for one event (or a pasted mail) through the LLM, and a code check shows any number, id, date or job of the draft that is absent from the facts.
-7. **Merged on `main`, not on the live URL (frozen at `0d5a9b9`):** the R-DON tab in the queue, the spoken morning brief, the "you forgot" reminders on the replay, the rules page (`/regles`) and the growth page (`/croissance`, contract proposals for the customers without a contract), the desktop and 375 px passes. Live today: Ce matin, File du jour, Bras droit (`/bras-droit`), Rattrapage, Rejeu, Terrain, Journal. The engine's LLM batch pass over the whole stock (`data/moteur/lot.py`) has not been run yet.
+7. **Merged on `main`, not on the live URL (frozen at `0d5a9b9`):** the R-DON tab in the queue, the spoken morning brief, the "you forgot" reminders on the replay, the rules page (`/regles`) and the growth page (`/croissance`, contract proposals for the customers without a contract), the desktop and 375 px passes. Live today: This morning, Daily queue, Right hand (`/bras-droit`), Catch-up, Replay, Field, Journal. The engine's LLM batch pass over the whole stock (`data/moteur/lot.py`) has not been run yet.
 
 ## 3. Test it in 60 Seconds
 
@@ -45,15 +45,15 @@
 
 ## 4. Business Value & Bigger Vision
 
-- **For Brévane:** stop the Lyon unbilled-visit leak (69.8 k€ excl. VAT in the last 12 months) and send the 72 renewal proposals; offer: 4,900 € set-up (below the court threshold), 390 €/month, 4 % of cash collected **only** where it would not have come in without Recette. Exit after 8 weeks if targets are missed.
-- **Beyond Brévane:** any multi-site field-service SME runs the same exports (accounting, CRM, work orders); the rules and the proof model carry over, and Recette is the first module of a wider "right hand" for every manager.
+- **For Brévane:** stop the Lyon unbilled-visit leak (69.8 k€ excl. VAT in the last 12 months) and send the 72 renewal proposals; offer: 4,900 € set-up (below the court threshold), 390 €/month, 4 % of cash collected **only** where it would not have come in without Weaver. Exit after 8 weeks if targets are missed.
+- **Beyond Brévane:** any multi-site field-service SME runs the same exports (accounting, CRM, work orders); the rules and the proof model carry over, and Weaver is the first module of a wider "right hand" for every manager.
 
 ## 5. AI Workflow Visual Flowchart
 
 ```mermaid
 flowchart LR
     RAW["1. 20 raw Brévane files"] --> RES["2. Research agents<br/>forensics, field ops, ideas,<br/>simulated investor committee"]
-    RES --> DEC["3. Human choice<br/>Recette + JSON contract"]
+    RES --> DEC["3. Human choice<br/>Weaver + JSON contract"]
     DEC --> DATA["4a. Data agent<br/>Python rules + tests"]
     DEC --> APP["4b. App agent<br/>Next.js + API + tests"]
     DATA --> QA["5. Red-team QA + verifier<br/>numbers traced to raw lines"]

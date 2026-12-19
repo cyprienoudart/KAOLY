@@ -25,8 +25,8 @@ function lien(poste: TotalPoste, page = 1): string {
 
 function provenance(r: Rattrapage): string {
   return r.modele
-    ? `pré-calculé le ${dateFr(r.genere_le)} par ${r.fournisseur} · ${r.modele}`
-    : `classé par règles le ${dateFr(r.genere_le)}, passe LLM pas encore lancée`;
+    ? `precomputed on ${dateFr(r.genere_le)} by ${r.fournisseur} · ${r.modele}`
+    : `sorted by rules on ${dateFr(r.genere_le)}, LLM pass not run yet`;
 }
 
 export default async function PageRattrapage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -50,18 +50,18 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
   return (
     <div className="space-y-6">
       <header className="border-b border-encre pb-4">
-        <h1 className="font-titre text-2xl font-extrabold uppercase">Rattrapage</h1>
+        <h1 className="font-titre text-2xl font-extrabold uppercase">Catch-up</h1>
         <p className="mt-1 max-w-3xl">
-          Tout ce qui est entré sans suite au {dateFr(r.date_reference)} (mails, Teams, appels manqués), préparé pour le bon poste : la preuve, le brouillon,
-          la vérification. Rien ne part sans un clic.
+          Everything that came in unanswered as of {dateFr(r.date_reference)} (emails, Teams, missed calls), prepared for the right role: the proof, the draft,
+          the check. Nothing goes out without a click.
         </p>
         <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <p>
             <span className="chiffre text-3xl font-semibold">{eurosRonds(total)}</span>{" "}
-            <span className="text-sm">HT en jeu dans ce qui n’a pas été traité</span>
+            <span className="text-sm">ex VAT at stake in what was left unhandled</span>
           </p>
           <p className="chiffre text-sm text-gris">
-            {r.evenements.length.toLocaleString("fr-FR")} événements · {sansMontant.toLocaleString("fr-FR")} sans montant prouvé
+            {r.evenements.length.toLocaleString("en-GB")} events · {sansMontant.toLocaleString("en-GB")} with no proven amount
           </p>
           <span className="chiffre border border-encre px-2 py-0.5 text-xs">{badge}</span>
         </div>
@@ -71,8 +71,8 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
 
       {choisi ? (
         <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <nav aria-label="Postes" className="space-y-1">
-            <p className="text-xs uppercase text-gris">File par poste</p>
+          <nav aria-label="Roles" className="space-y-1">
+            <p className="text-xs uppercase text-gris">Queue by role</p>
             {postes.map((p) => (
               <Link
                 key={cle(p)}
@@ -94,22 +94,22 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
           <section className="space-y-3">
             <h2 className="font-titre text-xl font-bold">
               {choisi.poste} ({choisi.site}){" "}
-              <span className="chiffre text-sm font-normal text-gris">· {choisi.nb} à traiter · {eurosRonds(choisi.euros_en_jeu)} HT en jeu</span>
+              <span className="chiffre text-sm font-normal text-gris">· {choisi.nb} to handle · {eurosRonds(choisi.euros_en_jeu)} ex VAT at stake</span>
             </h2>
             {cartes.map((e) => (
               <CarteEvenement key={e.id} evenement={e} provenance={badge} />
             ))}
             {pages > 1 && (
               <nav aria-label="Pages" className="flex items-center gap-3 text-sm">
-                {page > 1 && <Link href={lien(choisi, page - 1)} className="underline">← Précédente</Link>}
+                {page > 1 && <Link href={lien(choisi, page - 1)} className="underline">← Previous</Link>}
                 <span className="chiffre">page {page} / {pages}</span>
-                {page < pages && <Link href={lien(choisi, page + 1)} className="underline">Suivante →</Link>}
+                {page < pages && <Link href={lien(choisi, page + 1)} className="underline">Next →</Link>}
               </nav>
             )}
           </section>
         </div>
       ) : (
-        <p className="text-gris">Aucun événement sans suite dans rattrapage.json.</p>
+        <p className="text-gris">No unanswered event in rattrapage.json.</p>
       )}
       <EtapeSuivante depuis="/rattrapage" />
     </div>

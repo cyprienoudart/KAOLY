@@ -7,7 +7,7 @@ import { lireActions, lireBrief, lireRappels } from "@/lib/data";
 import { contenuCarte, postesActifs } from "@/lib/bras-droit";
 import { lienFile } from "@/lib/file";
 import { actionsOuvertes } from "@/lib/rappels";
-import { euros, jourFr, nombre } from "@/lib/format";
+import { BASE, euros, jourFr, nombre } from "@/lib/format";
 import { montantsRecuperables } from "@/lib/titre";
 import type { Action, Brief, DecisionBrief, EquipeBrief, Rappels as DonneesRappels } from "@/lib/types";
 
@@ -28,21 +28,21 @@ function Decision({ d, rang }: { d: DecisionBrief; rang: number }) {
       <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between md:gap-6">
         <div className="min-w-0">
           <p className="text-xs uppercase tracking-wide text-gris">
-            Décision {rang} · {d.nb_actions} action{d.nb_actions > 1 ? "s" : ""} · règle {d.regle}
+            Decision {rang} · {d.nb_actions} action{d.nb_actions > 1 ? "s" : ""} · rule {d.regle}
           </p>
           <h3 className="font-titre mt-1 text-xl font-bold leading-tight">{d.titre}</h3>
           <p className="mt-1 text-sm text-gris">{d.question}</p>
         </div>
         <div className="shrink-0 md:text-right">
           <div className="chiffre text-2xl font-semibold">
-            {euros(d.montant)} <span className="text-sm">{d.montant_base}</span>
+            {euros(d.montant)} <span className="text-sm">{BASE[d.montant_base]}</span>
           </div>
           {d.actions[0] && (
             <Link
               href={lienAction(d.actions[0].id)}
               className="mt-2 inline-block border border-froid bg-froid px-3 py-1.5 text-sm font-bold text-white hover:bg-white hover:text-froid"
             >
-              Voir la preuve et décider →
+              See the proof and decide →
             </Link>
           )}
         </div>
@@ -60,7 +60,7 @@ function Decision({ d, rang }: { d: DecisionBrief; rang: number }) {
       {reste.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer py-1 text-froid">
-            Voir les {reste.length} autre{reste.length > 1 ? "s" : ""}
+            See the other {reste.length}
           </summary>
           <ul className="divide-y divide-filet">
             {reste.map((a) => (
@@ -89,13 +89,13 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
             {nombre(e.nb_actions)} action{e.nb_actions > 1 ? "s" : ""}
           </span>
         </div>
-        {contenu.etat === "vide" && <p className="mt-2 text-sm text-gris">Rien en file aujourd’hui.</p>}
-        {contenu.etat === "sans_montant" && <p className="mt-2 text-sm text-gris">Aucun montant : corrections de données.</p>}
+        {contenu.etat === "vide" && <p className="mt-2 text-sm text-gris">Nothing queued today.</p>}
+        {contenu.etat === "sans_montant" && <p className="mt-2 text-sm text-gris">No amount: data fixes.</p>}
         {contenu.etat === "montants" && (
           <div className="mt-2 space-y-0.5">
             {contenu.montants.map((m) => (
               <div key={m.base} className="chiffre text-lg font-semibold">
-                {euros(m.valeur)} <span className="text-xs font-normal">{m.base}</span>
+                {euros(m.valeur)} <span className="text-xs font-normal">{BASE[m.base]}</span>
               </div>
             ))}
           </div>
@@ -110,7 +110,7 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
                   <span className="font-bold">{p.poste}</span> <span className="text-xs text-gris">· {p.site}</span>
                 </span>
                 <span className="chiffre whitespace-nowrap text-right text-xs">
-                  {nombre(p.nb_actions)} · {euros(p.montant)} {p.montant_base}
+                  {nombre(p.nb_actions)} · {euros(p.montant)} {p.montant_base && BASE[p.montant_base]}
                 </span>
               </Link>
             </li>
@@ -134,20 +134,20 @@ export default async function BrasDroit() {
   return (
     <div className="space-y-8">
       <section>
-        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(brief.date_reference)} · Marion, présidente · bras droit</p>
+        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(brief.date_reference)} · Marion, CEO · right hand</p>
         <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">
           {n === 0
-            ? "Rien n’attend votre décision aujourd’hui : tout est parti aux équipes."
-            : `${n} décision${n > 1 ? "s attendent" : " attend"} votre signature. Le reste est déjà parti aux équipes.`}
+            ? "Nothing awaits your decision today: everything has gone to the teams."
+            : `${n} decision${n > 1 ? "s await" : " awaits"} your signature. The rest has already gone to the teams.`}
         </h1>
         <p className="mt-2 max-w-4xl text-sm text-gris">
-          Au plus {brief.max_decisions} décisions, triées par enjeu en euros HT. Chaque ligne ouvre l’action et sa preuve (fichier et ligne
-          d’origine).
+          At most {brief.max_decisions} decisions, sorted by stake in euros ex VAT. Each row opens the action and its proof (source file and
+          row).
         </p>
       </section>
 
       {n > 0 && (
-        <section aria-label="Décisions du jour">
+        <section aria-label="Today’s decisions">
           <ol className="space-y-4">
             {brief.decisions.map((d, i) => (
               <Decision key={d.id} d={d} rang={i + 1} />
@@ -156,14 +156,14 @@ export default async function BrasDroit() {
         </section>
       )}
 
-      <section aria-label="Ce que tiennent les équipes">
+      <section aria-label="What the teams hold">
         <div className="flex items-baseline justify-between border-b border-encre pb-1">
-          <h2 className="font-titre text-lg font-bold uppercase">Ce que les équipes ont en charge</h2>
+          <h2 className="font-titre text-lg font-bold uppercase">What the teams are handling</h2>
           <Link href="/file" className="text-sm font-bold text-froid underline">
-            Toute la file →
+            Whole queue →
           </Link>
         </div>
-        <p className="mt-1 text-xs text-gris">Sans vous : chaque action est déjà routée vers le poste qui la traite. HT et TTC sont deux totaux distincts.</p>
+        <p className="mt-1 text-xs text-gris">Without you: each action is already routed to the role that handles it. Ex VAT and inc VAT are two separate totals.</p>
         <ul className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-3">
           {brief.equipes.map((e) => (
             <CarteEquipe key={e.equipe} e={e} />
@@ -171,8 +171,8 @@ export default async function BrasDroit() {
         </ul>
       </section>
 
-      <section aria-label="Récupérable et encaissé">
-        <h2 className="font-titre mb-2 border-b border-encre pb-1 text-lg font-bold uppercase">Récupérable, puis encaissé</h2>
+      <section aria-label="Recoverable and collected">
+        <h2 className="font-titre mb-2 border-b border-encre pb-1 text-lg font-bold uppercase">Recoverable, then collected</h2>
         <BarreEtats
           actions={montantsRecuperables(actions)}
         />

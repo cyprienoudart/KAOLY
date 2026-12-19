@@ -22,7 +22,7 @@ export default async function PageFileDuJour({ searchParams }: { searchParams: P
     return <Absent erreur={e} />;
   }
   const paiementApres180j = fuites.constats.find((c) => c.id === "paiement_apres_180j") ?? null;
-  const titre = donnees.poste ? `File de ${donnees.poste}` : donnees.equipe ? `File de l’équipe ${donnees.equipe}` : "File du jour";
+  const titre = donnees.poste ? `${donnees.poste}’s queue` : donnees.equipe ? `${donnees.equipe} team queue` : "Daily queue";
   return (
     <div>
       <h1 className="font-titre mb-3 text-2xl font-extrabold uppercase">{titre}</h1>

@@ -5,8 +5,8 @@ import { dateFr, euros } from "@/lib/format";
 import type { EvenementMoteur, Site } from "@/lib/types";
 import { Gestes } from "./Gestes";
 
-const SOURCE: Record<EvenementMoteur["source"], string> = { mail: "Mail", teams: "Teams", appel: "Appel manqué" };
-const URGENCE: Record<number, string> = { 1: "normale", 2: "gêne réelle", 3: "urgente" };
+const SOURCE: Record<EvenementMoteur["source"], string> = { mail: "Email", teams: "Teams", appel: "Missed call" };
+const URGENCE: Record<number, string> = { 1: "normal", 2: "real disruption", 3: "urgent" };
 
 export interface Execution {
   evenement: EvenementMoteur;
@@ -15,12 +15,12 @@ export interface Execution {
 }
 
 const enDirect = (x: Execution) =>
-  `en direct · ${(x.duree_ms / 1000).toFixed(1)} s · ${x.jetons === null ? "jetons non comptés par le fournisseur" : `${x.jetons} jetons`}`;
+  `live · ${(x.duree_ms / 1000).toFixed(1)} s · ${x.jetons === null ? "tokens not counted by the provider" : `${x.jetons} tokens`}`;
 
 async function lancer(corps: { id: string } | { texte: string; site: Site }): Promise<Execution> {
   const r = await fetch("/api/moteur", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
   const reponse = await r.json();
-  if (!r.ok) throw new Error(reponse.erreur ?? `Moteur : erreur ${r.status}`);
+  if (!r.ok) throw new Error(reponse.erreur ?? `Engine: error ${r.status}`);
   return reponse as Execution;
 }
 
@@ -62,63 +62,63 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
           <p className="chiffre text-xs text-gris">
             {SOURCE[e.source]} · {dateFr(e.date)} · {e.site} · {e.id}
           </p>
-          <h3 className="font-titre text-lg font-bold">{e.client_nom ?? "Expéditeur non rapproché du CRM"}</h3>
+          <h3 className="font-titre text-lg font-bold">{e.client_nom ?? "Sender not matched in the CRM"}</h3>
           <p className="text-sm">
-            {e.type_regle ?? llm?.type ?? "type à lire"} → <span className="font-bold">{e.poste || "poste à trouver"}</span>
+            {e.type_regle ?? llm?.type ?? "type to read"} → <span className="font-bold">{e.poste || "role to find"}</span>
             {e.equipe && <span className="text-gris"> · {e.equipe}</span>}
           </p>
         </div>
         <div className="text-right">
           {e.euros_en_jeu !== null ? (
             <>
-              <p className="chiffre text-xl font-semibold">{euros(e.euros_en_jeu)} <span className="text-xs font-normal text-gris">HT en jeu</span></p>
+              <p className="chiffre text-xl font-semibold">{euros(e.euros_en_jeu)} <span className="text-xs font-normal text-gris">ex VAT at stake</span></p>
               {e.euros_detail && <p className="max-w-64 text-xs text-gris">{e.euros_detail.formule}</p>}
             </>
           ) : (
-            <p className="text-xs text-gris">aucun montant prouvé</p>
+            <p className="text-xs text-gris">no proven amount</p>
           )}
-          {llm && <p className="text-sm">urgence <span className="chiffre">{llm.urgence}</span> ({URGENCE[llm.urgence]})</p>}
+          {llm && <p className="text-sm">urgency <span className="chiffre">{llm.urgence}</span> ({URGENCE[llm.urgence]})</p>}
         </div>
       </header>
 
       <details className="mt-3">
-        <summary className="cursor-pointer text-sm">Preuve : le message et son dossier</summary>
+        <summary className="cursor-pointer text-sm">Proof: the message and its file</summary>
         <p className="mt-2 whitespace-pre-wrap border-l-2 border-filet pl-3 text-sm">{e.texte}</p>
         <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
-          <Ligne nom="source" valeur={e.preuve && `${e.preuve.fichier} · ligne ${e.preuve.ligne}`} />
-          <Ligne nom="montant" valeur={e.euros_detail && e.euros_detail.sources.map((s) => `${s.fichier} · ligne ${s.ligne}`).join(" ; ")} />
-          <Ligne nom="client" valeur={e.client_id} />
-          <Ligne nom="ids cités" valeur={e.ids_cites} />
-          <Ligne nom="contrat" valeur={e.dossier.contrat} />
-          <Ligne nom="facture" valeur={e.dossier.facture} />
-          <Ligne nom="devis" valeur={e.dossier.devis} />
-          <Ligne nom="interventions" valeur={e.dossier.interventions} />
-          <Ligne nom="fil" valeur={e.dossier.fil} />
+          <Ligne nom="source" valeur={e.preuve && `${e.preuve.fichier} · row ${e.preuve.ligne}`} />
+          <Ligne nom="amount" valeur={e.euros_detail && e.euros_detail.sources.map((s) => `${s.fichier} · row ${s.ligne}`).join(" ; ")} />
+          <Ligne nom="customer" valeur={e.client_id} />
+          <Ligne nom="ids cited" valeur={e.ids_cites} />
+          <Ligne nom="contract" valeur={e.dossier.contrat} />
+          <Ligne nom="invoice" valeur={e.dossier.facture} />
+          <Ligne nom="quote" valeur={e.dossier.devis} />
+          <Ligne nom="jobs" valeur={e.dossier.interventions} />
+          <Ligne nom="thread" valeur={e.dossier.fil} />
         </dl>
       </details>
 
       {llm ? (
         <section className="mt-3 space-y-2">
-          <p className="chiffre text-xs text-gris">Lu et rédigé par {llm.fournisseur} · {llm.modele}</p>
-          <p className="text-sm"><span className="text-gris">Demande :</span> {llm.demande}</p>
-          {llm.equipement && <p className="text-sm"><span className="text-gris">Équipement :</span> {llm.equipement}</p>}
-          <p className="text-sm"><span className="text-gris">À préparer :</span> {llm.action_preparee}</p>
+          <p className="chiffre text-xs text-gris">Read and written by {llm.fournisseur} · {llm.modele}</p>
+          <p className="text-sm"><span className="text-gris">Request:</span> {llm.demande}</p>
+          {llm.equipement && <p className="text-sm"><span className="text-gris">Equipment:</span> {llm.equipement}</p>}
+          <p className="text-sm"><span className="text-gris">To prepare:</span> {llm.action_preparee}</p>
           <div>
-            <p className="text-xs uppercase text-gris">Brouillon (rien n’est envoyé)</p>
+            <p className="text-xs uppercase text-gris">Draft (nothing is sent)</p>
             <p className="mt-1 whitespace-pre-wrap border border-filet bg-papier p-2 text-sm">{llm.brouillon}</p>
           </div>
           {verification === null ? (
-            <p className="text-sm font-bold text-vermillon">Non vérifié : le vérificateur n’a pas encore tourné sur ce brouillon.</p>
+            <p className="text-sm font-bold text-vermillon">Not checked: the checker has not run on this draft yet.</p>
           ) : (
             <p className={`text-sm ${verification.ok ? "text-billet" : "text-vermillon"}`}>
               {verification.ok
-                ? "Vérifié par le code : 0 nombre hors dossier (chaque nombre, id, date et heure du texte existe dans le dossier)."
-                : `Refusé par le vérificateur, ${verification.rejets.length} rejet${verification.rejets.length > 1 ? "s" : ""} : ${verification.rejets.join(" · ")}`}
+                ? "Checked by the code: 0 number outside the file (every number, id, date and time in the text exists in the file)."
+                : `Refused by the checker, ${verification.rejets.length} rejection${verification.rejets.length > 1 ? "s" : ""}: ${verification.rejets.join(" · ")}`}
             </p>
           )}
         </section>
       ) : (
-        <p className="mt-3 text-sm text-gris">Classé par les règles seules : la passe LLM n’a pas encore tourné sur cet événement.</p>
+        <p className="mt-3 text-sm text-gris">Sorted by the rules alone: the LLM pass has not run on this event yet.</p>
       )}
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t border-filet pt-3">
@@ -127,14 +127,14 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
         </span>
         {evenement.pre_calcule && (
           <button type="button" disabled={envoi} onClick={relancer} className="border border-encre px-3 py-1 text-sm hover:bg-filet disabled:opacity-50">
-            {envoi ? "Moteur en cours…" : "Relancer le moteur"}
+            {envoi ? "Engine running…" : "Rerun the engine"}
           </button>
         )}
         {evenement.pre_calcule && <Gestes action={{ id: e.id, type: "evenement", montant: e.euros_en_jeu }} compact />}
         {erreur && (
           <span className="text-sm text-vermillon">
             {erreur}
-            {evenement.llm && " Le résultat pré-calculé reste affiché."}
+            {evenement.llm && " The precomputed result stays on screen."}
           </span>
         )}
       </footer>
@@ -163,8 +163,8 @@ export function CollerMail() {
 
   return (
     <section className="border border-encre bg-white p-4">
-      <h2 className="font-titre text-lg font-bold uppercase">Coller un mail</h2>
-      <p className="text-sm text-gris">Un mail nouveau passe par la même chaîne, en direct : lecture, poste, brouillon, vérification.</p>
+      <h2 className="font-titre text-lg font-bold uppercase">Paste an email</h2>
+      <p className="text-sm text-gris">A new email goes through the same chain, live: reading, role, draft, check.</p>
       <form
         className="mt-2 space-y-2"
         onSubmit={(x) => {
@@ -177,8 +177,8 @@ export function CollerMail() {
           onChange={(x) => setTexte(x.target.value)}
           rows={5}
           maxLength={4000}
-          aria-label="Texte du mail"
-          placeholder="Bonjour, notre chambre froide est à 9 °C depuis ce matin…"
+          aria-label="Email text"
+          placeholder="Hello, our cold room has been at 9 °C since this morning…"
           className="w-full border border-encre bg-white p-2 text-sm"
         />
         <div className="flex flex-wrap items-center gap-3">
@@ -190,7 +190,7 @@ export function CollerMail() {
             </select>
           </label>
           <button type="submit" disabled={envoi || texte.trim().length < 20} className="border border-froid bg-froid px-3 py-1 text-sm font-bold text-white disabled:opacity-50">
-            {envoi ? "Moteur en cours…" : "Lancer le moteur"}
+            {envoi ? "Engine running…" : "Run the engine"}
           </button>
           {erreur && <span className="text-sm text-vermillon">{erreur}</span>}
         </div>
