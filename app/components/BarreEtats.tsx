@@ -64,7 +64,7 @@ export function BarreEtats({ actions }: { actions: Montant[] }) {
         })}
       </div>
       <p className="mt-1 text-xs text-gris">
-        Chaque case est un total à part : on n’additionne jamais deux états, ni le HT (bons, renouvellements) et le TTC (reste dû des relances).
+        Chaque case est un total à part : on n’additionne jamais deux états, ni le HT (bons, renouvellements, garanties) et le TTC (reste dû des relances).
       </p>
     </section>
   );

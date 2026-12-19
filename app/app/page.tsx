@@ -15,16 +15,23 @@ function phrase(toutes: Action[]): string {
   // Litigation (a_decider) is a decision, not expected cash: counted apart, never in the euros to collect.
   const actions = toutes.filter((a) => a.nature !== "a_decider");
   const ctx = toutes.filter((a) => a.nature === "a_decider");
-  const ht = actions.filter((a) => a.montant_base === "HT").reduce((s, a) => s + a.montant, 0);
-  const ttc = actions.filter((a) => a.montant_base === "TTC").reduce((s, a) => s + a.montant, 0);
+  const somme = (natures: string[]) => actions.filter((a) => natures.includes(a.nature)).reduce((s, a) => s + a.montant, 0);
+  const ht = somme(["a_facturer", "a_renouveler"]);
+  const ttc = somme(["a_encaisser"]);
+  const devis = actions.filter((a) => a.nature === "a_vendre");
+  const garanties = somme(["a_reclamer"]);
   const urgents = actions.filter((a) => a.jours_restants !== null && a.jours_restants <= 7).length;
   const morceaux = [`Ce matin, ${actions.length} actions à signer`];
   const montants: string[] = [];
   if (ht > 0) montants.push(`${euros(ht)} HT à facturer ou renouveler`);
   if (ttc > 0) montants.push(`${euros(ttc)} TTC de reste dû relançable`);
+  if (garanties > 0) montants.push(`${euros(garanties)} HT de garanties fabricant à réclamer`);
   if (montants.length) morceaux.push(`pour ${montants.join(" et ")}`);
   let p = morceaux.join(" ") + ".";
   if (urgents > 0) p += ` ${urgents} expire${urgents > 1 ? "nt" : ""} dans les 7 jours.`;
+  if (devis.length > 0) {
+    p += ` ${devis.length} devis à envoyer ou relancer (${euros(devis.reduce((s, a) => s + a.montant, 0))} HT proposés, pas encore vendus).`;
+  }
   if (ctx.length > 0) {
     const ttcCtx = ctx.reduce((s, a) => s + a.montant, 0);
     p += ` Et ${ctx.length} créances de plus de 180 jours (${euros(ttcCtx)} TTC) à trancher : injonction ou perte, pas d’encaissement attendu.`;
@@ -80,7 +87,7 @@ export default async function Accueil() {
       </section>
 
       <BarreEtats
-        actions={actions.filter((a) => a.nature !== "a_decider").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
+        actions={actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
       />
 
       <section>

@@ -176,3 +176,79 @@ def action_renouvellement(c, terme, noms, tva, conditions):
         export=export.ligne(c["site"], terme + timedelta(days=1), "VE", c["client"], c["id"],
                             f"Contrat {c['formule']} {c['id']} renouvellement", round(c["prix"] * (1 + tva), 2)),
     )
+
+
+def action_devis(d, noms, tva, taux, fenetre):
+    """R-DEV: a quote never sent (send it now) or sent and unanswered (follow it up)."""
+    nom = client_de(d["client"], noms)
+    a_envoyer = d["statut"] == "a_envoyer"
+    if a_envoyer:
+        attente = (D.REF - d["demande"]).days
+        tranche = D.tranche_devis(attente)
+        limite, reste = None, None
+        raison = (f"Demande du {jj(d['demande'])}, devis jamais envoyé ({attente} jours d'attente). Historique : "
+                  f"{100 * taux[tranche][0]:.1f} % des devis envoyés {tranche} jours ou plus après la demande "
+                  f"sont acceptés ({taux[tranche][1]} devis) ; un devis jamais envoyé n'est jamais accepté.")
+        titre = f"Envoyer le devis {d['id']} à {nom['nom']} ({eur(d['montant'])} HT)"
+        objet = f"Devis {d['id']} — {d['objet']}"
+        corps = (f"Bonjour,\n\nSuite à votre demande du {jj(d['demande'])}, veuillez trouver ci-joint notre proposition "
+                 f"{d['id']} ({d['objet'].lower()}) d'un montant de {eur(d['montant'])} HT "
+                 f"({eur(round(d['montant'] * (1 + tva), 2))} TTC).\n\nNous restons à votre disposition pour en parler.\n\n"
+                 "Bien cordialement,\nAdministration des ventes")
+    else:
+        tranche = None
+        limite = d["envoi"] + timedelta(days=fenetre)
+        reste = (limite - D.REF).days
+        raison = (f"Devis envoyé le {jj(d['envoi'])}, sans réponse ni relance enregistrée. Dans l'historique, aucun devis "
+                  f"n'est accepté plus de {fenetre} jours après l'envoi. Gain de la relance non mesurable (aucune relance "
+                  "de devis enregistrée) : 0 € attendu.")
+        titre = f"Relancer {nom['nom']} : devis {d['id']} ({eur(d['montant'])} HT)"
+        objet = f"Votre devis {d['id']} du {jj(d['envoi'])}"
+        corps = (f"Bonjour,\n\nNous vous avons adressé le {jj(d['envoi'])} notre proposition {d['id']} "
+                 f"({d['objet'].lower()}, {eur(d['montant'])} HT). Avez-vous pu en prendre connaissance ? "
+                 "Nous pouvons l'ajuster ou passer en parler si besoin.\n\nBien cordialement,\nAdministration des ventes")
+    return dict(
+        id=f"DEV-{d['id']}", type="devis", site=d["site"], client=nom, montant=d["montant"], montant_base="HT",
+        nature="a_vendre", date_limite=limite.isoformat() if limite else None, jours_restants=reste, regle="R-DEV-1",
+        titre=titre, raison=raison,
+        calcul=[dict(libelle=f"Devis {d['id']} — {d['objet']}", quantite=1, prix_unitaire=d["montant"],
+                     total=d["montant"], source=d["fichier"])],
+        preuves=[preuve(d, "id")],
+        brouillon=dict(objet=objet, corps=corps),
+        export=export.ligne(d["site"], D.REF, "VE", d["client"], d["id"],
+                            f"Devis {d['id']} {d['objet']}", round(d["montant"] * (1 + tva), 2)),
+        _tranche=tranche,
+    )
+
+
+def action_garantie(x, noms, gdoc, taux, cohorte):
+    """R-GAR: a part replaced under the manufacturer warranty, never claimed, still within the claim delay."""
+    v, eq, p, c = x["visite"], x["equipement"], x["piece"], x["article"]
+    limite = v["date"] + timedelta(days=gdoc["delai_jours"])
+    reste = (limite - D.REF).days
+    nom = client_de(v["client"], noms)
+    achat = round(p["quantite"] * c["achat"], 2)
+    corps = (f"Bonjour,\n\nNous sollicitons la prise en garantie de la pièce {c['ref']} ({c['libelle']}), "
+             f"remplacée le {jj(v['date'])} (intervention {v['id']}) sur l'équipement {eq['id']} {eq['marque']}, "
+             f"mis en service le {jj(eq['mise_en_service'])}, soit dans la garantie de "
+             f"{gdoc['durees_mois'][eq['marque']]} mois.\n\n"
+             f"Montant demandé : {eur(achat)} HT de pièce ({qte(p['quantite'])} × {eur(c['achat'])}) "
+             f"et {eur(gdoc['forfait_mo'])} HT de forfait main-d'œuvre, soit {eur(x['montant'])} HT, par avoir.\n\n"
+             "Bien cordialement,\nService achats")
+    return dict(
+        id=f"GAR-{v['id']}-{c['ref']}", type="garantie", site=v["site"], client=nom, montant=x["montant"],
+        montant_base="HT", nature="a_reclamer", date_limite=limite.isoformat(), jours_restants=reste, regle="R-GAR-1",
+        titre=f"Réclamer la garantie {eq['marque']} : {c['ref']} ({eur(x['montant'])} HT)",
+        raison=(f"Pièce {eq['marque']} remplacée le {jj(v['date'])} sur un équipement mis en service le "
+                f"{jj(eq['mise_en_service'])} (garantie {gdoc['durees_mois'][eq['marque']]} mois), aucune demande au "
+                f"fichier garanties ; il reste {reste} jours avant le refus systématique ({gdoc['delai_jours']} jours). "
+                f"{100 * taux:.0f} % des demandes faites dans le délai sont acceptées ({cohorte} demandes)."),
+        calcul=[dict(libelle=f"Pièce {c['ref']} au prix d'achat", quantite=p["quantite"], prix_unitaire=c["achat"],
+                     total=achat, source=c["fichier"]),
+                dict(libelle="Forfait main-d'œuvre fabricant", quantite=1, prix_unitaire=gdoc["forfait_mo"],
+                     total=gdoc["forfait_mo"], source=gdoc["source"])],
+        preuves=[preuve_visite(v), preuve(p, "ref"), preuve(eq, "id"), preuve(c, "ref")],
+        brouillon=dict(objet=f"Demande de garantie {eq['marque']} — {c['ref']}, intervention {v['id']}", corps=corps),
+        export=export.ligne(v["site"], D.REF, "AC", eq["marque"], f"GAR-{v['id']}",
+                            f"Avoir garantie {eq['marque']} {c['ref']}", x["montant"]),
+    )

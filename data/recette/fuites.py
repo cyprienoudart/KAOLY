@@ -2,41 +2,13 @@
 import statistics
 from datetime import timedelta
 
-import charge
 import detecteurs as D
-import grille as G
 
 CMD = "python3 data/recette/build.py  # puis lire data/out/recette/fuites.json, constat "
 
 
 def _somme(xs, cle):
     return round(sum(x[cle] or 0 for x in xs), 2)
-
-
-def garanties_non_reclamees(X):
-    """Part replacements covered by the manufacturer warranty and never claimed.
-
-    Eligible: part of the machine's brand, not a consumable of the memo, machine age at the visit
-    within the brand's warranty. Claim value = purchase price x quantity + labour flat fee (memo).
-    """
-    g = G.garanties_fabricants()
-    conso = G.familles_consommables(X["cat"], g["consommables"])
-    deposees = {x["intervention"] for x in charge.garanties()}
-    out = []
-    for v in X["visites"]:
-        eq = X["parc"].get(v["equipement"]) if v["equipement"] else None
-        if not eq or not eq["mise_en_service"] or eq["marque"] not in g["durees_mois"]:
-            continue
-        age_m = (v["date"] - eq["mise_en_service"]).days / 30.44
-        for p in X["pieces"].get(v["id"], []):
-            c = X["cat"].get(p["ref"])
-            if not c or c["marque"] != eq["marque"] or c["famille"] in conso:
-                continue
-            if 0 <= age_m <= g["durees_mois"][eq["marque"]]:
-                out.append(dict(id=v["id"], date=v["date"], ref=p["ref"],
-                                montant=round(p["quantite"] * c["achat"] + g["forfait_mo"], 2),
-                                deposee=v["id"] in deposees))
-    return out, g
 
 
 def fuites(X, ctx):
@@ -133,15 +105,30 @@ def fuites(X, ctx):
            f"Ils sortent de la file (à surveiller) ; ils n'y entrent qu'après {seuil} jours. {_somme(sv, 'attendu'):.0f} € HT.",
            [v["id"] for v in sv])
 
-    gar, gdoc = garanties_non_reclamees(X)
+    gar, gdoc = X["remplacements"], X["gdoc"]
     nr = [x for x in gar if not x["deposee"]]
     ajoute("garanties_non_reclamees", f"{len(nr)} remplacements sous garantie jamais réclamés sur {len(gar)}",
            _somme(nr, "montant"), "€ HT",
            "Pièce de la marque de l'équipement, hors consommables du mémo achats, équipement dans sa durée de garantie "
            f"à la date de la visite, aucune demande au fichier garanties ; valeur = prix d'achat + {gdoc['forfait_mo']:g} € "
            f"de main-d'œuvre. Dont encore dans les {gdoc['delai_jours']} jours au 01/12/2026 : "
-           f"{sum(1 for x in nr if (D.REF - x['date']).days <= gdoc['delai_jours'])}.",
-           [x["id"] for x in sorted(nr, key=lambda x: -x["montant"])])
+           f"{len(D.garanties_a_reclamer(gar, gdoc['delai_jours']))}.",
+           [x["visite"]["id"] for x in sorted(nr, key=lambda x: -x["montant"])])
+
+    acc = ctx["taux"]["acceptation_devis"]
+    t0, tn = D.TRANCHES_DEVIS[0], D.TRANCHES_DEVIS[-1]
+    env, rel = ctx["dev_envoyer"], ctx["dev_relancer"]
+    ajoute("devis_acceptation_selon_delai",
+           f"Devis envoyés sous {D.TRANCHES_DEVIS[1]} jours : {100 * acc[t0][0]:.1f} % acceptés, "
+           f"contre {100 * acc[tn][0]:.1f} % après {tn} jours",
+           round(100 * acc[t0][0], 1), "%",
+           "Devis décidés (accepté, refusé, sans réponse) de commerce/devis.csv, taux d'acceptation selon le délai "
+           "demande → envoi : " + " ; ".join(f"{t} j et plus : {100 * a:.1f} % ({n})" for t, (a, n) in acc.items()) +
+           f". Au 01/12/2026 : {len(env)} devis jamais envoyés ({_somme(env, 'montant'):.0f} € HT) et {len(rel)} envoyés "
+           f"sans réponse depuis {ctx['taux']['fenetre_devis']} jours ou moins ({_somme(rel, 'montant'):.0f} € HT ; "
+           "au-delà, aucun devis de l'historique n'est accepté). Aucune relance de devis n'est enregistrée (un seul "
+           "courriel par devis dans devis@, appels entrants seulement) : l'effet d'une relance n'est pas mesurable.",
+           [d["id"] for d in sorted(env, key=lambda d: -d["montant"])])
 
     return dict(constats=constats, entretiens=entretiens(X, ctx, ly, o30, gar, cand, ids_nf),
                 avertissement="Historique mesuré, non actionnable : ne jamais additionner à la trésorerie.")

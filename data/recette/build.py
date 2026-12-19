@@ -47,9 +47,15 @@ def charger():
     clients = C.clients()
     couv = Couverture(ctrs, parc, clients)
     visites = D.preparer_visites(C.interventions(), couv, gr, cond, pieces, cat)
+    gdoc = G.garanties_fabricants()
+    demandes = C.garanties()
+    remplacements = D.remplacements_sous_garantie(
+        visites, parc, pieces, cat, gdoc, G.familles_consommables(cat, gdoc["consommables"]),
+        {x["intervention"] for x in demandes})
     return dict(cat=cat, parc=parc, ctrs=ctrs, facts=facts, pieces=pieces, grille=gr, cond=cond,
                 couv=couv, visites=visites, clients=clients, mails=C.courriels("contrats@"),
-                tva=C.taux_tva(facts))
+                tva=C.taux_tva(facts), devis=C.devis(), gdoc=gdoc, demandes=demandes,
+                remplacements=remplacements)
 
 
 def taux_mesures(X):
@@ -64,7 +70,10 @@ def taux_mesures(X):
             sum(D.courbe_paiement(X["facts"], t, avec_relance=False)[0])
     return dict(tva=X["tva"], perte=perte, perte_sans=sans[0] / sans[1], perte_avec=avec[0] / avec[1],
                 delta_perte=sans[0] / sans[1] - avec[0] / avec[1], proba=proba, cohortes=cohortes, gain_relance=gain,
-                paiement_bons={s: D.taux_paiement(X["facts"], {"intervention"}, s) for s in ("Paris", "Lyon")})
+                paiement_bons={s: D.taux_paiement(X["facts"], {"intervention"}, s) for s in ("Paris", "Lyon")},
+                acceptation_devis=D.acceptation_devis(X["devis"]), fenetre_devis=D.fenetre_reponse_devis(X["devis"]),
+                acceptation_garanties=D.acceptation_garanties(X["demandes"])[0],
+                cohorte_garanties=D.acceptation_garanties(X["demandes"])[1])
 
 
 def file_actions(X, r=None):
@@ -84,12 +93,18 @@ def file_actions(X, r=None):
     out += [A.action_contentieux(f, noms, par_id.get((f["site"], f["ref"])), r["proba"][t_ctx], r["cohortes"][t_ctx])
             for f in ctx_]
     out += [A.action_renouvellement(c, t, noms, X["tva"], X["cond"]) for c, t in ren]
+    dev_envoyer, dev_relancer = D.devis_en_souffrance(X["devis"])
+    out += [A.action_devis(d, noms, X["tva"], r["acceptation_devis"], r["fenetre_devis"])
+            for d in dev_envoyer + dev_relancer]
+    gar = D.garanties_a_reclamer(X["remplacements"], X["gdoc"]["delai_jours"])
+    out += [A.action_garantie(x, noms, X["gdoc"], r["acceptation_garanties"], r["cohorte_garanties"]) for x in gar]
     D.priorites(out, r)
     for a in out:
         a.pop("_tranche", None)
     out.sort(key=lambda a: (-a["euros_attendus"], a["jours_restants"] if a["jours_restants"] is not None else 9999, a["id"]))
     return out, dict(non_fact=non_fact, a_tort=a_tort, rel=rel, ctx=ctx_, ren=ren, bons=bons,
-                     surveiller=surveiller, taux=r)
+                     surveiller=surveiller, taux=r,
+                     dev_envoyer=dev_envoyer, dev_relancer=dev_relancer, gar=gar)
 
 
 def clients_json(X):

@@ -23,6 +23,8 @@ export const LIBELLE_TYPE: Record<string, string> = {
   relance: "Relance",
   renouvellement: "Renouvellement",
   contentieux: "Contentieux",
+  devis: "Devis",
+  garantie: "Garantie fabricant",
 };
 
 export const LIBELLE_NATURE: Record<string, string> = {
@@ -30,6 +32,8 @@ export const LIBELLE_NATURE: Record<string, string> = {
   a_encaisser: "à encaisser",
   a_renouveler: "à renouveler",
   a_decider: "à décider (injonction ou perte)",
+  a_vendre: "à vendre (devis à envoyer ou relancer)",
+  a_reclamer: "à réclamer (avoir fabricant)",
 };
 
 /** « mardi 1 décembre 2026 » from an ISO date (the day of the week is computed, never typed). */
