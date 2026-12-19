@@ -79,11 +79,13 @@ test("a hedge such as « environ » is refused, the template's own « plus de »
   assert.equal(verifierMiseEnPhrases(REF, REF, BRIEF), null);
 });
 
-test("expected cash is said TTC, as euros_attendus is", () => {
+test("the team sentence never says a team's expected euros, which add probable sales and HT warranties to cash", () => {
+  const equipes = REF.slice(REF.indexOf("Côté équipes"));
   for (const e of BRIEF.equipes.filter((x) => x.nb_actions > 0)) {
-    const n = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 }).format(e.euros_attendus);
-    assert.ok(REF.includes(`${n} € TTC attendus`), e.equipe);
+    assert.ok(equipes.includes(`${e.equipe}, `), e.equipe);
+    if (e.euros_attendus > 0) assert.ok(!nombresDuTexte(equipes).includes(String(Math.round(e.euros_attendus))), e.equipe);
   }
+  assert.doesNotMatch(equipes, /attendus/);
 });
 
 test("a figure spelt in words is refused", () => {

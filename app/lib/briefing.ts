@@ -34,7 +34,7 @@ export function gabarit(b: Brief): string {
   });
   const actives = b.equipes.filter((e) => e.nb_actions > 0);
   if (actives.length > 0) {
-    const parts = actives.map((e) => `${e.equipe}, ${entier(e.nb_actions)} actions et ${entier(e.euros_attendus)} € TTC attendus`);
+    const parts = actives.map((e) => `${e.equipe}, ${entier(e.nb_actions)} actions`);
     phrases.push(`Côté équipes : ${parts.join(" ; ")}.`);
   }
   phrases.push("Le détail est dans la file du jour.");
