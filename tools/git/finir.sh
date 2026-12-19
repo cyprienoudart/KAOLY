@@ -22,14 +22,14 @@ commenter() {  # commenter <id> <texte>
 attendre_checks() {  # attendre_checks <n°> : 0 vert, 1 rouge ; CI locale si Actions ne démarre pas
   local n="$1" i
   for i in $(seq 1 18); do
-    gh pr checks "$n" --required >/dev/null 2>&1 && return 0
-    gh pr checks "$n" --required 2>&1 | grep -qE '\b(fail|pending)\b' && break
+    gh pr checks "$n" >/dev/null 2>&1 && return 0
+    gh pr checks "$n" 2>&1 | grep -qE '\b(fail|pending)\b' && break
     sleep 5
   done
-  if gh pr checks "$n" --required 2>&1 | grep -qE '\bpending\b'; then
-    gh pr checks "$n" --required --watch --fail-fast >/dev/null 2>&1 && return 0 || return 1
+  if gh pr checks "$n" 2>&1 | grep -qE '\bpending\b'; then
+    gh pr checks "$n" --watch --fail-fast >/dev/null 2>&1 && return 0 || return 1
   fi
-  gh pr checks "$n" --required 2>&1 | grep -qE '\bfail\b' && return 1
+  gh pr checks "$n" 2>&1 | grep -qE '\bfail\b' && return 1
   echo "finir.sh : aucun check GitHub au bout de 90 s, CI locale (tools/ci/ci_locale.sh $n)" >&2
   bash "$ROOT/tools/ci/ci_locale.sh" "$n" >/dev/null
 }
@@ -65,7 +65,7 @@ case "${1:-}" in
       --jq '"etat=\(.state|@sh) fusionnable=\(.mergeable|@sh) sha=\(.headRefOid|@sh)"')"
     [ "$etat" = OPEN ] || die "PR #$n : état $etat"
     [ "$fusionnable" = MERGEABLE ] || die "PR #$n : $fusionnable avec main (git fetch origin main && git merge origin/main, tests, push)"
-    gh pr checks "$n" --required >/dev/null 2>&1 || die "PR #$n : checks pas vert (gh pr checks $n)"
+    gh pr checks "$n" >/dev/null 2>&1 || die "PR #$n : checks pas vert (gh pr checks $n)"
     # Le pilote marque une PR par une ligne qui commence par « pas de fusion » (description ou commentaire).
     gh pr view "$n" --json body,comments --jq '.body, .comments[].body' | grep -qiE '^\s*\**pas de fusion' \
       && die "PR #$n marquée « pas de fusion »"
