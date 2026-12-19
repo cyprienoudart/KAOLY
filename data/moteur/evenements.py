@@ -12,8 +12,6 @@ import charge as C  # noqa: E402
 import equipes as EQ  # noqa: E402
 
 PLAYBOOK = ICI / "playbook.json"
-TEAMS = C.BRUT / "messagerie" / "teams.jsonl"
-APPELS = C.BRUT / "telephonie" / "appels_aircall.csv"
 REF = datetime(2026, 12, 1)
 
 
@@ -34,9 +32,9 @@ class Annuaire:
     def __init__(self, clients):
         self.par_id = {c["id"]: c for c in clients}
         self.par_email = {}
-        for n, r in C.lire_csv(C.F["cli_idf"]):
-            if r["email"]:
-                self.par_email.setdefault(r["email"].lower(), r["id_client"])
+        for c in clients:
+            for e in c["emails"]:
+                self.par_email.setdefault(e, c["id"])
         self.par_nom = {}
         for c in clients:
             self.par_nom.setdefault(normal(c["nom"]), set()).add(c["id"])
@@ -65,14 +63,12 @@ class Annuaire:
 
 
 class Salaries:
-    def __init__(self, chemin=EQ.SALARIES, agences=None):
-        self.lignes = [r for _, r in C.lire_csv(chemin)]
-        self.agences = agences or C.AGENCES
-        self.site = {r["matricule"]: self.agences[r["site"]] for r in self.lignes}
-        self.par_email = {r["email"].lower(): r["matricule"] for r in self.lignes if r["email"]}
+    def __init__(self, lignes=None):
+        self.lignes = lignes if lignes is not None else C.salaries()
+        self.site = {r["matricule"]: r["site"] for r in self.lignes}
 
     def actifs(self):
-        return [r for r in self.lignes if not r["date_sortie"]]
+        return [r for r in self.lignes if not r["sortie"]]
 
     def postes(self, omis=()):
         compte = {}
@@ -81,7 +77,7 @@ class Salaries:
                 continue
             cle = (r["poste"], r["service"], r["site"])
             compte[cle] = compte.get(cle, 0) + 1
-        return [dict(poste=p, service=s, site=self.agences[site], effectif=n)
+        return [dict(poste=p, service=s, site=site, effectif=n)
                 for (p, s, site), n in sorted(compte.items(), key=lambda x: (x[0][1], x[0][0], x[0][2]))]
 
 
@@ -163,32 +159,27 @@ def mails(playbook, annuaire):
 
 
 def teams(annuaire):
-    lus = []
-    with open(TEAMS, encoding="utf-8") as f:
-        for n, l in enumerate(f, start=1):
-            m = json.loads(l)
-            m["ligne"] = n
-            lus.append(m)
+    lus = C.teams()
     reponses = {}
     for m in lus:
         if m["reponse_a"]:
             reponses.setdefault(m["reponse_a"], []).append(m)
-    return [dict(id=m["id"], source="teams", date=m["date"], fil=m["id"], canal=m["canal"], auteur=m["auteur"],
-                 texte=m["texte"], client_id=annuaire.par_texte(m["texte"]), repondu=m["id"] in reponses,
-                 reponses=[dict(id=r["id"], date=r["date"], auteur=r["auteur"], texte=r["texte"])
+    return [dict(id=m["id"], source="teams", date=m["date"].isoformat(), fil=m["id"], canal=m["canal"],
+                 auteur=m["auteur"], texte=m["texte"], client_id=annuaire.par_texte(m["texte"]),
+                 repondu=m["id"] in reponses,
+                 reponses=[dict(id=r["id"], date=r["date"].isoformat(), auteur=r["auteur"], texte=r["texte"])
                            for r in reponses.get(m["id"], [])],
-                 fichier=C.rel(TEAMS), ligne=m["ligne"])
+                 fichier=m["fichier"], ligne=m["ligne"])
             for m in lus if not m["reponse_a"]]
 
 
 def appels():
     out = []
-    for n, r in C.lire_csv(APPELS):
-        date = datetime.strptime(r["date_heure"], "%Y-%m-%d %H:%M:%S").isoformat()
+    for r in C.appels():
         texte = " · ".join(x for x in (f"Appel {r['file']}", r["motif"], r["note"]) if x)
-        out.append(dict(id=f"APP-{n:06d}", source="appel", date=date, fil=r["numero_appelant"], file=r["file"],
-                        numero=r["numero_appelant"], texte=texte, client_id=r["client_ref"] or None,
-                        repondu=r["decroche"] == "oui", fichier=C.rel(APPELS), ligne=n))
+        out.append(dict(id=f"APP-{r['ligne']:06d}", source="appel", date=r["date"].isoformat(), fil=r["numero"],
+                        file=r["file"], numero=r["numero"], texte=texte, client_id=r["client"],
+                        repondu=r["decroche"], fichier=r["fichier"], ligne=r["ligne"]))
     return out
 
 

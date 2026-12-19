@@ -8,7 +8,6 @@ import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
 from chiffrage import Couverture  # noqa: E402
 
-PLANIFIEES = C.BRUT / "interventions" / "interventions_planifiees.csv"
 AVANT = 3
 APRES = 3
 FENETRE_APPELS = 30
@@ -19,21 +18,13 @@ def jour(iso):
     return date.fromisoformat(iso[:10])
 
 
-def planifiees():
-    return [dict(id=r["planif_id"], client=r["client_ref"], date=C.date_fr(r["date_prevue"]), type=r["type"],
-                 statut=r["statut"], equipement=r["equipement_id"] or None, piece_attendue=r["piece_attendue"] or None,
-                 origine=r["intervention_origine"] or None, notes=r["notes_dispatch"],
-                 fichier=C.rel(PLANIFIEES), ligne=n)
-            for n, r in C.lire_csv(PLANIFIEES)]
-
-
 class Faits:
     def __init__(self, annuaire, factures, devis, evenements, contrats=None, parc=None, interventions=None):
         self.annuaire = annuaire
         self.factures = factures
         self.devis = devis
         self.couverture = Couverture(contrats if contrats is not None else C.contrats(),
-                                     parc if parc is not None else C.parc(), annuaire.par_id.values())
+                                     parc if parc is not None else C.parc())
         self.interventions = {}
         for v in (interventions if interventions is not None else C.interventions()):
             if v["client"] and v["date"]:
@@ -41,7 +32,7 @@ class Faits:
         for vs in self.interventions.values():
             vs.sort(key=lambda v: (v["date"], v["id"]))
         self.planifiees = {}
-        for p in planifiees():
+        for p in C.planifiees():
             self.planifiees.setdefault(p["client"], []).append(p)
         self.devis_client = {}
         for d in devis.values():

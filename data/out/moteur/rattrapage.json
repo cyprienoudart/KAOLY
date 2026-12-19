@@ -1,9 +1,9 @@
 {
- "genere_le": "2026-12-19T14:34:31",
+ "genere_le": "2026-12-19T11:21:45",
  "date_reference": "2026-12-01",
  "commande": "python3 data/moteur/build.py",
  "modele": null,
- "prompt_hash": "04b20cc08562f8e1",
+ "prompt_hash": "066062fd94063ece",
  "fenetre_jours": 30,
  "volumes": {
   "evenements": 111686,
@@ -51,7 +51,7 @@
    {
     "poste": "Assistante administration des ventes (devis)",
     "site": "Paris",
-    "nb": 41,
+    "nb": 40,
     "nb_chiffres": 18,
     "euros_en_jeu": 85836.45
    },
@@ -65,7 +65,7 @@
    {
     "poste": "Assistante administration des ventes (devis)",
     "site": "Lyon",
-    "nb": 12,
+    "nb": 13,
     "nb_chiffres": 4,
     "euros_en_jeu": 12089.96
    },
@@ -246,15 +246,15 @@
     "contrat": null,
     "interventions": [
      {
-      "id": "INT-IDF-2026-09491",
-      "date": "2026-07-02",
+      "id": "INT-IDF-2026-06980",
+      "date": "2026-05-26",
       "type": "depannage",
       "statut": "terminee",
       "resultat": "resolu",
-      "equipement": "EQ-238986",
+      "equipement": "EQ-238983",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 31777
+      "ligne": 29139
      },
      {
       "id": "INT-IDF-2026-09491",
@@ -265,7 +265,7 @@
       "equipement": "EQ-238986",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 31778
+      "ligne": 31777
      },
      {
       "id": "INT-IDF-2026-16096",
@@ -2836,17 +2836,6 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 41099
-     },
-     {
-      "id": "INT-IDF-2026-18157",
-      "date": "2026-11-25",
-      "type": "controle_etancheite",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-230782",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 41100
      }
     ],
     "facture": null,
@@ -11036,17 +11025,6 @@
       "ligne": 40166
      },
      {
-      "id": "INT-IDF-2026-17301",
-      "date": "2026-11-06",
-      "type": "depannage",
-      "statut": "terminee",
-      "resultat": "non_resolu",
-      "equipement": "EQ-108431",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 40167
-     },
-     {
       "id": "INT-IDF-2026-17302",
       "date": "2026-11-10",
       "type": "revisite",
@@ -14444,7 +14422,7 @@
    "date": "2026-11-08T08:45:00",
    "site": "Lyon",
    "fil": "M033402",
-   "client_id": "CLI-30072",
+   "client_id": "411LY0760",
    "client_nom": "Hôtel Le Victoria II 42",
    "texte": "Facture LY-F2026-03779 — erreur\nBonjour, nous sommes sous contrat Premium, le déplacement et la main d'oeuvre sont inclus. Merci de nous envoyer un avoir.",
    "ids_cites": [
@@ -14464,7 +14442,41 @@
      "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
      "ligne": 1226
     },
-    "interventions": [],
+    "interventions": [
+     {
+      "id": "LY26-4236",
+      "date": "2026-09-14",
+      "type": "revisite",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 11730
+     },
+     {
+      "id": "LY26-4859",
+      "date": "2026-10-05",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-255718",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12071
+     },
+     {
+      "id": "LY26-5742",
+      "date": "2026-10-28",
+      "type": "installation",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-299302",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 11841
+     }
+    ],
     "facture": {
      "numero": "LY-F2026-03779",
      "date": "2026-10-20",
@@ -15166,17 +15178,6 @@
       "ligne": 40115
      },
      {
-      "id": "INT-IDF-2026-17145",
-      "date": "2026-11-09",
-      "type": "revisite",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-136099",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 40116
-     },
-     {
       "id": "INT-IDF-2026-17560",
       "date": "2026-11-12",
       "type": "depannage",
@@ -15186,6 +15187,17 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 40450
+     },
+     {
+      "id": "INT-IDF-2026-17682",
+      "date": "2026-11-16",
+      "type": "controle_etancheite",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-136115",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 40599
      }
     ],
     "facture": null,
@@ -15980,10 +15992,10 @@
    "id": "M036693",
    "source": "mail",
    "date": "2026-11-09T09:13:00",
-   "site": "Paris",
+   "site": "Lyon",
    "fil": "M036693",
-   "client_id": "CLI-30106",
-   "client_nom": "Resto'Campus LYON 8e",
+   "client_id": "411LY0156",
+   "client_nom": "RESTO'CAMPUS LYON-8E",
    "texte": "Projet Resto'Campus Lyon-8e\nBonjour, nous souhaitons un devis pour : installation chambre froide / cuisine complète. Pouvez-vous passer ?",
    "ids_cites": [],
    "type_regle": "demande_devis",
@@ -16000,9 +16012,74 @@
      "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
      "ligne": 100
     },
-    "interventions": [],
+    "interventions": [
+     {
+      "id": "LY26-1559",
+      "date": "2026-04-20",
+      "type": "preventive",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-107216",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 8536
+     },
+     {
+      "id": "LY26-1849",
+      "date": "2026-05-07",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 8860
+     },
+     {
+      "id": "LY26-5100",
+      "date": "2026-10-20",
+      "type": "preventive",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12322
+     },
+     {
+      "id": "LY26-6069",
+      "date": "2026-11-16",
+      "type": "visite_devis",
+      "statut": "client_absent",
+      "resultat": "non resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12631
+     },
+     {
+      "id": "LY26-6070",
+      "date": "2026-11-19",
+      "type": "revisite",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12746
+     }
+    ],
     "facture": null,
-    "devis": null,
+    "devis": {
+     "id": "DLY-260475",
+     "objet": "Installation chambre froide / cuisine complète",
+     "statut": "sans_reponse",
+     "montant_ht": 32828.95,
+     "date_demande": "2026-11-09",
+     "date_envoi": "2026-11-11",
+     "fichier": "data/raw/data/commerce/devis.csv",
+     "ligne": 4742
+    },
     "fil": [
      {
       "id": "M036693",
@@ -16618,17 +16695,6 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 40305
-     },
-     {
-      "id": "INT-IDF-2026-19218",
-      "date": "2026-11-10",
-      "type": "depannage",
-      "statut": "terminee",
-      "resultat": "piece_a_commander",
-      "equipement": "EQ-296314",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 40306
      },
      {
       "id": "INT-IDF-2026-19219",
@@ -18201,7 +18267,7 @@
    "date": "2026-11-09T18:05:37",
    "site": "Paris",
    "fil": "01 99 00 47 15",
-   "client_id": "CLI-30034",
+   "client_id": "CLI-18000",
    "client_nom": "Primeur Saveurs Bis 61",
    "texte": "Appel SAV IDF",
    "ids_cites": [],
@@ -18209,29 +18275,27 @@
    "poste": "Chargé(e) de clientèle SAV",
    "equipe": "Service client",
    "dossier": {
-    "contrat": null,
+    "contrat": {
+     "id": "CT-IDF-0825",
+     "formule": "Premium",
+     "debut": "2022-06-01",
+     "fin": null,
+     "prix_annuel_ht": 3050.0,
+     "statut": "actif",
+     "fichier": "data/raw/data/contrats/contrats_maintenance.csv",
+     "ligne": 826
+    },
     "interventions": [
      {
-      "id": "INT-IDF-2025-18000",
-      "date": "2025-11-21",
-      "type": "controle_etancheite",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-197104",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 19909
-     },
-     {
-      "id": "INT-IDF-2026-04062",
-      "date": "2026-03-31",
+      "id": "INT-IDF-2026-10148",
+      "date": "2026-07-16",
       "type": "depannage",
       "statut": "terminee",
-      "resultat": "piece_a_commander",
-      "equipement": "EQ-197118",
+      "resultat": "resolu",
+      "equipement": "EQ-197091",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 26017
+      "ligne": 32468
      },
      {
       "id": "INT-IDF-2026-14924",
@@ -18243,6 +18307,39 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 37571
+     },
+     {
+      "id": "INT-IDF-2026-15614",
+      "date": "2026-10-06",
+      "type": "preventive",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-197091",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 38323
+     },
+     {
+      "id": "INT-IDF-2026-17191",
+      "date": "2026-11-12",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "piece_a_commander",
+      "equipement": "EQ-197147",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 40065
+     },
+     {
+      "id": "INT-IDF-2026-17192",
+      "date": "2026-11-23",
+      "type": "revisite",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-197147",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 40503
      }
     ],
     "facture": null,
@@ -18314,17 +18411,6 @@
     },
     "interventions": [
      {
-      "id": "INT-IDF-2026-06006",
-      "date": "2026-05-06",
-      "type": "preventive",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-197091",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 28096
-     },
-     {
       "id": "INT-IDF-2026-10148",
       "date": "2026-07-16",
       "type": "depannage",
@@ -18334,6 +18420,17 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 32468
+     },
+     {
+      "id": "INT-IDF-2026-14924",
+      "date": "2026-09-22",
+      "type": "controle_etancheite",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 37571
      },
      {
       "id": "INT-IDF-2026-15614",
@@ -20155,7 +20252,7 @@
       "equipement": "EQ-146148",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 30991
+      "ligne": 30990
      },
      {
       "id": "INT-IDF-2026-08771",
@@ -33345,7 +33442,7 @@
       "equipement": "EQ-162218",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 22749
+      "ligne": 22748
      },
      {
       "id": "INT-IDF-2026-01545",
@@ -36521,7 +36618,7 @@
       "equipement": "EQ-162218",
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 22749
+      "ligne": 22748
      },
      {
       "id": "INT-IDF-2026-01545",
@@ -37278,17 +37375,6 @@
     "contrat": null,
     "interventions": [
      {
-      "id": "INT-IDF-2025-08861",
-      "date": "2025-06-24",
-      "type": "depannage",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-144928",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 10306
-     },
-     {
       "id": "INT-IDF-2025-16164",
       "date": "2025-10-27",
       "type": "depannage",
@@ -37309,6 +37395,17 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 34608
+     },
+     {
+      "id": "INT-IDF-2026-13534",
+      "date": "2026-08-28",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-144928",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 36017
      },
      {
       "id": "INT-IDF-2026-17933",
@@ -41482,7 +41579,7 @@
    "date": "2026-11-22T15:12:00",
    "site": "Lyon",
    "fil": "M015119",
-   "client_id": "CLI-30102",
+   "client_id": "411LY1578",
    "client_nom": "Au Fournil Garnier Centre 30",
    "texte": "URGENT panne\nBonjour\n\nplus de froid dans le frigo, on a de la marchandise dedans\nMerci de passer au plus vite.\nRachid Henry",
    "ids_cites": [],
@@ -41491,7 +41588,52 @@
    "equipe": "Service client",
    "dossier": {
     "contrat": null,
-    "interventions": [],
+    "interventions": [
+     {
+      "id": "LY26-2958",
+      "date": "2026-06-30",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 10037
+     },
+     {
+      "id": "LY26-4405",
+      "date": "2026-09-03",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-270203",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 11575
+     },
+     {
+      "id": "LY26-5512",
+      "date": "2026-11-19",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-270191",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12770
+     },
+     {
+      "id": "LY26-5769",
+      "date": "2026-11-23",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_lyon.csv",
+      "ligne": 12843
+     }
+    ],
     "facture": null,
     "devis": null,
     "fil": [
@@ -48172,17 +48314,6 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 41108
-     },
-     {
-      "id": "INT-IDF-2026-18163",
-      "date": "2026-11-26",
-      "type": "depannage",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-183577",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 41109
      }
     ],
     "facture": null,
@@ -48672,6 +48803,17 @@
     "contrat": null,
     "interventions": [
      {
+      "id": "INT-IDF-2026-11726",
+      "date": "2026-08-10",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": "EQ-205670",
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 34074
+     },
+     {
       "id": "INT-IDF-2026-12559",
       "date": "2026-08-20",
       "type": "depannage",
@@ -48692,17 +48834,6 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 35504
-     },
-     {
-      "id": "INT-IDF-2026-12560",
-      "date": "2026-08-24",
-      "type": "revisite",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-205674",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 35505
      }
     ],
     "facture": null,
@@ -50182,6 +50313,17 @@
     "contrat": null,
     "interventions": [
      {
+      "id": "INT-IDF-2026-10585",
+      "date": "2026-07-16",
+      "type": "depannage",
+      "statut": "terminee",
+      "resultat": "resolu",
+      "equipement": null,
+      "planifiee": false,
+      "fichier": "data/raw/data/interventions/interventions_idf.csv",
+      "ligne": 32898
+     },
+     {
       "id": "INT-IDF-2026-13131",
       "date": "2026-08-26",
       "type": "depannage",
@@ -50202,17 +50344,6 @@
       "planifiee": false,
       "fichier": "data/raw/data/interventions/interventions_idf.csv",
       "ligne": 35908
-     },
-     {
-      "id": "INT-IDF-2026-13132",
-      "date": "2026-08-31",
-      "type": "revisite",
-      "statut": "terminee",
-      "resultat": "resolu",
-      "equipement": "EQ-200899",
-      "planifiee": false,
-      "fichier": "data/raw/data/interventions/interventions_idf.csv",
-      "ligne": 35909
      }
     ],
     "facture": null,

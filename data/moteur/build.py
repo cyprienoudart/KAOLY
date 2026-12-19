@@ -1,17 +1,21 @@
-import hashlib
+import importlib.util
 import json
 import os
 import sys
 import tempfile
-from datetime import datetime
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+ICI = Path(__file__).resolve().parent
+sys.path.insert(0, str(ICI))
 
 import dossier as DO  # noqa: E402
 import evenements as E  # noqa: E402
+import llm as L  # noqa: E402
 
 C = E.C
+_spec = importlib.util.spec_from_file_location("recette_build", ICI.parent / "recette" / "build.py")
+RECETTE = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(RECETTE)
 SORTIE = C.RACINE / "data" / "out" / "moteur"
 COMMANDE = "python3 data/moteur/build.py"
 
@@ -21,6 +25,7 @@ def ecrire(nom, obj):
     fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, indent=1, default=C.iso)
+        f.write("\n")
     os.chmod(tmp, 0o644)
     os.replace(tmp, SORTIE / nom)
 
@@ -85,7 +90,27 @@ def volumes(evs, jours):
     return out
 
 
-def construire():
+def lire_sortie(nom):
+    try:
+        with open(SORTIE / nom, encoding="utf-8") as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return None
+
+
+def reprendre_lot(rattrapage, ancien):
+    if not ancien or ancien.get("prompt_hash") != rattrapage["prompt_hash"] or not ancien.get("modele"):
+        return rattrapage
+    lus = {e["id"]: e for e in ancien["evenements"] if e.get("llm") or e.get("verification")}
+    for e in rattrapage["evenements"]:
+        a = lus.get(e["id"])
+        if a and a["texte"] == e["texte"]:
+            e["llm"], e["verification"] = a["llm"], a["verification"]
+    rattrapage["modele"] = ancien["modele"]
+    return rattrapage
+
+
+def construire(ancien=None):
     pb = E.lire_playbook()
     salaries = E.Salaries()
     clients = C.clients()
@@ -98,18 +123,17 @@ def construire():
     st = E.stock(evs, pb["fenetre_stock_jours"])
     cartes = [carte(ev, faits, annuaire) for ev in st]
     rattrapage = dict(
-        genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=E.REF.date().isoformat(),
-        commande=COMMANDE, modele=None,
-        prompt_hash=hashlib.sha256(publie["prompt_systeme"].encode()).hexdigest()[:16],
+        genere_le=RECETTE.genere_le(), date_reference=E.REF.date().isoformat(),
+        commande=COMMANDE, modele=None, prompt_hash=L.hash_prompt(publie["prompt_systeme"]),
         fenetre_jours=pb["fenetre_stock_jours"],
         volumes=dict(evenements=len(evs), stock_7j=volumes(evs, 7), stock_30j=volumes(evs, 30)),
         totaux=dict(par_poste=totaux(cartes, ("poste", "site")), par_type=totaux(cartes, ("type_regle",))),
         evenements=cartes)
-    return publie, rattrapage, evs
+    return publie, reprendre_lot(rattrapage, ancien), evs
 
 
 def main():
-    publie, rattrapage, evs = construire()
+    publie, rattrapage, evs = construire(lire_sortie("rattrapage.json"))
     ecrire("playbook.json", publie)
     ecrire("rattrapage.json", rattrapage)
     v = rattrapage["volumes"]

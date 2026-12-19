@@ -49,9 +49,7 @@ def moteur():
 
 
 def ligne_source(fichier, ligne):
-    chemin = C.RACINE / fichier
-    lyon = "lyon" in chemin.name and chemin.suffix == ".csv"
-    for n, r in C.lire_csv(chemin, lyon=lyon):
+    for n, r in C.lire(C.RACINE / fichier):
         if n == ligne:
             return r
     raise KeyError(f"{fichier}:{ligne}")
@@ -117,7 +115,7 @@ def test_contrat_de_la_section_7(moteur):
 
 def test_le_prompt_n_existe_qu_une_fois(moteur):
     publie, rattrapage, _ = moteur
-    assert rattrapage["prompt_hash"] == hashlib.sha256(publie["prompt_systeme"].encode()).hexdigest()[:16]
+    assert rattrapage["prompt_hash"] == hashlib.sha256(publie["prompt_systeme"].encode("utf-8")).hexdigest()[:16]
     for t in publie["types"]:
         assert t["id"] in publie["prompt_systeme"]
     assert rattrapage["date_reference"] in publie["prompt_systeme"]
@@ -169,3 +167,16 @@ def test_totaux_par_poste_et_par_type(moteur):
             assert t["nb"] == len(groupe)
             assert t["euros_en_jeu"] == pytest.approx(sum(e["euros_en_jeu"] or 0 for e in groupe), abs=0.01)
 
+
+
+def test_build_garde_le_lot_llm_du_meme_prompt(moteur):
+    _, rattrapage, _ = moteur
+    e = rattrapage["evenements"][0]
+    llm = {"type": e["type_regle"], "urgence": 1, "equipement": "", "demande": "", "brouillon": "",
+           "action_preparee": ""}
+    ancien = dict(rattrapage, modele="m", evenements=[dict(e, llm=llm, verification={"ok": True, "rejets": []})])
+    neuf = build.reprendre_lot(dict(rattrapage, evenements=[dict(x) for x in rattrapage["evenements"]]), ancien)
+    assert neuf["modele"] == "m" and neuf["evenements"][0]["llm"] == llm
+    assert all(x["llm"] is None for x in neuf["evenements"][1:])
+    autre = build.reprendre_lot(dict(rattrapage, evenements=[dict(e)]), dict(ancien, prompt_hash="autre"))
+    assert autre["evenements"][0]["llm"] is None and autre["modele"] is None
