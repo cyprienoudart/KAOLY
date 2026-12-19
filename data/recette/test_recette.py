@@ -433,12 +433,18 @@ def test_rappels_coherents_avec_rejeu(file, rappels):
     for r, c, t in RP.renouvellements_oublies(X, *RP.periode()):
         if t > fins[0]:      # a contract without proposal at J-30 had none at its J-90 month end either
             assert (c["id"], t) in contrats
-    for x in out["rappels"][:40]:
+    assert len({x["id"] for x in out["rappels"]}) == len(out["rappels"])
+    bons = [x["action"] for x in out["rappels"] if x["type"] == "bon"]
+    assert len(set(bons)) == len(bons)       # a forgotten bon is reminded once, never again
+    file_jour = {}
+    for x in out["rappels"]:
         assert x["mois"] == x["date"][:7] and x["equipe"] and x["poste"] and x["preuves"][0]["ligne"] > 1
         if x["type"] == "bon":       # the very detector of the daily queue, run on the reminder's day
-            file_, _ = D.bons_a_facturer(X["visites"], X["facts"], X["cond"]["cloture_jours"],
-                                         date.fromisoformat(x["date"]))
-            assert x["action"] in {f"BON-{v['id']}" for v in file_}
+            if x["date"] not in file_jour:
+                f_, _ = D.bons_a_facturer(X["visites"], X["facts"], X["cond"]["cloture_jours"],
+                                          date.fromisoformat(x["date"]))
+                file_jour[x["date"]] = {f"BON-{v['id']}" for v in f_}
+            assert x["action"] in file_jour[x["date"]]
 
 
 def test_rappels_bornes_par_mois(rappels):
