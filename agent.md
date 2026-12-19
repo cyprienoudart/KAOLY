@@ -13,10 +13,8 @@ flowchart LR
         T3 --> M["Master thread<br/>hands out tasks"]
         M --> S["One session per task<br/>Opus 5.5, 4 accounts"]
         S --> DL["Delegates<br/>Gemini (Antigravity)<br/>and Sonnet"]
-        DL --> V["Checks<br/>verifier, CI, garde.sh"]
-        V --> GH["GitHub<br/>one pull request per task"]
-        GH --> MG["Merge"]
-        MG --> VC["Vercel<br/>live app"]
+        DL --> GH["One pull request per task<br/>verifier, CI, garde.sh"]
+        GH --> VC["Merged on green<br/>live on Vercel"]
     end
     subgraph RUN["2 · Powered by AI"]
         direction TB
@@ -34,7 +32,7 @@ flowchart LR
     classDef data fill:#dbeafe,stroke:#1d4ed8,color:#0f172a
     classDef ai fill:#ede9fe,stroke:#6d28d9,color:#0f172a
     classDef human fill:#dcfce7,stroke:#15803d,color:#0f172a
-    class CU,T3,V,GH,MG,VC,A,B,C,F data
+    class CU,T3,GH,VC,A,B,C,F data
     class M,S,DL,D,E,H ai
     class P,G human
     style BUILT fill:#ffffff,stroke:#94a3b8
@@ -53,10 +51,8 @@ Blue: data, code and tools. Purple: AI. Green: a person.
 4. **Master thread.** Hands out the tasks to free sessions and relays their questions to the pilot.
 5. **One session per task.** Claude Opus 5.5, spread over 4 Claude accounts, takes one task from start to merge.
 6. **Delegates.** Research and long reads go to Gemini (Antigravity), routine edits to Sonnet.
-7. **Checks.** A verifier agent, the CI and the `garde.sh` hook must all pass; nothing dangerous gets through.
-8. **GitHub.** One branch and one pull request per task.
-9. **Merge.** Only on green checks.
-10. **Vercel.** Every merge goes live.
+7. **One pull request per task.** On GitHub; a verifier agent, the CI and the `garde.sh` hook must all pass.
+8. **Merged on green, live on Vercel.** Every merge goes to production.
 
 ## 2 · Powered by AI
 
