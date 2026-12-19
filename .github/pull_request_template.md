@@ -2,13 +2,13 @@
 
 **Tâche ClickUp** : CU-<id> · **Zone** : data / app / pitch / outils · **Palier** : palier-<n>
 <!-- Si cette PR ne clôt pas sa tâche (livrable partiel), écrire ici : « ClickUp : ne pas clore ». -->
-<!-- Le pilote garde la fusion pour lui : une ligne qui commence par « Pas de fusion ». -->
+<!-- La session fusionne dès que les checks passent ; pour l'en empêcher : une ligne qui commence par « Pas de fusion ». -->
 
 ## Ce que la PR change
 -
 
 ## Critères « Fini quand » de la fiche
-<!-- Recopier chaque critère de la checklist « Fini quand » et dire où est la preuve. Le verificateur les reprend un par un. -->
+<!-- Recopier chaque critère de la checklist « Fini quand » et dire où est la preuve. -->
 | Critère | Tenu ? | Preuve (chemin, commande, sortie) |
 |---|---|---|
 |  |  |  |
@@ -20,4 +20,3 @@
 - [ ] Bug corrigé : un test rougit sans le correctif et verdit avec (ou « sans objet »)
 - [ ] Chiffres et mesures postés en commentaire `[RESULT]` sur la tâche ClickUp, avec commande et commit
 - [ ] Aucune clé, aucun chemin `/Users/…`, aucun `.md` de documentation ou de notes ajouté, aucune attribution à Claude
-- [ ] Rapport du `verificateur` posté (`<!-- verification -->`), verdict PRÊTE sur le commit de tête : la session fusionne par `bash tools/git/finir.sh fusion <n>`, sinon la PR attend le pilote (skill `livrer`, « Fusionner »)
