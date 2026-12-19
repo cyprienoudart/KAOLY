@@ -16,6 +16,7 @@ FAITS_ENVOYES = ("id", "source", "date", "site", "fil", "client_id", "client_nom
 TOURS_QUOTA = 5
 JETONS_MAX = int(os.environ.get("MOTEUR_JETONS_MAX", "8192"))
 ATTENTE_MAX = 120
+SOURCE = ("fournisseur", "modele")
 UNITES = {"ms": 0.001, "s": 1, "m": 60, "h": 3600}
 
 
@@ -211,7 +212,7 @@ def fournisseur():
     modele = os.environ.get("MOTEUR_MODELE", defaut)
     if not modele:
         raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
-    source = {"fournisseur": nom_fournisseur(nom), "modele": modele}
+    source = dict(zip(SOURCE, (nom_fournisseur(nom), modele)))
     return source, lambda systeme, texte, types: appel(modele, systeme, texte, types)
 
 

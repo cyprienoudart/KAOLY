@@ -174,9 +174,9 @@ def test_build_garde_le_lot_llm_du_meme_prompt(moteur):
     e = rattrapage["evenements"][0]
     llm = {"type": e["type_regle"], "urgence": 1, "equipement": "", "demande": "", "brouillon": "",
            "action_preparee": ""}
-    ancien = dict(rattrapage, modele="m", evenements=[dict(e, llm=llm, verification={"ok": True, "rejets": []})])
+    ancien = dict(rattrapage, fournisseur="f", modele="m", evenements=[dict(e, llm=llm, verification={"ok": True, "rejets": []})])
     neuf = build.reprendre_lot(dict(rattrapage, evenements=[dict(x) for x in rattrapage["evenements"]]), ancien)
-    assert neuf["modele"] == "m" and neuf["evenements"][0]["llm"] == llm
+    assert (neuf["fournisseur"], neuf["modele"]) == ("f", "m") and neuf["evenements"][0]["llm"] == llm
     assert all(x["llm"] is None for x in neuf["evenements"][1:])
     autre = build.reprendre_lot(dict(rattrapage, evenements=[dict(e)]), dict(ancien, prompt_hash="autre"))
     assert autre["evenements"][0]["llm"] is None and autre["modele"] is None

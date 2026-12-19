@@ -106,7 +106,8 @@ def reprendre_lot(rattrapage, ancien):
         a = lus.get(e["id"])
         if a and a["texte"] == e["texte"]:
             e["llm"], e["verification"] = a["llm"], a["verification"]
-    rattrapage["modele"] = ancien["modele"]
+    for cle in L.SOURCE:
+        rattrapage[cle] = ancien.get(cle)
     return rattrapage
 
 
