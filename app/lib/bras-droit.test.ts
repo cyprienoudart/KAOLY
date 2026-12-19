@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { lienFile, montantsEquipe, postesActifs } from "./bras-droit.ts";
+import { montantsEquipe, postesActifs } from "./bras-droit.ts";
 
 test("HT and TTC stay two amounts, never one sum", () => {
   assert.deepEqual(montantsEquipe({ montant_ht: 17289.24, montant_ttc: 961048.99 }), [
@@ -17,11 +17,6 @@ test("only posts with actions, busiest first", () => {
     postesActifs([p("a", 0), p("b", 3), p("c", 10)]).map((x) => x.poste),
     ["c", "b"],
   );
-});
-
-test("queue link carries team and post as query parameters", () => {
-  assert.equal(lienFile("Cash"), "/file?equipe=Cash");
-  assert.equal(lienFile("Contrats et clients", "Assistante administration des ventes (devis)"), "/file?equipe=Contrats+et+clients&poste=Assistante+administration+des+ventes+%28devis%29");
 });
 
 test("the recoverable bar leaves out decisions and sales", async () => {

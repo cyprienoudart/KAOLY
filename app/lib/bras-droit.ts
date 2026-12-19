@@ -20,10 +20,3 @@ export function montantsEquipe(e: Pick<EquipeBrief, "montant_ht" | "montant_ttc"
 export function postesActifs(postes: PosteBrief[]): PosteBrief[] {
   return postes.filter((p) => p.nb_actions > 0).sort((a, b) => b.nb_actions - a.nb_actions);
 }
-
-/** /file filtered on a team (and a post), the server-side parameters of the queue page. */
-export function lienFile(equipe: string, poste?: string): string {
-  const q = new URLSearchParams({ equipe });
-  if (poste) q.set("poste", poste);
-  return `/file?${q.toString()}`;
-}

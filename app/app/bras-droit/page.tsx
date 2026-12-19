@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { BarreEtats } from "@/components/BarreEtats";
 import { lireActions, lireBrief } from "@/lib/data";
-import { lienFile, montantsEquipe, postesActifs } from "@/lib/bras-droit";
+import { montantsEquipe, postesActifs } from "@/lib/bras-droit";
+import { lienFile } from "@/lib/file";
 import { euros, jourFr, nombre } from "@/lib/format";
 import { montantsRecuperables } from "@/lib/titre";
 import type { Action, Brief, DecisionBrief, EquipeBrief } from "@/lib/types";
@@ -78,7 +79,7 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
   const montants = montantsEquipe(e);
   return (
     <li className="flex flex-col border border-encre bg-white">
-      <Link href={lienFile(e.equipe)} className="group block p-4 hover:bg-papier">
+      <Link href={lienFile({ equipe: e.equipe })} className="group block p-4 hover:bg-papier">
         <div className="flex items-baseline justify-between gap-3">
           <h3 className="font-titre text-lg font-bold uppercase group-hover:underline">{e.equipe}</h3>
           <span className="chiffre text-sm">
@@ -104,7 +105,7 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
         <ul className="mt-auto divide-y divide-filet border-t border-filet text-sm">
           {postes.map((p) => (
             <li key={`${p.poste}-${p.site}`}>
-              <Link href={lienFile(e.equipe, p.poste)} className="grid grid-cols-[1fr_auto] gap-3 px-4 py-2 hover:bg-papier">
+              <Link href={lienFile({ equipe: e.equipe, poste: p.poste })} className="grid grid-cols-[1fr_auto] gap-3 px-4 py-2 hover:bg-papier">
                 <span>
                   <span className="font-bold">{p.poste}</span> <span className="text-xs text-gris">· {p.site}</span>
                 </span>
