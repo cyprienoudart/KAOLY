@@ -6,6 +6,7 @@ import type { Action, Evenement } from "@/lib/types";
 import { euros, nombre } from "@/lib/format";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { ACTEUR_TERRAIN, useRegistre } from "./Registre";
+import { Repli } from "./Repli";
 
 // Minimal typing of the Web Speech API (not in TypeScript's DOM lib).
 interface Reconnaissance {
@@ -35,11 +36,28 @@ interface Resultat {
 
 const GROS = "min-h-16 w-full px-4 text-lg font-bold";
 
-export function Terrain() {
+/** The bon being closed, when the page knows it (link from a bon, or the real example loaded). */
+export type BonConcerne = { bon: string; client: string; lieu: string | null; contrat: string | null } | { introuvable: string };
+
+function EnTete({ concerne }: { concerne: BonConcerne }) {
+  if ("introuvable" in concerne) return <p className="text-sm text-gris">Bon {concerne.introuvable} introuvable : dictez le compte rendu, le client sera reconnu.</p>;
+  return (
+    <section aria-label="Bon concerné" className="border-l-4 border-froid bg-white px-4 py-3">
+      <p className="text-xs uppercase text-gris">Bon {concerne.bon}</p>
+      <p className="text-xl font-bold [overflow-wrap:anywhere]">{concerne.client}</p>
+      {(concerne.lieu || concerne.contrat) && (
+        <p className="text-base text-gris">{[concerne.lieu, concerne.contrat && `contrat ${concerne.contrat}`].filter(Boolean).join(" · ")}</p>
+      )}
+    </section>
+  );
+}
+
+export function Terrain({ concerne = null }: { concerne?: BonConcerne | null }) {
   const { integrer, pret } = useRegistre();
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
   const [source, setSource] = useState<string | null>(null);
+  const [exempleBon, setExempleBon] = useState<BonConcerne | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [candidats, setCandidats] = useState<{ id: string; nom: string; site: string }[]>([]);
   const [envoi, setEnvoi] = useState(false);
@@ -48,6 +66,7 @@ export function Terrain() {
   const zoneResultat = useRef<HTMLElement | null>(null);
   const zoneErreur = useRef<HTMLDivElement | null>(null);
   const tropCourt = texte.trim().length < 10;
+  const enTete = exempleBon ?? concerne;
 
   // On a phone the outcome (bon or error) lands below the fold: bring it into view and give it focus.
   useEffect(() => {
@@ -96,6 +115,8 @@ export function Terrain() {
     }
     setTexte(corps.texte);
     setSource(`${corps.source.fichier}, ligne ${corps.source.ligne} (${corps.source.id})`);
+    const champs = corps.source.champs as Record<string, string | undefined>;
+    setExempleBon(champs.Client ? { bon: corps.source.id, client: champs.Client, lieu: null, contrat: null } : null);
     setResultat(null);
   }
 
@@ -137,15 +158,27 @@ export function Terrain() {
     <div className="mx-auto max-w-md space-y-4 text-[18px]">
       <h1 className="font-titre text-2xl font-extrabold uppercase">Clôturer le bon</h1>
 
-      <button
-        type="button"
-        onClick={dicter}
-        aria-pressed={ecoute}
-        className={`${GROS} border-2 ${ecoute ? "border-vermillon bg-vermillon text-white" : "border-froid bg-froid text-white"}`}
-      >
-        <span aria-hidden="true">{ecoute ? "■ " : "● "}</span>
-        {ecoute ? "Arrêter la dictée" : "Dites ce que vous avez fait"}
-      </button>
+      {enTete && <EnTete concerne={enTete} />}
+
+      <div className="flex flex-col items-center gap-3 py-2">
+        <button
+          type="button"
+          onClick={dicter}
+          aria-pressed={ecoute}
+          aria-label={ecoute ? "Arrêter la dictée" : "Dicter le compte rendu"}
+          className={`flex h-36 w-36 items-center justify-center rounded-full border-4 text-white shadow-lg ${ecoute ? "animate-pulse border-vermillon bg-vermillon motion-reduce:animate-none" : "border-froid bg-froid"}`}
+        >
+          {ecoute ? (
+            <span aria-hidden="true" className="block h-12 w-12 rounded-sm bg-white" />
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-16 w-16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
+            </svg>
+          )}
+        </button>
+        <p className="text-lg font-bold">{ecoute ? "Touchez pour arrêter" : "Dites ce que vous avez fait"}</p>
+      </div>
       <p role="status" className="text-base font-bold text-vermillon">
         {ecoute ? "J’écoute… parlez, puis touchez « Arrêter la dictée »." : ""}
       </p>
@@ -157,13 +190,18 @@ export function Terrain() {
           onChange={(e) => {
             setTexte(e.target.value);
             setSource(null);
+            setExempleBon(null);
           }}
           rows={6}
           className="mt-1 block w-full border-2 border-encre bg-white p-3 text-[18px] normal-case text-encre"
           placeholder="Chez …, armoire froide : condensateur de démarrage remplacé, 1 h 20 sur place."
         />
       </label>
-      {source && <p className="chiffre text-xs text-gris [overflow-wrap:anywhere]">Texte libre réel : {source}</p>}
+      {source && (
+        <Repli titre="D’où vient ce texte ?">
+          <p className="chiffre text-xs [overflow-wrap:anywhere]">Texte libre réel : {source}</p>
+        </Repli>
+      )}
 
       <button
         type="button"
