@@ -3,8 +3,8 @@ import type { Decision } from "./journal-chain";
 // Types of the data contract data/out/recette/*.json (written by data/recette/build.py).
 
 export type Site = "Paris" | "Lyon";
-export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie";
-export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer";
+export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie" | "donnees";
+export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer" | "a_corriger";
 
 export interface Source {
   fichier: string;
@@ -56,8 +56,14 @@ export interface Action {
   calcul: LigneCalcul[];
   preuves: Preuve[];
   brouillon: { objet: string; corps: string };
-  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] };
+  /** Accounting export line; null for a data fix (R-DON), which moves no money. */
+  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] } | null;
 }
+
+/** An action that carries an accounting export line (every type but « donnees »). */
+export type ActionExportable = Action & { export: NonNullable<Action["export"]> };
+
+export const aUnExport = (a: Action | undefined): a is ActionExportable => a?.export != null;
 
 export interface Equipe {
   equipe: string;
@@ -75,7 +81,7 @@ export interface Constat {
   id: string;
   titre: string;
   chiffre: number;
-  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours";
+  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours" | "comptes";
   definition: string;
   commande: string;
   exemples: string[];
