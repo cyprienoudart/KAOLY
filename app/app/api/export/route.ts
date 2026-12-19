@@ -4,7 +4,7 @@ import { indexActions, lireMeta } from "@/lib/data";
 import { ajouter, ConflitChaine, JOURNAL_NON_CONNECTE, lister, redisOuNull } from "@/lib/journal";
 import type { EntreeStockee } from "@/lib/journal-chain";
 import { ACTEUR_MAX, controler, dicteesServeur } from "@/lib/journal-regles";
-import type { Action } from "@/lib/types";
+import { aUnExport, type Action, type ActionExportable } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -36,15 +36,19 @@ export async function POST(req: Request) {
     index.get(id) ?? (dictees.has(id) ? (entreesAvant.find((e) => e.decision === "dictee" && e.action_id === id)?.payload as Action) : undefined);
 
   // Column check before any write: the journal must never say "facturé" for a line not in the file.
-  const formatees = ids.map(trouver).filter((a): a is Action => a !== undefined && a.export.format === format);
+  const formatees = ids.map(trouver).filter((a): a is ActionExportable => aUnExport(a) && a.export.format === format);
   const entetes = formatees[0]?.export.colonnes ?? [];
   const autre = formatees.find((a) => a.export.colonnes.join("|") !== entetes.join("|"));
   if (autre) throw new Error(`Colonnes ${format} différentes pour ${autre.id} : actions.json incohérent.`);
 
-  const passees: { action: Action; entree: EntreeStockee }[] = [];
+  const passees: { action: ActionExportable; entree: EntreeStockee }[] = [];
   const refusees: { id: string; erreur: string }[] = [];
   for (const id of [...new Set(ids)]) {
     const action = trouver(id);
+    if (action && !aUnExport(action)) {
+      refusees.push({ id, erreur: "Action sans ligne d'export (correction de données)." });
+      continue;
+    }
     if (action && action.export.format !== format) {
       refusees.push({ id, erreur: `Format ${action.export.format}, pas ${format}.` });
       continue;

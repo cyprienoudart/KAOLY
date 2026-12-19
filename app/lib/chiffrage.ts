@@ -170,6 +170,7 @@ export function joursEntre(de: string, a: string): number {
  */
 export function ligneExport(reference: Action, client: ClientIndex, piece: string, libelle: string, dateIso: string, totalHt: number) {
   const ref = reference.export;
+  if (!ref) throw new Error(`Action de référence ${reference.id} sans ligne d'export.`);
   const val = (col: string) => ref.ligne[ref.colonnes.indexOf(col)];
   const debitRef = Number(val("Débit").replace(",", "."));
   const tauxTtc = debitRef / reference.montant;

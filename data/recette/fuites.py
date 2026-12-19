@@ -130,6 +130,30 @@ def fuites(X, ctx):
            "courriel par devis dans devis@, appels entrants seulement) : l'effet d'une relance n'est pas mesurable.",
            [d["id"] for d in sorted(env, key=lambda d: -d["montant"])])
 
+    dbl = X["doubles"]
+    croises = [x for x in dbl if x["double"]["site"] != x["garde"]["site"]]
+    actifs = [x for x in dbl if x["renvois"]]
+    raisons = {}
+    for x in dbl:
+        raisons[x["raison"]] = raisons.get(x["raison"], 0) + 1
+    ajoute("clients_en_double", f"{len(dbl)} comptes clients en double, dont {len(croises)} entre Paris et Lyon",
+           float(len(dbl)), "comptes",
+           "Comptes des deux CRM (Sellsy Paris, EBP Lyon) qui désignent un client déjà présent : "
+           + ", ".join(f"{n} par {r}" for r, n in sorted(raisons.items())) + f". {len(croises)} clients de Lyon "
+           f"ont aussi un compte dans le CRM de Paris ; {len(actifs)} doublons sont encore cités par "
+           f"{sum(x['renvois'] for x in actifs)} lignes des exports. La couche propre les fusionne dans les "
+           "chiffres ; chaque doublon est une action R-DON-1 (fermer le compte dans son CRM). "
+           "Exemples : doublon → compte gardé.",
+           [f"{x['double']['id']} → {x['garde']['id']}" for x in croises + [x for x in dbl if x not in croises]])
+    amb = ctx["ambigues"]
+    nb = sum(len(g["visites"]) for g in amb)
+    ajoute("bons_lyon_initiales_ambigues", f"Lyon : {nb} bons sans technicien certain (initiales partagées)",
+           float(nb), "visites",
+           "Bons Lyon signés d'initiales que portent plusieurs techniciens en poste le jour de la visite : "
+           + " ; ".join(f"« {g['initiales']} » {len(g['visites'])} bons ({', '.join(g['candidats'])})" for g in amb)
+           + ". Une action R-DON-2 par paire d'initiales.",
+           [v["id"] for g in amb for v in g["visites"]])
+
     return dict(constats=constats, entretiens=entretiens(X, ctx, ly, o30, gar, cand, ids_nf),
                 avertissement="Historique mesuré, non actionnable : ne jamais additionner à la trésorerie.")
 
