@@ -2,6 +2,7 @@ import type React from "react";
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { EtapeSuivante } from "@/components/EtapeSuivante";
+import { IphonesAccueil } from "@/components/IphonesAccueil";
 import { Estime } from "@/components/Estime";
 import { lireActions, lireEquipes, lireMeta } from "@/lib/data";
 import { aRecuperer } from "@/lib/file";
@@ -49,7 +50,10 @@ function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; l
     { libelle: "Ventes probables", valeur: <>{eurosRonds(ventes.euros)} <Base>{ventes.base}</Base></>, estime: ESTIME },
   ];
   return (
-    <section>
+    <section className="relative">
+      <div className="hidden lg:block">
+        <IphonesAccueil />
+      </div>
       <p className="font-semibold text-gris">{date}</p>
       <h1 className="font-titre mt-3 max-w-[15ch] text-[2.1rem] font-extrabold leading-[1.04] sm:text-[3.9rem]">
         Bonjour Marion. {signatures > 1 ? `${enLettres(signatures)} signatures` : "Une signature"} ce matin.
@@ -57,7 +61,7 @@ function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; l
       <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-gris sm:text-xl">
         Tout est rédigé. Le reste est réparti entre vos équipes, un peu chaque jour.
       </p>
-      <dl className="mt-10 grid grid-cols-2 gap-y-5 border-t-2 border-encre lg:grid-cols-4">
+      <dl className="mt-10 grid grid-cols-2 gap-y-5 border-t-2 border-encre lg:mt-16 lg:grid-cols-4">
         {releve.map((c, i) => (
           <div key={c.libelle} className={`pt-4 pr-4 ${i % 2 === 0 ? "border-r border-filet" : ""} lg:border-r lg:last:border-r-0 lg:mr-5`}>
             <dt className="flex items-center gap-2 text-[0.9rem] font-semibold text-gris">
