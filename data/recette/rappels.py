@@ -98,7 +98,7 @@ def issue_contrat(c, t, mails):
 
 def rappel(r, type_, regle, site, montant, base, euros, client, action, texte, issue, preuves, seuil):
     code, issue = issue
-    return dict(issue_code=code, date=r.isoformat(), mois=f"{r.year}-{r.month:02d}", type=type_, regle=regle, site=site,
+    return dict(id=f"{action}@{r.isoformat()}", issue_code=code, date=r.isoformat(), mois=f"{r.year}-{r.month:02d}", type=type_, regle=regle, site=site,
                 client=client, montant=round(montant, 2), montant_base=base, euros_attendus=round(euros, 2),
                 euros_attendus_nature="estimation", action=action, texte=texte, seuil=seuil, issue=issue,
                 preuves=preuves, nature="mesure")
@@ -198,7 +198,8 @@ def rappels(X, taux):
                  f"{cloture} jours − {PREAVIS_BON}), facture échue à J+{D.SEUIL_RELANCE + 1} sans relance, contrat à "
                  f"reconduction expresse à J-{PREAVIS_REN} sans proposition. Le compteur de relances de l'export n'est "
                  "pas daté : seules les factures jamais relancées comptent. Montants mesurés ; euros_attendus applique "
-                 "les taux mesurés de la file du jour (estimation). « issue » : ce qui s'est réellement passé, lu dans "
+                 f"les taux mesurés de la file du jour, au {D.REF.strftime('%d/%m/%Y')} (estimation). « action » renvoie à la file du jour et peut "
+                 "revenir d'un terme à l'autre ; « id » (action@date) est unique. « issue » : ce qui s'est réellement passé, lu dans "
                  f"l'export au 01/12/2026. Par mois et par type, seuls les {MAX_PAR_TYPE} plus gros par euros_attendus "
                  "sont listés ; les totaux comptent tout."),
         commande="python3 data/recette/build.py  # puis data/out/recette/rappels.json",
