@@ -16,6 +16,7 @@ const LIBELLE_ONGLET: Record<Onglet, string> = {
   devis: LIBELLE_TYPE.devis,
   garantie: LIBELLE_TYPE.garantie,
   contentieux: "Contentieux (à décider)",
+  donnees: LIBELLE_TYPE.donnees,
 };
 
 function telecharger(nom: string, contenu: string) {
