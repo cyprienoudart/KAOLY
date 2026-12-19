@@ -89,7 +89,7 @@ def conditions_contrats():
 
 
 def garanties_fabricants():
-    """{'durees_mois': {'Polarys': 24, ...}, 'delai_jours': 60, 'forfait_mo': 65.0, 'consommables': [...]}"""
+    """{'durees_mois': {'Polarys': 24, ...}, 'delai_jours': 60, 'forfait_mo': 65.0, 'consommables': [...], 'source': ...}"""
     tab = tableaux(F["garanties_doc"])[0]
     durees = {row[0]: int(re.search(r"(\d+)\s*mois", row[1]).group(1)) for row in tab[1:]}
     texte = open(F["garanties_doc"], encoding="utf-8").read()
@@ -97,7 +97,8 @@ def garanties_fabricants():
     forfait = nombre_fr(re.search(r"forfait main-d'œuvre de (\d+) €", texte).group(1))
     conso = re.search(r"consommables \(([^)]*)\)", texte).group(1)
     mots = [re.sub(r"s$", "", w.strip().split()[0]) for w in conso.split(",")]
-    return dict(durees_mois=durees, delai_jours=delai, forfait_mo=forfait, consommables=mots)
+    return dict(durees_mois=durees, delai_jours=delai, forfait_mo=forfait, consommables=mots,
+                source=rel(F["garanties_doc"]))
 
 
 def familles_consommables(cat, mots):

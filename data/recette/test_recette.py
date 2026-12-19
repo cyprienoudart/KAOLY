@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import actions as A  # noqa: E402
 import build  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
@@ -218,6 +219,62 @@ def test_tresorerie_relances_seulement_le_gain(file):
     assert abs(sum(m["relances"] for m in t["mois"]) - gain) < 1
 
 
+def _csv(chemin):
+    with open(C.RACINE / chemin, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def test_regle_devis(file):
+    X, acts, ctx = file
+    r = ctx["taux"]
+    brut = {d["devis_id"]: d for d in _csv("data/raw/data/commerce/devis.csv")}
+    fenetre = max((date.fromisoformat(d["date_reponse"]) - date.fromisoformat(d["date_envoi"])).days
+                   for d in brut.values() if d["statut"] == "accepte")
+    attendus = {f"DEV-{k}" for k, d in brut.items() if d["statut"] == "a_envoyer"} | \
+        {f"DEV-{k}" for k, d in brut.items() if d["statut"] == "en_attente"
+         and (D.REF - date.fromisoformat(d["date_envoi"])).days <= fenetre}
+    devis = {k: a for k, a in acts.items() if a["type"] == "devis"}
+    assert set(devis) == attendus and len(devis) > 0
+    for a in devis.values():
+        d = brut[a["preuves"][0]["id"]]
+        assert a["montant"] == float(d["montant_ht"]) and a["preuves"][0]["champs"] == d
+        if d["statut"] == "a_envoyer":
+            t = D.tranche_devis((D.REF - date.fromisoformat(d["date_demande"])).days)
+            assert a["euros_attendus"] == round(a["montant"] * (1 + X["tva"]) * r["acceptation_devis"][t][0], 2) > 0
+        else:
+            assert a["euros_attendus"] == 0 and a["priorite"] == 0
+    assert r["acceptation_devis"][0][0] > r["acceptation_devis"][D.TRANCHES_DEVIS[-1]][0]
+
+
+def test_regle_garantie(file):
+    X, acts, _ = file
+    deposees = {g["intervention_id"] for g in _csv("data/raw/data/stock/garanties_constructeur.csv")}
+    statuts = [g["statut"] for g in _csv("data/raw/data/stock/garanties_constructeur.csv")]
+    taux = statuts.count("acceptée") / (statuts.count("acceptée") + statuts.count("refusée"))
+    cat = {p["ref"]: p for p in _csv("data/raw/data/stock/catalogue_pieces.csv")}
+    gar = [a for a in acts.values() if a["type"] == "garantie"]
+    assert len(gar) == len(D.garanties_a_reclamer(X["remplacements"], X["gdoc"]["delai_jours"])) > 0
+    for a in gar:
+        visite, piece, eq, article = a["preuves"]
+        assert visite["id"] not in deposees
+        assert 0 <= a["jours_restants"] <= X["gdoc"]["delai_jours"]
+        assert article["champs"] == cat[piece["champs"]["ref_piece"]] and article["champs"]["marque"] == eq["champs"]["marque"]
+        prix = float(piece["champs"]["quantite"]) * float(article["champs"]["prix_achat_ht"]) + X["gdoc"]["forfait_mo"]
+        assert a["montant"] == round(prix, 2)
+        assert a["euros_attendus"] == round(a["montant"] * taux, 2)
+    nr = [x for x in X["remplacements"] if not x["deposee"]]
+    assert (len(nr), len(X["remplacements"]), round(sum(x["montant"] for x in nr), 2)) == (155, 224, 36573.75)
+
+
+def test_file_triee_par_euros_attendus(file):
+    _, acts, _ = file
+    out = list(acts.values())
+    assert [a["euros_attendus"] for a in out] == sorted((a["euros_attendus"] for a in out), reverse=True)
+
+
+def test_libelle_tranche_devis():
+    assert [A.delai_tranche(t) for t in D.TRANCHES_DEVIS] == [
+        "moins de 7 jours", "de 7 à 13 jours", "de 14 à 20 jours", "de 21 à 27 jours", "28 jours ou plus"]
 def test_chaque_action_a_un_poste_existant(file):
     _, acts, _ = file
     postes = EQ.postes_en_poste()

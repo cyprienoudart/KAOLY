@@ -96,7 +96,10 @@ F = {
     "grille": BRUT / "documents/grille_tarifaire_2026.md",
     "conditions": BRUT / "documents/conditions_contrats_2026.md",
     "garanties_doc": BRUT / "documents/garanties_fabricants.md",
+    "devis": BRUT / "commerce/devis.csv",
 }
+
+AGENCES = {"Gennevilliers": "Paris", "Vénissieux": "Lyon"}
 
 TYPES_LY = {"DEP": "depannage", "RETOUR": "revisite", "CTRL FLUIDE": "controle_etancheite",
             "PREV": "preventive", "INSTAL": "installation", "VISITE": "visite_devis"}
@@ -181,8 +184,9 @@ def clients():
 def catalogue():
     return {r["ref"]: dict(ref=r["ref"], libelle=r["libelle"].strip(), famille=r["famille"],
                            marque=r["marque"], achat=nombre_fr(r["prix_achat_ht"]),
-                           vente=nombre_fr(r["prix_vente_ht"]))
-            for _, r in lire_csv(F["catalogue"])}
+                           vente=nombre_fr(r["prix_vente_ht"]),
+                           fichier=rel(F["catalogue"]), ligne=n, champs=r)
+            for n, r in lire_csv(F["catalogue"])}
 
 
 def pieces():
@@ -198,13 +202,24 @@ def pieces():
 def parc():
     return {r["equipement_id"]: dict(id=r["equipement_id"], client=r["client_ref"],
                                      marque=r["marque"], contrat=r["contrat_id"] or None,
-                                     mise_en_service=date_fr(r["date_mise_en_service"]))
-            for _, r in lire_csv(F["parc"])}
+                                     mise_en_service=date_fr(r["date_mise_en_service"]),
+                                     fichier=rel(F["parc"]), ligne=n, champs=r)
+            for n, r in lire_csv(F["parc"])}
 
 
 def garanties():
-    return [dict(id=r["demande_id"], intervention=r["intervention_id"], statut=r["statut"])
-            for _, r in lire_csv(F["garanties"])]
+    return [dict(id=r["demande_id"], intervention=r["intervention_id"], statut=r["statut"],
+                 fichier=rel(F["garanties"]), ligne=n)
+            for n, r in lire_csv(F["garanties"])]
+
+
+def devis():
+    return [dict(id=r["devis_id"], site=AGENCES[r["agence"]], client=r["client_ref"], objet=r["objet"],
+                 origine=r["origine"], statut=r["statut"], montant=nombre_fr(r["montant_ht"]),
+                 demande=date_fr(r["date_demande"]), envoi=date_fr(r["date_envoi"]),
+                 reponse=date_fr(r["date_reponse"]), intervention=r["intervention_liee"] or None,
+                 fichier=rel(F["devis"]), ligne=n, champs=r)
+            for n, r in lire_csv(F["devis"])]
 
 
 def courriels(boite_prefixe):

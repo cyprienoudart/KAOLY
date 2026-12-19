@@ -1,4 +1,4 @@
-"""Detectors of the daily queue (R-BON, R-REL, R-CTX, R-REN) and the shared measures they rest on.
+"""Detectors of the daily queue (R-BON, R-REL, R-CTX, R-REN, R-DEV, R-GAR) and the shared measures they rest on.
 
 Reference date: the exports stop on 2026-12-01 ("today" of the data).
 """
@@ -15,6 +15,8 @@ FENETRE_PROPOSITION = 120        # days before the term: a renewal mail in that 
 SEUIL_RELANCE = 30               # days past due
 SEUIL_CONTENTIEUX = 180          # days past due: no invoice that old was ever paid (fuites: paiement_apres_180j)
 TRANCHES = (30, 90, SEUIL_CONTENTIEUX)   # age bands (days past due) of the payment probability
+TRANCHES_DEVIS = (0, 7, 14, 21, 28)      # bands of the delay request -> sending of a quote (days)
+DEVIS_DECIDES = ("accepte", "refuse", "sans_reponse")
 
 
 # ---------------------------------------------------------------- shared measures
@@ -270,6 +272,77 @@ def perte_contrats(ctrs, mails, ref=REF):
     return out
 
 
+# ---------------------------------------------------------------- quotes (R-DEV)
+
+def tranche_devis(jours):
+    return max(t for t in TRANCHES_DEVIS if t <= jours)
+
+
+def acceptation_devis(devis, ref=REF):
+    """Acceptance rate of decided quotes per band of delay request -> sending.
+    Returns {band: (rate, cohort size)}."""
+    n, acc = {t: 0 for t in TRANCHES_DEVIS}, {t: 0 for t in TRANCHES_DEVIS}
+    for d in devis:
+        if d["statut"] in DEVIS_DECIDES and d["envoi"] and d["envoi"] <= ref:
+            t = tranche_devis((d["envoi"] - d["demande"]).days)
+            n[t] += 1
+            acc[t] += d["statut"] == "accepte"
+    return {t: (acc[t] / n[t] if n[t] else 0.0, n[t]) for t in TRANCHES_DEVIS}
+
+
+def fenetre_reponse_devis(devis, ref=REF):
+    """Longest delay sending -> acceptance seen in the history: past it, no quote was ever accepted."""
+    return max((d["reponse"] - d["envoi"]).days for d in devis
+               if d["statut"] == "accepte" and d["reponse"] and d["reponse"] <= ref)
+
+
+def devis_en_souffrance(devis, ref=REF):
+    """R-DEV as seen on `ref`: quotes requested and never sent ('a_envoyer'), and quotes sent and
+    unanswered ('en_attente') still inside the response window. No follow-up of a sent quote is
+    recorded anywhere (one mail per quote in devis@, inbound calls only), so all are 'without follow-up'.
+    Returns (to send, to follow up)."""
+    fenetre = fenetre_reponse_devis(devis, ref)
+    envoyer = [d for d in devis if d["statut"] == "a_envoyer" and d["demande"] <= ref]
+    relancer = [d for d in devis if d["statut"] == "en_attente" and d["envoi"]
+                and 0 <= (ref - d["envoi"]).days <= fenetre]
+    return envoyer, relancer
+
+
+# ---------------------------------------------------------------- warranties (R-GAR)
+
+def remplacements_sous_garantie(visites, parc, pieces, cat, gdoc, consommables, deposees):
+    """Part replacements covered by the manufacturer warranty, one per part line (a claim is per part):
+    part of the machine's brand, not a consumable of the memo, machine age at the visit within the
+    brand's warranty. Claim value = purchase price x quantity + labour flat fee (memo)."""
+    out = []
+    for v in visites:
+        eq = parc.get(v["equipement"]) if v["equipement"] else None
+        if not v["date"] or not eq or not eq["mise_en_service"] or eq["marque"] not in gdoc["durees_mois"]:
+            continue
+        age_m = (v["date"] - eq["mise_en_service"]).days / 30.44
+        if not 0 <= age_m <= gdoc["durees_mois"][eq["marque"]]:
+            continue
+        for p in pieces.get(v["id"], []):
+            c = cat.get(p["ref"])
+            if c and c["marque"] == eq["marque"] and c["famille"] not in consommables:
+                out.append(dict(visite=v, equipement=eq, piece=p, article=c, deposee=v["id"] in deposees,
+                                montant=round(p["quantite"] * c["achat"] + gdoc["forfait_mo"], 2)))
+    return out
+
+
+def garanties_a_reclamer(remplacements, delai_jours, ref=REF):
+    """R-GAR as seen on `ref`: replacements never claimed, still within the claim delay of the memo."""
+    return [x for x in remplacements if not x["deposee"]
+            and 0 <= (ref - x["visite"]["date"]).days <= delai_jours]
+
+
+def acceptation_garanties(demandes):
+    """Share of claims filed in time that the manufacturer accepted (decided ones only)."""
+    acc = sum(1 for d in demandes if d["statut"] == "acceptée")
+    ref = sum(1 for d in demandes if d["statut"] == "refusée")
+    return (acc / (acc + ref) if acc + ref else 0.0), acc + ref
+
+
 # ---------------------------------------------------------------- priority (one euro scale)
 
 def euros_attendus(action, r):
@@ -281,13 +354,23 @@ def euros_attendus(action, r):
       the history for the invoice's age band: only the gain the reminder brings, never the cash that
       comes in anyway;
     - renouvellement: annual amount HT x (1 + VAT) x (lapse rate without proposal - with proposal);
-    - contentieux: the same reminder gain measured beyond 180 days (0 in the history).
+    - contentieux: the same reminder gain measured beyond 180 days (0 in the history);
+    - devis to send: amount HT x (1 + VAT) x acceptance rate of quotes sent with the same delay since the
+      request (a quote never sent is never accepted); devis to follow up: 0, no follow-up is recorded
+      in the history so its gain cannot be measured;
+    - garantie: claim HT x acceptance rate of claims filed in time (a credit note: VAT-neutral, HT).
     """
     t, m = action["type"], action["montant"]
     if t == "bon":
         return m * (1 + r["tva"]) * r["paiement_bons"][action["site"]]
     if t == "renouvellement":
         return m * (1 + r["tva"]) * r["delta_perte"]
+    if t == "devis":
+        if action["_tranche"] is None:
+            return 0.0
+        return m * (1 + r["tva"]) * r["acceptation_devis"][action["_tranche"]][0]
+    if t == "garantie":
+        return m * r["acceptation_garanties"]
     return m * r["gain_relance"][action["_tranche"]]
 
 

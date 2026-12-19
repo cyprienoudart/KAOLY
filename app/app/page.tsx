@@ -18,13 +18,18 @@ function phrase(toutes: Action[]): string {
   // Headline = what the actions themselves bring (euros_attendus, EUR TTC, measured rates), not gross amounts:
   // a reminder on an invoice that gets paid anyway brings almost nothing.
   const attendus = actions.reduce((s, a) => s + a.euros_attendus, 0);
-  const ht = actions.filter((a) => a.montant_base === "HT").reduce((s, a) => s + a.montant, 0);
-  const ttc = actions.filter((a) => a.montant_base === "TTC").reduce((s, a) => s + a.montant, 0);
+  const somme = (natures: string[]) => actions.filter((a) => natures.includes(a.nature)).reduce((s, a) => s + a.montant, 0);
+  const ht = somme(["a_facturer", "a_renouveler"]);
+  const ttc = somme(["a_encaisser"]);
+  const devis = actions.filter((a) => a.nature === "a_vendre");
+  const garanties = somme(["a_reclamer"]);
   const urgents = actions.filter((a) => a.jours_restants !== null && a.jours_restants <= 7).length;
   let p = `Ce matin, ${actions.length} actions à signer, qui rapportent ${euros(attendus)} TTC de plus que si on ne fait rien.`;
   const bruts: string[] = [];
   if (ht > 0) bruts.push(`${euros(ht)} HT à facturer ou renouveler`);
   if (ttc > 0) bruts.push(`${euros(ttc)} TTC de factures échues, qui rentreraient pour l’essentiel sans relance`);
+  if (garanties > 0) bruts.push(`${euros(garanties)} HT de garanties fabricant à réclamer`);
+  if (devis.length > 0) bruts.push(`${devis.length} devis à envoyer ou relancer (${euros(devis.reduce((s, a) => s + a.montant, 0))} HT proposés, pas encore vendus)`);
   if (bruts.length) p += ` En jeu : ${bruts.join(" ; ")}.`;
   if (urgents > 0) p += ` ${urgents} expire${urgents > 1 ? "nt" : ""} dans les 7 jours.`;
   if (ctx.length > 0) {
@@ -82,7 +87,7 @@ export default async function Accueil() {
       </section>
 
       <BarreEtats
-        actions={actions.filter((a) => a.nature !== "a_decider").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
+        actions={actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }))}
       />
 
       <section>

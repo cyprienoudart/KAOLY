@@ -4,7 +4,7 @@ import { alleger, type Action, type ActionLegere, type ActionType, type Site } f
 
 // Server-side queue page: filter, sort, slice. Litigation is its own tab (0 € expected).
 export const TAILLE_PAGE = 50;
-export const ONGLETS = ["courantes", "bon", "relance", "renouvellement", "contentieux"] as const;
+export const ONGLETS = ["courantes", "bon", "relance", "renouvellement", "devis", "garantie", "contentieux"] as const;
 export type Onglet = (typeof ONGLETS)[number];
 export const SITES = ["tous", "Paris", "Lyon"] as const;
 export type FiltreSite = (typeof SITES)[number];

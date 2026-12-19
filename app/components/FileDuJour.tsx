@@ -13,6 +13,8 @@ const LIBELLE_ONGLET: Record<Onglet, string> = {
   bon: LIBELLE_TYPE.bon,
   relance: LIBELLE_TYPE.relance,
   renouvellement: LIBELLE_TYPE.renouvellement,
+  devis: LIBELLE_TYPE.devis,
+  garantie: LIBELLE_TYPE.garantie,
   contentieux: "Contentieux (à décider)",
 };
 

@@ -3,8 +3,8 @@ import type { Decision } from "./journal-chain";
 // Types of the data contract data/out/recette/*.json (written by data/recette/build.py).
 
 export type Site = "Paris" | "Lyon";
-export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux";
-export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider";
+export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie";
+export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer";
 
 export interface Source {
   fichier: string;
