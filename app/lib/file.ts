@@ -1,6 +1,6 @@
-import { TYPES_EXPORTABLES } from "./journal-regles";
-import { trierFile } from "./tri";
-import { alleger, type Action, type ActionLegere, type ActionType, type Site } from "./types";
+import { TYPES_EXPORTABLES } from "./journal-regles.ts";
+import { trierFile } from "./tri.ts";
+import { alleger, type Action, type ActionLegere, type ActionType, type Equipe, type Site } from "./types.ts";
 
 // Server-side queue page: filter, sort, slice. Litigation is its own tab (0 € expected).
 export const TAILLE_PAGE = 50;
@@ -9,48 +9,120 @@ export type Onglet = (typeof ONGLETS)[number];
 export const SITES = ["tous", "Paris", "Lyon"] as const;
 export type FiltreSite = (typeof SITES)[number];
 
-export interface PageFile {
+/** Who the queue is for: a team, or one post of a team (data/out/recette/equipes.json). null = everyone. */
+export interface Destinataire {
+  equipe: string | null;
+  poste: string | null;
+}
+
+export interface Filtre extends Destinataire {
   onglet: Onglet;
   site: FiltreSite;
+}
+
+export interface TotauxFile {
+  nb: number;
+  /** Cash expected from the actions (EUR TTC), summed from actions.json. */
+  euros_attendus: number;
+  /** Face amounts, never added across HT and TTC. */
+  montants: { base: "HT" | "TTC"; montant: number }[];
+}
+
+export interface PageFile extends Filtre {
   page: number;
   pages: number;
   total: number;
   comptes: Record<Onglet, number>;
+  /** All the actions of the team or post on this site, every tab included. */
+  totaux: TotauxFile;
   lignes: ActionLegere[];
-  /** Ids of the exportable actions (bons), so the export only offers what the server will accept. */
+  /** Ids of the exportable actions (bons) inside the filter, so the export only offers what is shown. */
   exportables: string[];
+}
+
+/** Team and post picker, built from equipes.json. */
+export type Equipes = { equipe: string; postes: { poste: string; nb_actions: number }[] }[];
+
+export function equipesDe(table: Equipe[]): Equipes {
+  const out: Equipes = [];
+  for (const e of table) {
+    let g = out.find((x) => x.equipe === e.equipe);
+    if (!g) out.push((g = { equipe: e.equipe, postes: [] }));
+    g.postes.push({ poste: e.poste, nb_actions: e.nb_actions });
+  }
+  return out;
 }
 
 function dansOnglet(a: Pick<Action, "type">, o: Onglet): boolean {
   return o === "courantes" ? a.type !== "contentieux" : a.type === (o as ActionType);
 }
 
-export function lireParametres(sp: Record<string, string | string[] | undefined>) {
-  const un = (k: string) => (Array.isArray(sp[k]) ? sp[k]![0] : sp[k]) as string | undefined;
-  const onglet = (ONGLETS as readonly string[]).includes(un("type") ?? "") ? (un("type") as Onglet) : "courantes";
-  const site = (SITES as readonly string[]).includes(un("site") ?? "") ? (un("site") as FiltreSite) : "tous";
-  const page = Math.max(1, Number.parseInt(un("page") ?? "1", 10) || 1);
-  return { onglet, site, page };
+function pourDestinataire(a: Pick<Action, "site" | "equipe" | "poste">, f: Destinataire & { site: FiltreSite }): boolean {
+  return site(f.site, a) && (f.equipe === null || a.equipe === f.equipe) && (f.poste === null || a.poste === f.poste);
 }
 
-export function paginer(actions: Action[], onglet: Onglet, site: FiltreSite, page: number): PageFile {
-  const duSite = actions.filter((a) => site === "tous" || a.site === (site as Site));
-  const comptes = Object.fromEntries(ONGLETS.map((o) => [o, duSite.filter((a) => dansOnglet(a, o)).length])) as Record<Onglet, number>;
-  const tri = trierFile(duSite.filter((a) => dansOnglet(a, onglet)));
+function site(s: FiltreSite, a: Pick<Action, "site">): boolean {
+  return s === "tous" || a.site === (s as Site);
+}
+
+/** Reads the query string. Unknown team or post falls back to everyone, like an unknown tab or site. */
+export function lireParametres(sp: Record<string, string | string[] | undefined>, equipes: Equipes): Filtre & { page: number } {
+  const un = (k: string) => (Array.isArray(sp[k]) ? sp[k]![0] : sp[k]) as string | undefined;
+  const onglet = (ONGLETS as readonly string[]).includes(un("type") ?? "") ? (un("type") as Onglet) : "courantes";
+  const s = (SITES as readonly string[]).includes(un("site") ?? "") ? (un("site") as FiltreSite) : "tous";
+  const page = Math.max(1, Number.parseInt(un("page") ?? "1", 10) || 1);
+  const groupe = equipes.find((e) => e.equipe === un("equipe"));
+  // A post alone is enough (each post belongs to one team); with a team, it must be one of its posts.
+  const proprietaire = equipes.find((e) => e.postes.some((p) => p.poste === un("poste")) && (!groupe || e === groupe));
+  const poste = proprietaire ? un("poste")! : null;
+  const equipe = proprietaire?.equipe ?? groupe?.equipe ?? null;
+  return { onglet, site: s, equipe, poste, page };
+}
+
+export function lienFile(f: Partial<Filtre>, page = 1): string {
+  const p = new URLSearchParams();
+  if (f.equipe) p.set("equipe", f.equipe);
+  if (f.poste) p.set("poste", f.poste);
+  if (f.onglet && f.onglet !== "courantes") p.set("type", f.onglet);
+  if (f.site && f.site !== "tous") p.set("site", f.site);
+  if (page > 1) p.set("page", String(page));
+  const q = p.toString();
+  return q ? `/file?${q}` : "/file";
+}
+
+export function totaux(actions: Pick<Action, "euros_attendus" | "montant" | "montant_base">[]): TotauxFile {
+  const parBase = new Map<"HT" | "TTC", number>();
+  let euros = 0;
+  for (const a of actions) {
+    euros += a.euros_attendus;
+    parBase.set(a.montant_base, (parBase.get(a.montant_base) ?? 0) + a.montant);
+  }
+  const arrondi = (x: number) => Math.round(x * 100) / 100;
+  return {
+    nb: actions.length,
+    euros_attendus: arrondi(euros),
+    montants: (["HT", "TTC"] as const).filter((b) => parBase.has(b)).map((b) => ({ base: b, montant: arrondi(parBase.get(b)!) })),
+  };
+}
+
+export function paginer(actions: Action[], filtre: Filtre, page: number): PageFile {
+  const vues = actions.filter((a) => pourDestinataire(a, filtre));
+  const comptes = Object.fromEntries(ONGLETS.map((o) => [o, vues.filter((a) => dansOnglet(a, o)).length])) as Record<Onglet, number>;
+  const tri = trierFile(vues.filter((a) => dansOnglet(a, filtre.onglet)));
   const pages = Math.max(1, Math.ceil(tri.length / TAILLE_PAGE));
   const p = Math.min(page, pages);
   return {
-    onglet,
-    site,
+    ...filtre,
     page: p,
     pages,
     total: tri.length,
     comptes,
+    totaux: totaux(vues),
     lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger),
-    exportables: actions.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
+    exportables: vues.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
   };
 }
 
-export function dansFiltre(a: Pick<Action, "type" | "site">, onglet: Onglet, site: FiltreSite): boolean {
-  return dansOnglet(a, onglet) && (site === "tous" || a.site === site);
+export function dansFiltre(a: Pick<Action, "type" | "site" | "equipe" | "poste">, filtre: Filtre): boolean {
+  return dansOnglet(a, filtre.onglet) && pourDestinataire(a, filtre);
 }
