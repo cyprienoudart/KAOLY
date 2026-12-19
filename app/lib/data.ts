@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Brief } from "./briefing";
-import type { Action, ClientIndex, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
+import type { Action, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
 
 // Repo layout: app/ (this Next project) next to data/out/ (the data contract).
 export const REPO_ROOT = path.join(process.cwd(), "..");
@@ -43,6 +43,7 @@ async function lire<T>(source: Source, fichier: string): Promise<T> {
 
 export const lireMeta = () => lire<Meta>(RECETTE, "meta.json");
 export const lireActions = () => lire<Action[]>(RECETTE, "actions.json");
+export const lireEquipes = () => lire<Equipe[]>(RECETTE, "equipes.json");
 export const lireFuites = () => lire<Fuites>(RECETTE, "fuites.json");
 export const lireTresorerie = () => lire<Tresorerie>(RECETTE, "tresorerie.json");
 export const lireGrille = () => lire<Grille>(RECETTE, "grille.json");
