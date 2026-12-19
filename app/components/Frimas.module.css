@@ -1,5 +1,7 @@
 /* Frimas: a blue spider peeking out from the right edge, and its game-style dialogue box. */
 
+/* The box around the creature lets clicks through: only its painted body catches them, so the empty corners of
+   the button never cover an action button of the page. */
 .bete {
   position: fixed;
   right: 0;
@@ -11,6 +13,7 @@
   border: 0;
   background: none;
   cursor: pointer;
+  pointer-events: none;
   transform: translateX(105%);
   transform-origin: 100% 85%;
   transition: transform 360ms var(--ease-out);
@@ -28,6 +31,16 @@
     transform: translateX(36%) rotate(-7deg);
     transition: transform 240ms var(--ease-out);
   }
+}
+.bete svg path,
+.bete svg circle,
+.bete svg ellipse,
+.badge {
+  pointer-events: visiblePainted;
+}
+.bete:focus-visible {
+  outline: 3px solid var(--color-froid);
+  outline-offset: -8px;
 }
 .bete svg {
   width: 100%;
@@ -314,18 +327,64 @@
   50% { transform: translateY(4px); }
 }
 
-/* ---------- Phone ---------- */
-@media (max-width: 760px) {
+/* "Masquer Frimas", and the small tab that brings it back. */
+.masquer {
+  margin-right: auto;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.masquer:hover,
+.masquer:focus-visible {
+  color: #fff;
+}
+.onglet {
+  position: fixed;
+  right: 0;
+  bottom: 120px;
+  z-index: 50;
+  width: 34px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px 0 0 10px;
+  background: #2f7be0;
+  color: #fff;
+  font-weight: 800;
+  cursor: pointer;
+}
+.onglet .badge {
+  top: -8px;
+  left: -8px;
+}
+
+/* ---------- Phone ----------
+   Same breakpoint as the bottom tab bar (Tailwind md, 768 px): everything sits above that bar, never on it
+   (its height: min-h-14 links, a 2 px top rule and the safe area). At rest, only a sliver of Frimas peeks out. */
+@media (max-width: 767px) {
+  .onglet {
+    bottom: calc(3.5rem + 2px + env(safe-area-inset-bottom) + 24px);
+  }
+  .bete,
+  .boite {
+    --frimas-sol: calc(3.5rem + 2px + env(safe-area-inset-bottom));
+  }
   .bete {
     width: 128px;
     height: 140px;
-    bottom: var(--frimas-dessus, 24px);
+    bottom: calc(var(--frimas-sol) + var(--frimas-dessus, 24px));
     transition-property: transform, bottom;
+  }
+  .bete[data-etat="guette"] {
+    transform: translateX(62%) rotate(-5deg);
   }
   .boite {
     left: 12px;
     right: 12px;
-    bottom: 14px;
+    bottom: calc(var(--frimas-sol) + 14px);
     width: auto;
     padding: 28px 18px 12px;
   }
