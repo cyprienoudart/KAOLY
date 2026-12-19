@@ -1,14 +1,13 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { EtapeSuivante } from "@/components/EtapeSuivante";
-import { CarteEvenement, CollerMail } from "@/components/CarteEvenement";
+import { CarteEvenement, ChoixPoste, TesterMail } from "@/components/CarteEvenement";
+import { nombreVisible, PAS, VoirPlus } from "@/components/VoirPlus";
 import { lireRattrapage } from "@/lib/data";
-import { dateFr, eurosRonds } from "@/lib/format";
+import { dateFr, eurosRonds, nombre } from "@/lib/format";
 import type { EvenementMoteur, Rattrapage, TotalPoste } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
-
-const PAR_PAGE = 20;
 
 const cle = (t: Pick<TotalPoste, "poste" | "site">) => `${t.poste} · ${t.site}`;
 
@@ -17,16 +16,16 @@ function ordre(a: EvenementMoteur, b: EvenementMoteur): number {
   return (b.euros_en_jeu ?? 0) - (a.euros_en_jeu ?? 0) || (b.llm?.urgence ?? 0) - (a.llm?.urgence ?? 0) || a.date.localeCompare(b.date);
 }
 
-function lien(poste: TotalPoste, page = 1): string {
+function lien(poste: TotalPoste, n?: number): string {
   const p = new URLSearchParams({ poste: cle(poste) });
-  if (page > 1) p.set("page", String(page));
+  if (n) p.set("n", String(n));
   return `/rattrapage?${p}`;
 }
 
 function provenance(r: Rattrapage): string {
   return r.modele
-    ? `precomputed on ${dateFr(r.genere_le)} by ${r.fournisseur} · ${r.modele}`
-    : `sorted by rules on ${dateFr(r.genere_le)}, LLM pass not run yet`;
+    ? `pré-calculé le ${dateFr(r.genere_le)} par ${r.fournisseur} · ${r.modele}`
+    : `classé par règles le ${dateFr(r.genere_le)}, passe LLM pas encore lancée`;
 }
 
 export default async function PageRattrapage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -42,74 +41,74 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
   const sansMontant = postes.reduce((s, p) => s + p.nb - p.nb_chiffres, 0);
   const choisi = postes.find((p) => cle(p) === params.poste) ?? postes[0];
   const evenements = choisi ? r.evenements.filter((e) => e.poste === choisi.poste && e.site === choisi.site).sort(ordre) : [];
-  const pages = Math.max(1, Math.ceil(evenements.length / PAR_PAGE));
-  const page = Math.min(pages, Math.max(1, Number(params.page) || 1));
-  const cartes = evenements.slice((page - 1) * PAR_PAGE, page * PAR_PAGE);
+  const n = nombreVisible(params.n);
   const badge = provenance(r);
+  const lu = r.modele !== null;
 
   return (
     <div className="space-y-6">
-      <header className="border-b border-encre pb-4">
-        <h1 className="font-titre text-2xl font-extrabold uppercase">Catch-up</h1>
-        <p className="mt-1 max-w-3xl">
-          Everything that came in unanswered as of {dateFr(r.date_reference)} (emails, Teams, missed calls), prepared for the right role: the proof, the draft,
-          the check. Nothing goes out without a click.
-        </p>
-        <div className="mt-3 flex flex-wrap items-baseline gap-x-6 gap-y-1">
-          <p>
-            <span className="chiffre text-3xl font-semibold">{eurosRonds(total)}</span>{" "}
-            <span className="text-sm">ex VAT at stake in what was left unhandled</span>
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-encre pb-4">
+        <div className="min-w-0">
+          <h1 className="font-titre text-[clamp(1.5rem,4vw,2.1rem)] font-extrabold leading-tight">
+            <span className="chiffre">{eurosRonds(total)}</span> HT en jeu dans ce qui n’a pas été traité
+          </h1>
+          <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-gris">
+            <span
+              tabIndex={0}
+              title={`${badge}. ${nombre(r.evenements.length)} messages sans suite au ${dateFr(r.date_reference)} (mails, Teams, appels manqués), dont ${nombre(sansMontant)} sans montant prouvé. Rien ne part sans un clic.`}
+              className={`inline-flex cursor-help items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold ${lu ? "border-billet text-billet" : "border-gris text-gris"}`}
+            >
+              <span aria-hidden className={`h-2 w-2 rounded-full ${lu ? "bg-billet" : "bg-gris"}`} />
+              {lu ? "Lu et rédigé par l’IA" : "Classé par règles"}
+            </span>
+            {nombre(r.evenements.length)} messages sans suite au {dateFr(r.date_reference)}
           </p>
-          <p className="chiffre text-sm text-gris">
-            {r.evenements.length.toLocaleString("en-GB")} events · {sansMontant.toLocaleString("en-GB")} with no proven amount
-          </p>
-          <span className="chiffre border border-encre px-2 py-0.5 text-xs">{badge}</span>
         </div>
+        <TesterMail />
       </header>
 
-      <CollerMail />
-
       {choisi ? (
-        <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-          <nav aria-label="Roles" className="space-y-1">
-            <p className="text-xs uppercase text-gris">Queue by role</p>
+        <div className="grid gap-6 lg:grid-cols-[300px_1fr]">
+          <ChoixPoste
+            valeur={cle(choisi)}
+            options={postes.map((p) => ({ cle: cle(p), libelle: `${p.poste} (${p.site}) · ${p.nb} · ${eurosRonds(p.euros_en_jeu)}`, href: lien(p) }))}
+          />
+          <nav aria-label="Postes" className="hidden space-y-1 lg:block">
+            <p className="text-xs uppercase text-gris">File par poste</p>
             {postes.map((p) => (
               <Link
                 key={cle(p)}
                 href={lien(p)}
                 aria-current={p === choisi ? "page" : undefined}
-                className={`flex justify-between gap-3 border px-3 py-2 text-sm ${p === choisi ? "border-encre bg-encre text-white" : "border-filet bg-white"}`}
+                className={`flex justify-between gap-3 border px-3 py-2 text-sm ${p === choisi ? "border-encre bg-encre text-white" : "border-filet bg-white hover:border-encre"}`}
               >
                 <span>
                   {p.poste}
                   <span className="block text-xs opacity-70">{p.site}</span>
                 </span>
                 <span className="chiffre text-right">
-                  {p.nb}
-                  <span className="block text-xs">{eurosRonds(p.euros_en_jeu)}</span>
+                  {eurosRonds(p.euros_en_jeu)}
+                  <span className="block text-xs opacity-70">{p.nb}</span>
                 </span>
               </Link>
             ))}
           </nav>
-          <section className="space-y-3">
-            <h2 className="font-titre text-xl font-bold">
-              {choisi.poste} ({choisi.site}){" "}
-              <span className="chiffre text-sm font-normal text-gris">· {choisi.nb} to handle · {eurosRonds(choisi.euros_en_jeu)} ex VAT at stake</span>
+          <section className="min-w-0 space-y-3">
+            <h2 className="font-titre text-lg font-bold">
+              {choisi.poste} <span className="chiffre text-sm font-normal text-gris">· {choisi.site} · {choisi.nb} à traiter · {eurosRonds(choisi.euros_en_jeu)}</span>
             </h2>
-            {cartes.map((e) => (
-              <CarteEvenement key={e.id} evenement={e} provenance={badge} />
-            ))}
-            {pages > 1 && (
-              <nav aria-label="Pages" className="flex items-center gap-3 text-sm">
-                {page > 1 && <Link href={lien(choisi, page - 1)} className="underline">← Previous</Link>}
-                <span className="chiffre">page {page} / {pages}</span>
-                {page < pages && <Link href={lien(choisi, page + 1)} className="underline">Next →</Link>}
-              </nav>
-            )}
+            <ul className="divide-y divide-filet border border-filet">
+              {evenements.slice(0, n).map((e) => (
+                <li key={e.id}>
+                  <CarteEvenement evenement={e} provenance={badge} />
+                </li>
+              ))}
+            </ul>
+            <VoirPlus total={evenements.length} n={n} href={lien(choisi, n + PAS)} />
           </section>
         </div>
       ) : (
-        <p className="text-gris">No unanswered event in rattrapage.json.</p>
+        <p className="text-gris">Aucun message sans suite.</p>
       )}
       <EtapeSuivante depuis="/rattrapage" />
     </div>

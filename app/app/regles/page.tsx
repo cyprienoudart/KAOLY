@@ -1,20 +1,35 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { EtapeSuivante } from "@/components/EtapeSuivante";
+import { Repli } from "@/components/Repli";
 import { lireConsignes } from "@/lib/consignes-serveur";
 import { lirePlaybook } from "@/lib/data";
 import { JOURNAL_NON_CONNECTE } from "@/lib/journal";
+import { libelleEvenement } from "@/lib/libelles";
 import type { Consigne, Playbook } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 function Consignes({ connecte, consignes }: { connecte: boolean; consignes: Consigne[] }) {
-  if (!connecte) return <p className="chiffre text-sm text-vermillon">{JOURNAL_NON_CONNECTE}</p>;
+  if (!connecte) {
+    return (
+      <p>
+        <span
+          title={JOURNAL_NON_CONNECTE}
+          tabIndex={0}
+          className="inline-flex cursor-help items-center gap-2 rounded-full border border-filet bg-white px-3 py-1 text-sm text-gris"
+        >
+          <span aria-hidden className="h-2 w-2 rounded-full bg-jaune" />
+          Démo locale : consignes indisponibles
+        </span>
+      </p>
+    );
+  }
   if (consignes.length === 0) {
     return (
       <p className="text-sm text-gris">
-        None yet. Dismiss a card with a reason on <Link href="/rattrapage" className="underline">Catch-up</Link> or{" "}
-        <Link href="/croissance" className="underline">Growth</Link>: the reason becomes an instruction, and the engine follows it from the next call.
+        Aucune pour l’instant. Écartez une carte avec un motif sur <Link href="/rattrapage" className="underline">Rattrapage</Link> ou{" "}
+        <Link href="/croissance" className="underline">Croissance</Link> : le motif devient une consigne, et le moteur la suit dès l’appel suivant.
       </p>
     );
   }
@@ -23,8 +38,8 @@ function Consignes({ connecte, consignes }: { connecte: boolean; consignes: Cons
       {[...consignes].reverse().map((c) => (
         <li key={c.seq} className="border-l-4 border-froid bg-white px-3 py-2">
           <p>{c.texte}</p>
-          <p className="chiffre mt-1 text-xs text-gris">
-            {c.type ?? "any type"} · dismissed by {c.acteur} on {c.evenement_id} · {c.horodatage.slice(0, 16).replace("T", " ")} · journal entry #{c.seq}
+          <p className="mt-1 text-xs text-gris" title={`Événement ${c.evenement_id} · entrée n° ${c.seq} du journal`}>
+            {c.type ? libelleEvenement(c.type) : "Tout type"} · écarté par {c.acteur} · {new Date(c.horodatage).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" })}
           </p>
         </li>
       ))}
@@ -68,65 +83,83 @@ export default async function PageRegles() {
   return (
     <div className="space-y-8">
       <header className="border-b border-encre pb-4">
-        <p className="text-xs uppercase text-gris">Phase 2 · lay the foundation</p>
-        <h1 className="font-titre text-2xl font-extrabold uppercase">The company rules</h1>
-        <p className="mt-1 max-w-3xl">
-          Who handles what, what to prepare, and what management has corrected. One source, the playbook (version{" "}
-          <span className="chiffre">{playbook.version}</span>): the team and the engine follow the same line.
-        </p>
+        <h1 className="font-titre text-2xl font-extrabold uppercase">Qui traite quoi</h1>
+        <p className="mt-1 max-w-3xl text-gris">L’équipe et le moteur suivent les mêmes règles.</p>
       </header>
 
       <section className="space-y-3">
         <h2 className="font-titre text-xl font-bold">
-          Learned instructions <span className="chiffre text-sm font-normal text-gris">· {consignes.length} · added to the prompt on every engine call</span>
+          Consignes apprises <span className="chiffre text-sm font-normal text-gris">· {consignes.length}</span>
         </h2>
         <Consignes connecte={connecte} consignes={consignes} />
       </section>
 
       <section className="space-y-3">
         <h2 className="font-titre text-xl font-bold">
-          Who handles what <span className="chiffre text-sm font-normal text-gris">· {playbook.types.length} event types</span>
+          Par type de demande <span className="chiffre text-sm font-normal text-gris">· {playbook.types.length}</span>
         </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] border-collapse bg-white text-sm">
-            <thead>
-              <tr className="border-b border-encre text-left text-xs uppercase text-gris">
-                <th className="p-2">Type</th>
-                <th className="p-2">Paris</th>
-                <th className="p-2">Lyon</th>
-                <th className="p-2">To prepare</th>
+        <table className="hidden w-full border-collapse bg-white text-sm md:table">
+          <thead>
+            <tr className="border-b border-encre text-left text-xs uppercase text-gris">
+              <th className="p-2">Type</th>
+              <th className="p-2">Paris</th>
+              <th className="p-2">Lyon</th>
+              <th className="p-2">À préparer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {playbook.types.map((t) => (
+              <tr key={t.id} className="border-b border-filet align-top">
+                <td className="p-2">
+                  <span className="font-semibold" title={t.description}>{libelleEvenement(t.id)}</span>
+                </td>
+                <td className="p-2">{t.poste.Paris}</td>
+                <td className="p-2">{t.poste.Lyon}</td>
+                <td className="p-2">{t.a_preparer}</td>
               </tr>
-            </thead>
-            <tbody>
-              {playbook.types.map((t) => (
-                <tr key={t.id} className="border-b border-filet align-top">
-                  <td className="p-2">
-                    <span className="chiffre font-semibold">{t.id}</span>
-                    <span className="block text-xs text-gris">{t.description}</span>
-                  </td>
-                  <td className="p-2">{t.poste.Paris}</td>
-                  <td className="p-2">{t.poste.Lyon}</td>
-                  <td className="p-2">{t.a_preparer}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+            ))}
+          </tbody>
+        </table>
+        <ul className="space-y-2 md:hidden">
+          {playbook.types.map((t) => (
+            <li key={t.id} className="border border-filet bg-white p-3 text-sm">
+              <p className="font-semibold">{libelleEvenement(t.id)}</p>
+              <p className="mt-1">
+                <span className="text-gris">Paris :</span> {t.poste.Paris}
+              </p>
+              <p>
+                <span className="text-gris">Lyon :</span> {t.poste.Lyon}
+              </p>
+              <p className="mt-1 text-gris">{t.a_preparer}</p>
+            </li>
+          ))}
+        </ul>
+        <Repli titre="Définition de chaque type">
+          <dl className="space-y-1">
+            {playbook.types.map((t) => (
+              <div key={t.id}>
+                <dt className="inline font-semibold text-encre">{libelleEvenement(t.id)}</dt> <dd className="inline">: {t.description}</dd>{" "}
+                <span className="chiffre text-xs">({t.id})</span>
+              </div>
+            ))}
+          </dl>
+        </Repli>
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-titre text-xl font-bold">
-          The organisation <span className="chiffre text-sm font-normal text-gris">· {playbook.postes.length} office roles</span>
-        </h2>
-        <Postes playbook={playbook} />
+        <Repli titre={`L’organisation : ${playbook.postes.length} postes hors terrain`}>
+          <Postes playbook={playbook} />
+        </Repli>
       </section>
 
       <section className="space-y-3">
-        <h2 className="font-titre text-xl font-bold">The engine’s base prompt</h2>
-        <details className="border border-filet bg-white p-3">
-          <summary className="cursor-pointer text-sm">The exact text sent to the model, generated from the playbook and the directory</summary>
-          <pre className="chiffre mt-2 whitespace-pre-wrap text-xs">{playbook.prompt_systeme}</pre>
-        </details>
+        <Repli titre="Détail technique : le texte exact envoyé au moteur">
+          <p>
+            Généré depuis le playbook (version <span className="chiffre">{playbook.version}</span>) et l’annuaire. Les consignes apprises s’y ajoutent à chaque
+            appel.
+          </p>
+          <pre className="chiffre mt-2 whitespace-pre-wrap text-xs text-encre">{playbook.prompt_systeme}</pre>
+        </Repli>
       </section>
       <EtapeSuivante depuis="/regles" />
     </div>

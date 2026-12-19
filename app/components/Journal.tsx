@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useState } from "react";
 import { euros } from "@/lib/format";
+import { LIBELLE_DECISION } from "@/lib/libelles";
+import type { Evenement } from "@/lib/types";
+import { Repli } from "./Repli";
 import { useRegistre } from "./Registre";
 
 type Resultat =
@@ -11,6 +14,35 @@ type Resultat =
   | { erreur: string };
 
 const court = (h?: string) => (h ? `${h.slice(0, 10)}…` : "—");
+const quand = (iso: string) => new Date(iso).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" });
+
+/** Chain fields of one entry: kept one click away, never on the surface. */
+function DetailTechnique({ e }: { e: Evenement }) {
+  return (
+    <Repli titre="Détail technique">
+      <dl className="chiffre space-y-0.5 text-xs [overflow-wrap:anywhere]">
+        <div>
+          <dt className="inline">N° </dt>
+          <dd className="inline">{e.seq ?? "—"}</dd>
+        </div>
+        <div>
+          <dt className="inline">Action </dt>
+          <dd className="inline">
+            <Link href={`/action/${encodeURIComponent(e.action_id)}`} className="underline">{e.action_id}</Link>
+          </dd>
+        </div>
+        <div>
+          <dt className="inline">Horodatage </dt>
+          <dd className="inline">{e.horodatage}</dd>
+        </div>
+        <div>
+          <dt className="inline">prev_hash → hash </dt>
+          <dd className="inline">{e.hash ? `${court(e.prev_hash)} → ${court(e.hash)}` : "non chaîné (gardé dans ce navigateur)"}</dd>
+        </div>
+      </dl>
+    </Repli>
+  );
+}
 
 export function Journal() {
   const { statut, message, evenements } = useRegistre();
@@ -34,73 +66,66 @@ export function Journal() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3 border-b border-encre pb-2">
         <div>
-          <h1 className="font-titre text-2xl font-extrabold uppercase">Decision journal</h1>
-          <p className="text-sm text-gris">
-            Append-only, chained: each link carries the SHA-256 of the previous one. Declared actor, not authenticated (demo).
-          </p>
+          <h1 className="font-titre text-2xl font-extrabold uppercase">Journal des décisions</h1>
+          <p className="text-sm text-gris">Chaque décision validée s’inscrit ici, sans retour possible.</p>
         </div>
         <button
           type="button"
           onClick={verifier}
           disabled={envoi}
-          className="border border-froid bg-froid px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
+          className="min-h-11 border border-froid bg-froid px-4 py-2 text-sm font-bold text-white disabled:opacity-50"
         >
-          {envoi ? "Checking…" : "Check integrity"}
+          {envoi ? "Vérification…" : "Vérifier l’intégrité"}
         </button>
       </div>
 
-      {resultat && "erreur" in resultat && <p className="border border-vermillon bg-white p-3 text-vermillon">{resultat.erreur}</p>}
+      {resultat && "erreur" in resultat && (
+        <p className="text-sm">
+          <span title={resultat.erreur} tabIndex={0} className="inline-flex cursor-help items-center gap-2 rounded-full border border-filet bg-white px-3 py-1 text-gris">
+            <span aria-hidden className="h-2 w-2 rounded-full bg-jaune" />
+            Vérification impossible en démo locale
+          </span>
+        </p>
+      )}
       {resultat && "ok" in resultat && resultat.ok && (
         <p className="border border-billet bg-white p-3">
-          <span className="tampon text-billet">Intact</span> {resultat.n} link{resultat.n > 1 ? "s" : ""} recomputed on the server ·
-          head <span className="chiffre">{court(resultat.tete)}</span>
+          <span className="tampon text-billet">Intègre</span> {resultat.n} décision{resultat.n > 1 ? "s" : ""} recalculée{resultat.n > 1 ? "s" : ""}, aucune modifiée.
+          <span className="chiffre block text-xs text-gris">tête {court(resultat.tete)}</span>
         </p>
       )}
       {resultat && "ok" in resultat && !resultat.ok && (
         <p className="border border-vermillon bg-white p-3">
-          <span className="tampon text-vermillon">Broken chain</span> first broken link: #<span className="chiffre">{resultat.seq}</span> (position{" "}
-          {resultat.index + 1} of {resultat.n}) — {resultat.raison}
+          <span className="tampon text-vermillon">Chaîne cassée</span> à la décision n° <span className="chiffre">{resultat.seq}</span> ({resultat.index + 1} sur{" "}
+          {resultat.n}) — {resultat.raison}
         </p>
       )}
 
       {statut !== "connecte" && statut !== "chargement" && (
-        <p className="text-sm text-vermillon">{message} The entries below are not chained: they live in this browser.</p>
+        <p className="chiffre text-xs font-normal text-gris">{message} Les entrées ci-dessous ne sont pas chaînées : elles vivent dans ce navigateur.</p>
       )}
 
-      <table className="w-full border-collapse text-sm">
-        <thead className="text-left text-xs uppercase text-gris">
-          <tr className="border-b border-encre">
-            <th className="py-1 pr-2 font-normal">#</th>
-            <th className="py-1 pr-2 font-normal">Timestamp</th>
-            <th className="py-1 pr-2 font-normal">Actor</th>
-            <th className="py-1 pr-2 font-normal">Decision</th>
-            <th className="py-1 pr-2 font-normal">Action</th>
-            <th className="py-1 pr-2 text-right font-normal">Amount</th>
-            <th className="hidden py-1 font-normal md:table-cell">prev_hash → hash</th>
-          </tr>
-        </thead>
-        <tbody>
+      {evenements.length === 0 && statut !== "chargement" ? (
+        <p className="border border-dashed border-filet bg-white px-4 py-8 text-center text-gris">
+          Aucune décision encore. Elles s’inscrivent ici dès que vous validez.
+        </p>
+      ) : (
+        <ol className="divide-y divide-filet border-y border-encre">
           {[...evenements].reverse().map((e, i) => (
-            <tr key={e.hash ?? `${e.horodatage}-${i}`} className="border-b border-filet align-top">
-              <td className="chiffre py-1 pr-2">{e.seq ?? "—"}</td>
-              <td className="chiffre py-1 pr-2 text-xs">{new Date(e.horodatage).toLocaleString("en-GB")}</td>
-              <td className="py-1 pr-2">{e.acteur}</td>
-              <td className="py-1 pr-2">
-                {e.decision}
-                {e.motif && <div className="text-xs text-gris">Reason: {e.motif}</div>}
-              </td>
-              <td className="chiffre py-1 pr-2 text-xs">
-                <Link href={`/action/${encodeURIComponent(e.action_id)}`} className="underline">{e.action_id}</Link>
-              </td>
-              <td className="chiffre py-1 pr-2 text-right">{e.montant === null ? "—" : euros(e.montant)}</td>
-              <td className="chiffre hidden py-1 text-xs text-gris md:table-cell">
-                {e.hash ? `${court(e.prev_hash)} → ${court(e.hash)}` : "not chained"}
-              </td>
-            </tr>
+            <li key={e.hash ?? `${e.horodatage}-${i}`} className="grid gap-x-4 py-2 md:grid-cols-[9rem_10rem_1fr_9rem] md:items-baseline">
+              <span className="chiffre text-xs text-gris">{quand(e.horodatage)}</span>
+              <span className="text-sm">{e.acteur}</span>
+              <span>
+                <span className="font-semibold">{LIBELLE_DECISION[e.decision]}</span>
+                {e.motif && <span className="block text-sm text-gris">Motif : {e.motif}</span>}
+              </span>
+              <span className="chiffre text-lg md:text-right">{e.montant === null ? "—" : euros(e.montant)}</span>
+              <div className="md:col-span-4">
+                <DetailTechnique e={e} />
+              </div>
+            </li>
           ))}
-        </tbody>
-      </table>
-      {evenements.length === 0 && statut !== "chargement" && <p className="py-4 text-center text-gris">No decision recorded.</p>}
+        </ol>
+      )}
     </div>
   );
 }

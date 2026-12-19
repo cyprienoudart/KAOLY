@@ -24,12 +24,12 @@ case "${1:-}" in
     git -C "$ROOT" fetch -q origin main
     # --no-track : sinon un simple `git push` partirait sur main.
     git -C "$ROOT" worktree add -q --no-track -b "$branch" "$dir" origin/main
-    # Fichiers locaux non suivis dont les scripts ont besoin (clés, permissions Claude).
+    # Fichiers locaux non suivis dont les scripts ont besoin (clés, réglages Claude et GitHub, jamais publiés).
     while IFS= read -r f; do
       rel="${f#"$ROOT"/}"
       mkdir -p "$(dirname "$dir/$rel")" && cp "$f" "$dir/$rel"
     done < <(find "$ROOT" -path "$WT" -prune -o -path "$ROOT/.git" -prune -o -path "*/node_modules" -prune \
-               -o \( -name .env -o -name .env.local -o -path "$ROOT/.claude/settings.local.json" \) -type f -print)
+               -o \( -name .env -o -name .env.local -o -path "$ROOT/.claude/*" -o -path "$ROOT/.github/*" \) -type f -print)
     # node_modules prêtés par lien (instantané, sans installation) : typecheck, lint et tests tournent tout de suite.
     # Un build qui refuse un lien (Turbopack) le remplace par un clone APFS (tools/ci/projet.sh) ; npm ci est refusé par garde.sh.
     while IFS= read -r nm; do

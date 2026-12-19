@@ -6,6 +6,7 @@ import type { Action, Evenement } from "@/lib/types";
 import { euros, nombre } from "@/lib/format";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { ACTEUR_TERRAIN, useRegistre } from "./Registre";
+import { Repli } from "./Repli";
 
 // Minimal typing of the Web Speech API (not in TypeScript's DOM lib).
 interface Reconnaissance {
@@ -35,11 +36,28 @@ interface Resultat {
 
 const GROS = "min-h-16 w-full px-4 text-lg font-bold";
 
-export function Terrain() {
+/** The bon being closed, when the page knows it (link from a bon, or the real example loaded). */
+export type BonConcerne = { bon: string; client: string; lieu: string | null; contrat: string | null } | { introuvable: string };
+
+function EnTete({ concerne }: { concerne: BonConcerne }) {
+  if ("introuvable" in concerne) return <p className="text-sm text-gris">Bon {concerne.introuvable} introuvable : dictez le compte rendu, le client sera reconnu.</p>;
+  return (
+    <section aria-label="Bon concerné" className="border-l-4 border-froid bg-white px-4 py-3">
+      <p className="text-xs uppercase text-gris">Bon {concerne.bon}</p>
+      <p className="text-xl font-bold [overflow-wrap:anywhere]">{concerne.client}</p>
+      {(concerne.lieu || concerne.contrat) && (
+        <p className="text-base text-gris">{[concerne.lieu, concerne.contrat && `contrat ${concerne.contrat}`].filter(Boolean).join(" · ")}</p>
+      )}
+    </section>
+  );
+}
+
+export function Terrain({ concerne = null }: { concerne?: BonConcerne | null }) {
   const { integrer, pret } = useRegistre();
   const [texte, setTexte] = useState("");
   const [ecoute, setEcoute] = useState(false);
   const [source, setSource] = useState<string | null>(null);
+  const [exempleBon, setExempleBon] = useState<BonConcerne | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
   const [candidats, setCandidats] = useState<{ id: string; nom: string; site: string }[]>([]);
   const [envoi, setEnvoi] = useState(false);
@@ -48,6 +66,7 @@ export function Terrain() {
   const zoneResultat = useRef<HTMLElement | null>(null);
   const zoneErreur = useRef<HTMLDivElement | null>(null);
   const tropCourt = texte.trim().length < 10;
+  const enTete = exempleBon ?? concerne;
 
   // On a phone the outcome (bon or error) lands below the fold: bring it into view and give it focus.
   useEffect(() => {
@@ -66,11 +85,11 @@ export function Terrain() {
     }
     const C = constructeur();
     if (!C) {
-      setErreur("Voice dictation is not available in this browser: type the report below.");
+      setErreur("Dictée vocale non disponible dans ce navigateur : tapez le compte rendu ci-dessous.");
       return;
     }
     const r = new C();
-    r.lang = "en-GB";
+    r.lang = "fr-FR";
     r.continuous = true;
     r.interimResults = false;
     r.onresult = (e) => {
@@ -78,7 +97,7 @@ export function Terrain() {
       for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) ajout += e.results[i][0].transcript;
       if (ajout) setTexte((t) => (t ? `${t} ${ajout.trim()}` : ajout.trim()));
     };
-    r.onerror = (e) => setErreur(`Dictation interrupted: ${e.error}`);
+    r.onerror = (e) => setErreur(`Dictée interrompue : ${e.error}`);
     r.onend = () => setEcoute(false);
     reco.current = r;
     setSource(null);
@@ -95,7 +114,9 @@ export function Terrain() {
       return;
     }
     setTexte(corps.texte);
-    setSource(`${corps.source.fichier}, row ${corps.source.ligne} (${corps.source.id})`);
+    setSource(`${corps.source.fichier}, ligne ${corps.source.ligne} (${corps.source.id})`);
+    const champs = corps.source.champs as Record<string, string | undefined>;
+    setExempleBon(champs.Client ? { bon: corps.source.id, client: champs.Client, lieu: null, contrat: null } : null);
     setResultat(null);
   }
 
@@ -108,7 +129,7 @@ export function Terrain() {
       const r = await fetch("/api/dictee", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ texte, acteur: ACTEUR_TERRAIN }) });
       const corps = await r.json();
       if (!r.ok) {
-        setErreur(corps.erreur ?? `Error ${r.status}`);
+        setErreur(corps.erreur ?? `Erreur ${r.status}`);
         if (corps.candidats) setCandidats(corps.candidats);
         return;
       }
@@ -135,35 +156,52 @@ export function Terrain() {
 
   return (
     <div className="mx-auto max-w-md space-y-4 text-[18px]">
-      <h1 className="font-titre text-2xl font-extrabold uppercase">Close the job</h1>
+      <h1 className="font-titre text-2xl font-extrabold uppercase">Clôturer le bon</h1>
 
-      <button
-        type="button"
-        onClick={dicter}
-        aria-pressed={ecoute}
-        className={`${GROS} border-2 ${ecoute ? "border-vermillon bg-vermillon text-white" : "border-froid bg-froid text-white"}`}
-      >
-        <span aria-hidden="true">{ecoute ? "■ " : "● "}</span>
-        {ecoute ? "Stop dictation" : "Say what you did"}
-      </button>
+      {enTete && <EnTete concerne={enTete} />}
+
+      <div className="flex flex-col items-center gap-3 py-2">
+        <button
+          type="button"
+          onClick={dicter}
+          aria-pressed={ecoute}
+          aria-label={ecoute ? "Arrêter la dictée" : "Dicter le compte rendu"}
+          className={`flex h-36 w-36 items-center justify-center rounded-full border-4 text-white shadow-lg ${ecoute ? "animate-pulse border-vermillon bg-vermillon motion-reduce:animate-none" : "border-froid bg-froid"}`}
+        >
+          {ecoute ? (
+            <span aria-hidden="true" className="block h-12 w-12 rounded-sm bg-white" />
+          ) : (
+            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-16 w-16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="9" y="2" width="6" height="12" rx="3" />
+              <path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8" />
+            </svg>
+          )}
+        </button>
+        <p className="text-lg font-bold">{ecoute ? "Touchez pour arrêter" : "Dites ce que vous avez fait"}</p>
+      </div>
       <p role="status" className="text-base font-bold text-vermillon">
-        {ecoute ? "Listening… speak, then tap “Stop dictation”." : ""}
+        {ecoute ? "J’écoute… parlez, puis touchez « Arrêter la dictée »." : ""}
       </p>
 
       <label className="block text-sm uppercase text-gris">
-        Report (or type it)
+        Compte rendu (ou tapez-le)
         <textarea
           value={texte}
           onChange={(e) => {
             setTexte(e.target.value);
             setSource(null);
+            setExempleBon(null);
           }}
           rows={6}
           className="mt-1 block w-full border-2 border-encre bg-white p-3 text-[18px] normal-case text-encre"
-          placeholder="At …, cold cabinet: start capacitor replaced, 1 h 20 on site, visit on 27 November."
+          placeholder="Chez …, armoire froide : condensateur de démarrage remplacé, 1 h 20 sur place."
         />
       </label>
-      {source && <p className="chiffre text-xs text-gris [overflow-wrap:anywhere]">Real free text: {source}</p>}
+      {source && (
+        <Repli titre="D’où vient ce texte ?">
+          <p className="chiffre text-xs [overflow-wrap:anywhere]">Texte libre réel : {source}</p>
+        </Repli>
+      )}
 
       <button
         type="button"
@@ -172,17 +210,17 @@ export function Terrain() {
         aria-describedby={tropCourt ? "terrain-aide" : undefined}
         className={`${GROS} border-2 border-encre bg-encre text-white disabled:opacity-40`}
       >
-        {envoi ? "Reading the report…" : "Close and price this job"}
+        {envoi ? "Lecture du compte rendu…" : "Clôturer et chiffrer ce bon"}
       </button>
       {tropCourt && (
         <p id="terrain-aide" className="text-sm text-gris">
-          Dictate or type the report (at least one sentence) to close the job.
+          Dictez ou tapez le compte rendu (au moins une phrase) pour pouvoir clôturer.
         </p>
       )}
-      <p role="status" className="sr-only">{envoi ? "Reading the report." : ""}</p>
+      <p role="status" className="sr-only">{envoi ? "Lecture du compte rendu en cours." : ""}</p>
 
       <button type="button" onClick={exemple} className={`${GROS} border-2 border-encre bg-white text-encre`}>
-        Example: a real Lyon job
+        Exemple : un vrai bon de Lyon
       </button>
 
       {erreur && (
@@ -192,7 +230,7 @@ export function Terrain() {
             <ul className="mt-2 text-sm text-encre">
               {candidats.map((c) => (
                 <li key={c.id}>
-                  Candidate: {c.nom} <span className="chiffre">({c.id}, {c.site})</span>
+                  Candidat : {c.nom} <span className="chiffre">({c.id}, {c.site})</span>
                 </li>
               ))}
             </ul>
@@ -201,8 +239,8 @@ export function Terrain() {
       )}
 
       {resultat && (
-        <section ref={zoneResultat} tabIndex={-1} aria-label="Job closed" className="scroll-mt-4 border-2 border-billet bg-white p-3 text-base">
-          <p className="mb-2 font-bold text-billet"><span aria-hidden="true">✓ </span>Job closed and priced</p>
+        <section ref={zoneResultat} tabIndex={-1} aria-label="Bon clôturé" className="scroll-mt-4 border-2 border-billet bg-white p-3 text-base">
+          <p className="mb-2 font-bold text-billet"><span aria-hidden="true">✓ </span>Bon clôturé et chiffré</p>
           <p className="text-xs uppercase text-gris">{resultat.action.site} · {resultat.action.client.id}</p>
           <p className="font-bold">{resultat.action.client.nom}</p>
           <p className="text-sm">{resultat.action.raison}</p>
@@ -219,21 +257,21 @@ export function Terrain() {
           </table>
           {resultat.inclus.length > 0 && (
             <ul className="mt-2 bg-jaune p-2 text-sm">
-              {resultat.inclus.map((s) => <li key={s}>Included: {s}</li>)}
+              {resultat.inclus.map((s) => <li key={s}>Inclus : {s}</li>)}
             </ul>
           )}
           {resultat.non_chiffre.length > 0 && (
             <ul className="mt-2 text-sm text-vermillon">
-              {resultat.non_chiffre.map((s) => <li key={s}>To complete: {s}</li>)}
+              {resultat.non_chiffre.map((s) => <li key={s}>À compléter : {s}</li>)}
             </ul>
           )}
-          <p className="chiffre mt-2 text-right text-xl font-semibold">{euros(resultat.action.montant)} ex VAT</p>
-          <p className="text-xs text-gris">Amount computed from the 2026 price list and the catalogue, not by the AI.</p>
+          <p className="chiffre mt-2 text-right text-xl font-semibold">{euros(resultat.action.montant)} HT</p>
+          <p className="text-xs text-gris">Montant calculé par la grille 2026 et le catalogue, pas par l’IA.</p>
           <p className="mt-2 text-sm">
-            {resultat.journal === "ecrit" ? "Written to the shared journal, in the queue to invoice." : "Journal not connected: kept in this browser only."}
+            {resultat.journal === "ecrit" ? "Inscrit au journal partagé, dans la file à facturer." : "Journal non connecté : gardé dans ce navigateur seulement."}
           </p>
           <Link href="/file?type=bon" className={`${GROS} mt-3 flex items-center justify-center border-2 border-billet text-billet`}>
-            See it in the queue to invoice →
+            Voir dans la file à facturer →
           </Link>
         </section>
       )}
