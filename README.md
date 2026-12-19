@@ -1,7 +1,68 @@
-# KAOLY
+# Recette — Brévane 2.0
 
-Kaoly Hackathon 2026: acting as the AI agency for Brévane Froid & Cuisine (Paris + Lyon).
+> **One-line pitch:** every morning, Recette turns Brévane's own exports into a short queue of cash actions (unbilled visits, expiring contracts, disputes to decide), each with its proof down to the source line, validated by a human and written to a tamper-evident journal.
 
-- Live demo: TBD
-- Demo video / deck: TBD
-- AI orchestration: `pitch/orchestration.md`
+| Field | Details |
+|---|---|
+| **Team Name** | `KAOLY` |
+| **Builders (2)** | Cyprien Oudart — [@cyprienoudart](https://github.com/cyprienoudart) · Amar Idinarene — [@Amaridi](https://github.com/Amaridi) |
+| **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-recette-rho.vercel.app](https://kaoly-recette-rho.vercel.app)** |
+| **Demo Link** | Video: *coming before 17:15* |
+| **AI Agent Orchestration Chart** | Section 5 below and [`pitch/orchestration.md`](pitch/orchestration.md) |
+
+> **Judge 1-Click Access:** no login required. Open the URL, everything is public.
+
+---
+
+## 1. The Problem & Who This Is Built For
+
+- **Target users:** Marion, CEO under court safeguard (needs cash without hiring or capex > 10 k€); the billing, collections and contracts staff who act on each line; the Lyon field technician who still writes paper reports.
+- **What the data shows** (all measured, see `data/out/recette/fuites.json`):
+  - "We bill everything we do" is false: **613 Lyon visits** were completed and never billed (**129.9 k€ excl. VAT** over ~23 months). Paris fell from 8.3 % to 0.7 % unbilled once technicians used the field app.
+  - Fixed-term contracts are lost **90.8 %** of the time without a renewal proposal, **36.2 %** with one; **72** expire by 01/03/2027 (95,880 € excl. VAT/yr).
+  - Dunning does not change payment: **91.4 %** of reminded invoices are paid within 6 months vs **91.1 %** without reminders, and **no** invoice unpaid after 180 days was ever paid.
+- **Why dashboards fail:** nobody is hired to read them. Brévane needs the next action, its amount, its proof and a one-click decision.
+
+## 2. What We Built
+
+1. A deterministic Python pipeline reads the 15 raw exports (Paris and Lyon formats) and runs four rules: R-BON unbilled visits, R-REL overdue invoices, R-CTX disputes over 180 days, R-REN expiring contracts.
+2. Each action is ranked by **the euros the action itself brings** (measured rates), not by gross amount. Disputes carry 0 € of expected cash and go to the CFO as a decision.
+3. The web app shows the queue, the proof ("why this amount?"), a replay "if Recette had run since December 2024", and a mobile dictation screen for technicians.
+4. A human validates or dismisses (with a reason); every decision is appended to a SHA-256 hash-chained journal (Upstash Redis) with a one-click integrity check. If Redis is not connected the app says so with a red banner ("Journal non connecté") and keeps decisions in the browser only.
+
+## 3. Test it in 60 Seconds
+
+1. Open **[Ce matin](https://kaoly-recette-rho.vercel.app)**: today's sentence, what the data proves, the replay.
+2. Open **[File du jour](https://kaoly-recette-rho.vercel.app/file)**, click any action: amount, source file and line, contract, draft. Try *Valider*.
+3. Open **[Rejeu](https://kaoly-recette-rho.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-recette-rho.vercel.app/terrain)** on a phone: *Exemple* loads real report LY26-5637 and prices it without any LLM; live dictation needs the AI Gateway (an explicit error is shown if it is unavailable, no bon is created).
+
+**Precomputed data, not hard-coded results:** the JSON files in `data/out/recette/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (≈ 9 s, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
+
+## 4. Business Value & Bigger Vision
+
+- **For Brévane:** stop the Lyon unbilled-visit leak (69.8 k€ excl. VAT in the last 12 months) and send the 72 renewal proposals; offer: 4,900 € set-up (below the court threshold), 390 €/month, 4 % of cash collected **only** where it would not have come in without Recette. Exit after 8 weeks if targets are missed.
+- **Beyond Brévane:** any multi-site field-service SME runs the same exports (accounting, CRM, work orders); the rules and the proof model carry over, and Recette is the first module of a wider "right hand" for every manager.
+
+## 5. AI Workflow Visual Flowchart
+
+```mermaid
+flowchart LR
+    RAW["1. 15 raw Brévane exports"] --> RES["2. Research agents<br/>forensics, field ops, ideas,<br/>simulated investor committee"]
+    RES --> DEC["3. Human choice<br/>Recette + JSON contract"]
+    DEC --> DATA["4a. Data agent<br/>Python rules + tests"]
+    DEC --> APP["4b. App agent<br/>Next.js + API + tests"]
+    DATA --> QA["5. Red-team QA + verifier<br/>numbers traced to raw lines"]
+    APP --> QA
+    QA --> SHIP["6. Vercel production<br/>public URL"]
+```
+
+- **Models & roles:** Claude Opus 5.5 directs and codes through specialised sub-agents; Claude Haiku 5.5 (Vercel AI Gateway) only structures the dictated text at runtime; no LLM computes money.
+- **Orchestration:** parallel research agents, then data and app agents building against a frozen JSON contract; one ClickUp task = one branch = one PR per teammate. Full chart: [`pitch/orchestration.md`](pitch/orchestration.md).
+- **Verification:** every figure reproduces from `build.py`; a red-team agent found 1 blocker and 6 major issues, each fixed at the root with a regression test.
+
+## 6. Architecture, External APIs & Credits
+
+- **Hosted infrastructure:** Vercel (Next.js 16, App Router), Upstash Redis for the hash-chained journal.
+- **External APIs:** Vercel AI Gateway (`anthropic/claude-haiku-5.5`) for dictation parsing; browser Web Speech API (fr-FR) for speech-to-text, no key.
+- **Sponsor tools:** none.
+- **Open-source credits:** Next.js, React, Tailwind CSS, AI SDK, Zod, @upstash/redis, Fontsource (Archivo, Atkinson Hyperlegible, IBM Plex Mono), pytest.
