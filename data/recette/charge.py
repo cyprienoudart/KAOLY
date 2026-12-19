@@ -494,6 +494,12 @@ def courriels(boite_prefixe):
     return [dict(m, ligne=n) for n, m in lire(F["courriels"]) if m["boite"].startswith(boite_prefixe)]
 
 
+def textes(dossier):
+    """The French Markdown files of a data room folder ('documents', 'entretiens'), by file name."""
+    return [dict(nom=p.name, texte=p.read_text(encoding="utf-8"), fichier=rel(p))
+            for p in sorted((BRUT / dossier).glob("*.md"))]
+
+
 def teams():
     return construire(F["teams"], lambda n, m: dict(
         id=m["id"], canal=m["canal"], date=horodatage(m["date"]), auteur=m["auteur"], texte=m["texte"],
