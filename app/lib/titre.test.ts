@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { construireTitre, NATURES_DU, NATURES_VENTES } from "./titre.ts";
+import { construireTitre, montantsRecuperables, NATURES_DU, NATURES_VENTES } from "./titre.ts";
 import type { Nature } from "./types.ts";
 
 const action = (nature: Nature, montant: number, montant_base: "HT" | "TTC", euros_attendus: number) => ({ nature, montant, montant_base, euros_attendus });
@@ -40,4 +40,9 @@ test("VAT-neutral warranty claims (HT) never enter a TTC line", () => {
 
 test("an amount in the wrong base is refused, never summed", () => {
   assert.throws(() => construireTitre([action("a_reclamer", 400, "TTC", 290)]), /TTC dans une ligne HT/);
+});
+
+test("the states bar never counts a data fix (R-DON) as money to recover", () => {
+  const a = (id: string, type: "bon" | "donnees", nature: Nature) => ({ id, type, nature, montant: 10, montant_base: "HT" as const });
+  assert.deepEqual(montantsRecuperables([a("B", "bon", "a_facturer"), a("D", "donnees", "a_corriger")]).map((x) => x.id), ["B"]);
 });

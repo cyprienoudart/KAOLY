@@ -1,3 +1,4 @@
+import { aRecuperer } from "./file.ts";
 import type { Action, Nature } from "./types";
 
 type ActionTitre = Pick<Action, "nature" | "montant" | "montant_base" | "euros_attendus">;
@@ -39,7 +40,7 @@ export function construireTitre(actions: ActionTitre[]): Titre {
   };
 }
 
-/** What the states bar counts: everything recoverable (a decision or a sale is not money owed). */
-export function montantsRecuperables(actions: Pick<Action, "id" | "nature" | "montant" | "montant_base">[]) {
-  return actions.filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }));
+/** What the states bar counts: everything recoverable (a decision, a sale or a data fix is not money owed). */
+export function montantsRecuperables(actions: Pick<Action, "id" | "type" | "nature" | "montant" | "montant_base">[]) {
+  return aRecuperer(actions).filter((a) => a.nature !== "a_decider" && a.nature !== "a_vendre").map(({ id, montant, montant_base }) => ({ id, montant, montant_base }));
 }
