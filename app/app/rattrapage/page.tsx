@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
+import { EtapeSuivante } from "@/components/EtapeSuivante";
 import { CarteEvenement, CollerMail } from "@/components/CarteEvenement";
 import { lireRattrapage } from "@/lib/data";
 import { dateFr, eurosRonds } from "@/lib/format";
@@ -110,6 +111,7 @@ export default async function PageRattrapage({ searchParams }: { searchParams: P
       ) : (
         <p className="text-gris">Aucun événement sans suite dans rattrapage.json.</p>
       )}
+      <EtapeSuivante depuis="/rattrapage" />
     </div>
   );
 }

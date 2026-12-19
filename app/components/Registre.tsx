@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import type { Action, Etat, Evenement } from "@/lib/types";
@@ -168,14 +169,21 @@ export function useRegistre(): Registre {
   return r;
 }
 
-export function BandeauJournal() {
+/** Header pill when the shared journal is not connected: two words on screen, the technical message in the tooltip (and on /journal). */
+export function PastilleJournal() {
   const { statut, message } = useRegistre();
   if (statut === "connecte" || statut === "chargement") return null;
+  const detail = `${message} Les décisions restent dans ce navigateur seulement.`;
   return (
-    <div role="status" className="border-b border-vermillon bg-[#fbe9e5] px-4 py-2 text-sm text-encre">
-      <strong className="font-titre uppercase tracking-wide text-vermillon">Mode local</strong>
-      {" · "}
-      {message} Les décisions restent dans ce navigateur seulement.
-    </div>
+    <Link
+      href="/journal"
+      role="status"
+      title={detail}
+      aria-label={`Démo locale : ${detail}`}
+      className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-vermillon/40 bg-[#fbe9e5] px-3 text-xs font-semibold text-vermillon"
+    >
+      <span aria-hidden className="size-2 rounded-full bg-vermillon" />
+      Démo locale
+    </Link>
   );
 }
