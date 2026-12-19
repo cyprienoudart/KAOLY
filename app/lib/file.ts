@@ -2,9 +2,10 @@ import { TYPES_EXPORTABLES } from "./journal-regles.ts";
 import { trierFile } from "./tri.ts";
 import { alleger, type Action, type ActionLegere, type ActionType, type Equipe, type Site } from "./types.ts";
 
-// Server-side queue page: filter, sort, slice. Litigation is its own tab (0 € expected).
+// Server-side queue page: filter, sort, slice. Litigation is its own tab (0 € expected), and so are the
+// data fixes (R-DON), which are not cash to recover: they never count in the daily queue nor its totals.
 export const TAILLE_PAGE = 50;
-export const ONGLETS = ["courantes", "bon", "relance", "renouvellement", "devis", "garantie", "contentieux"] as const;
+export const ONGLETS = ["courantes", "bon", "relance", "renouvellement", "devis", "garantie", "contentieux", "donnees"] as const;
 export type Onglet = (typeof ONGLETS)[number];
 export const SITES = ["tous", "Paris", "Lyon"] as const;
 export type FiltreSite = (typeof SITES)[number];
@@ -33,7 +34,7 @@ export interface PageFile extends Filtre {
   pages: number;
   total: number;
   comptes: Record<Onglet, number>;
-  /** All the actions of the team or post on this site, every tab included. */
+  /** The recovery actions of the team or post on this site, every tab but « Données » (data fixes). */
   totaux: TotauxFile;
   lignes: ActionLegere[];
   /** Ids of the exportable actions (bons) inside the filter, so the export only offers what is shown. */
@@ -53,8 +54,18 @@ export function equipesDe(table: Equipe[]): Equipes {
   return out;
 }
 
+/** A data fix (R-DON): no money moves, it lives in the « Données » tab only. */
+export function estCorrectionDonnees(a: Pick<Action, "type">): boolean {
+  return a.type === "donnees";
+}
+
+/** The cash recovery actions: every action but the data fixes (daily queue count, states bar, totals). */
+export function aRecuperer<T extends Pick<Action, "type">>(actions: T[]): T[] {
+  return actions.filter((a) => !estCorrectionDonnees(a));
+}
+
 function dansOnglet(a: Pick<Action, "type">, o: Onglet): boolean {
-  return o === "courantes" ? a.type !== "contentieux" : a.type === (o as ActionType);
+  return o === "courantes" ? a.type !== "contentieux" && !estCorrectionDonnees(a) : a.type === (o as ActionType);
 }
 
 function pourDestinataire(a: Pick<Action, "site" | "equipe" | "poste">, f: Destinataire & { site: FiltreSite }): boolean {
@@ -117,7 +128,7 @@ export function paginer(actions: Action[], filtre: Filtre, page: number): PageFi
     pages,
     total: tri.length,
     comptes,
-    totaux: totaux(vues),
+    totaux: totaux(aRecuperer(vues)),
     lignes: tri.slice((p - 1) * TAILLE_PAGE, p * TAILLE_PAGE).map(alleger),
     exportables: vues.filter((a) => TYPES_EXPORTABLES.has(a.type)).map((a) => a.id),
   };
