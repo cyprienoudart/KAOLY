@@ -15,6 +15,7 @@ export const DECISIONS = [
   "exporter",
   "encaisser_simule",
   "dictee",
+  "document_envoye",
   "brouillon",
   "injonction",
   "perte",
