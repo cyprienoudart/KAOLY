@@ -2,14 +2,33 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { ReponseOublis } from "@/app/api/frimas/route";
 import type { ReponseBriefing } from "@/lib/briefing";
-import { delaiApres, REPLIQUES, sceneBriefing, sceneErreur, type Humeur, type Page } from "@/lib/frimas";
+import {
+  delaiApres,
+  REPLIQUES,
+  sceneBriefing,
+  sceneErreur,
+  sceneOublis,
+  sceneValide,
+  sceneValideSansDetail,
+  type Decide,
+  type Humeur,
+  type Page,
+} from "@/lib/frimas";
+import { useRegistre } from "./Registre";
 import s from "./Frimas.module.css";
 
 type Etat = "cache" | "guette" | "dehors";
 
-/** Once seen in this tab, the brief waits behind a badge instead of opening on every reload. */
+/** Once seen in this tab, the brief and the forgotten items wait behind the badge instead of opening on every reload. */
 const VU = "frimas-briefing-vu";
+const VU_OUBLIS = "frimas-oublis-vu";
+/** How long the short "and there you go" line stays once typed, before Frimas goes back by itself. */
+const JOIE_MS = 3200;
+
+/** A scene, and whether it goes back behind the badge when put off ("Plus tard", Escape, another scene). */
+type Scene = { pages: Page[]; garder: boolean };
 
 const mouvementReduit = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -19,38 +38,56 @@ const mouvementReduit = () => window.matchMedia("(prefers-reduced-motion: reduce
  */
 export function Frimas() {
   const [etat, setEtat] = useState<Etat>("cache");
-  const [scene, setScene] = useState<Page[] | null>(null);
+  const [scene, setScene] = useState<Scene | null>(null);
   const [ouverte, setOuverte] = useState(false);
   const [page, setPage] = useState(0);
   const [tape, setTape] = useState(0);
-  const [enAttente, setEnAttente] = useState<Page[] | null>(null);
+  const [file, setFile] = useState<Scene[]>([]);
   const [touche, setTouche] = useState<Humeur | null>(null);
   const [secoue, setSecoue] = useState(0);
   const [cligne, setCligne] = useState(false);
   const [salue, setSalue] = useState(0);
-  const briefing = useRef<Page[] | null>(null);
   const replique = useRef(0);
+  /** True while a bubble is open or about to open: new scenes then wait behind the badge. */
+  const occupe = useRef(false);
+  const { pret, evenements } = useRegistre();
+  const vus = useRef<number | null>(null);
   const bete = useRef<HTMLButtonElement>(null);
   const boite = useRef<HTMLElement>(null);
   const yeux = useRef<SVGGElement[]>([]);
 
-  const courante = scene?.[page];
+  const courante = scene?.pages[page];
+  const sceneRef = useRef<Scene | null>(null);
+  useEffect(() => {
+    sceneRef.current = scene;
+  }, [scene]);
   const texte = courante?.texte ?? "";
   const fini = tape >= texte.length;
 
-  const sortir = useCallback((pages: Page[]) => {
-    setScene(pages);
+  const sortir = useCallback((sc: Scene) => {
+    occupe.current = true;
+    setScene(sc);
     setPage(0);
-    setTape(mouvementReduit() ? pages[0].texte.length : 0);
+    setTape(mouvementReduit() ? sc.pages[0].texte.length : 0);
     setOuverte(true);
     setEtat("dehors");
     setSalue((n) => n + 1);
   }, []);
 
   const rentrer = useCallback(() => {
+    occupe.current = false;
     setOuverte(false);
     setEtat("guette");
   }, []);
+
+  /** Tells a scene now, or queues it behind the badge when a bubble is already open. */
+  const annoncer = useCallback(
+    (sc: Scene) => {
+      if (occupe.current) setFile((f) => [...f, sc]);
+      else sortir(sc);
+    },
+    [sortir],
+  );
 
   // The brief: fetched once, then Frimas peeks and comes out (or waits behind a badge if already seen).
   useEffect(() => {
@@ -65,19 +102,62 @@ export function Frimas() {
       .catch((e: Error) => sceneErreur(e.message))
       .then((pages) => {
         if (!actif) return;
-        briefing.current = pages;
-        const dejaVu = sessionStorage.getItem(VU) === "1";
-        if (dejaVu) setEnAttente(pages);
-        else {
-          sessionStorage.setItem(VU, "1");
-          minuteries.push(window.setTimeout(() => sortir(pages), 1200));
-        }
+        const sc = { pages, garder: true };
+        if (sessionStorage.getItem(VU) === "1") return setFile((f) => [sc, ...f]);
+        sessionStorage.setItem(VU, "1");
+        if (occupe.current) return setFile((f) => [sc, ...f]);
+        occupe.current = true;
+        minuteries.push(window.setTimeout(() => sortir(sc), 1200));
       });
     return () => {
       actif = false;
       minuteries.forEach(clearTimeout);
     };
   }, [sortir]);
+
+  // The forgotten items of the day (rappels.json): told once per tab, after the brief, else behind the badge.
+  useEffect(() => {
+    let actif = true;
+    fetch("/api/frimas")
+      .then(async (r) => {
+        const corps = await r.json();
+        if (!r.ok) throw new Error(corps.erreur ?? `HTTP ${r.status}`);
+        return sceneOublis((corps as ReponseOublis).oublis);
+      })
+      .catch((e: Error) => sceneErreur(e.message))
+      .then((pages) => {
+        if (!actif || pages.length === 0) return;
+        const sc = { pages, garder: true };
+        if (sessionStorage.getItem(VU_OUBLIS) === "1") return setFile((f) => [...f, sc]);
+        sessionStorage.setItem(VU_OUBLIS, "1");
+        annoncer(sc);
+      });
+    return () => {
+      actif = false;
+    };
+  }, [annoncer]);
+
+  // A Valider just written to the journal: a short joyful line, with the amount and customer read from the data.
+  useEffect(() => {
+    if (!pret) return;
+    const depuis = vus.current;
+    vus.current = evenements.length;
+    if (depuis === null) return;
+    const valide = evenements.slice(depuis).findLast((e) => e.decision === "valider");
+    if (!valide) return;
+    fetch(`/api/frimas/${encodeURIComponent(valide.action_id)}`)
+      .then(async (r) => {
+        const corps = await r.json();
+        if (!r.ok) throw new Error(corps.erreur ?? `HTTP ${r.status}`);
+        return sceneValide(corps as Decide);
+      })
+      .catch((e: Error) => sceneValideSansDetail(e.message))
+      .then((pages) => {
+        const avant = sceneRef.current;
+        if (occupe.current && avant?.garder) setFile((f) => [avant, ...f]);
+        sortir({ pages, garder: false });
+      });
+  }, [pret, evenements, sortir]);
 
   // Typewriter.
   useEffect(() => {
@@ -142,20 +222,33 @@ export function Frimas() {
     return () => obs.disconnect();
   }, [ouverte]);
 
+  const suivante = useCallback(() => {
+    if (!scene) return;
+    if (page < scene.pages.length - 1) {
+      setPage(page + 1);
+      setTape(mouvementReduit() ? scene.pages[page + 1].texte.length : 0);
+    } else rentrer();
+  }, [scene, page, rentrer]);
+
   const avancer = useCallback(() => {
     if (!scene || !courante) return;
     if (!fini) return setTape(texte.length);
     if (courante.choix) return;
-    if (page < scene.length - 1) {
-      setPage(page + 1);
-      setTape(mouvementReduit() ? scene[page + 1].texte.length : 0);
-    } else rentrer();
-  }, [scene, courante, fini, texte, page, rentrer]);
+    suivante();
+  }, [scene, courante, fini, texte, suivante]);
 
+  /** Put off: a message goes back behind the badge, a passing line is just closed. */
   const plusTard = useCallback(() => {
-    if (briefing.current && scene === briefing.current) setEnAttente(briefing.current);
+    if (scene?.garder) setFile((f) => [scene, ...f]);
     rentrer();
   }, [scene, rentrer]);
+
+  // The short joyful line closes by itself once read.
+  useEffect(() => {
+    if (!ouverte || !fini || scene?.garder !== false || courante?.choix) return;
+    const t = window.setTimeout(rentrer, JOIE_MS);
+    return () => clearTimeout(t);
+  }, [ouverte, fini, scene, courante, rentrer]);
 
   // Space or Enter moves the dialogue on, Escape sends Frimas back, unless the user is typing elsewhere.
   useEffect(() => {
@@ -180,11 +273,12 @@ export function Frimas() {
     window.setTimeout(() => setTouche("joie"), 450);
     window.setTimeout(() => setTouche(null), 1300);
     if (ouverte) return;
-    if (enAttente) {
-      setEnAttente(null);
-      sortir(enAttente);
+    const [suivant, ...reste] = file;
+    if (suivant) {
+      setFile(reste);
+      sortir(suivant);
     } else {
-      sortir([REPLIQUES[replique.current % REPLIQUES.length]]);
+      sortir({ pages: [REPLIQUES[replique.current % REPLIQUES.length]], garder: false });
       replique.current++;
     }
   }
@@ -204,10 +298,10 @@ export function Frimas() {
         onClick={toucher}
         tabIndex={etat === "cache" ? -1 : 0}
         aria-hidden={etat === "cache"}
-        aria-label={enAttente ? "Frimas, votre bras droit : un message vous attend" : "Frimas, votre bras droit"}
+        aria-label={file.length ? `Frimas, votre bras droit : ${file.length} message${file.length > 1 ? "s" : ""} en attente` : "Frimas, votre bras droit"}
       >
         <span key={`s${secoue}`} className={`${s.corps} ${secoue ? s.secoue : ""}`}>
-          {enAttente && <span className={s.badge}>1</span>}
+          {file.length > 0 && <span className={s.badge}>{file.length}</span>}
           <svg viewBox="0 0 220 240" aria-hidden="true">
             <g className={s.respire}>
               {/* legs gripping the edge of the screen */}
@@ -280,7 +374,7 @@ export function Frimas() {
                     {c.libelle}
                   </Link>
                 ) : (
-                  <button type="button" onClick={(e) => (e.stopPropagation(), plusTard())} className={s.choisir}>
+                  <button type="button" onClick={(e) => (e.stopPropagation(), c.suite ? suivante() : plusTard())} className={s.choisir}>
                     {c.libelle}
                   </button>
                 )}
@@ -290,7 +384,7 @@ export function Frimas() {
         )}
         <div className={s.pied}>
           <span className="chiffre">
-            {page + 1} / {scene?.length ?? 1}
+            {page + 1} / {scene?.pages.length ?? 1}
           </span>
           {!courante?.choix && (
             <button type="button" className={`${s.suite} ${fini ? s.la : ""}`} onClick={(e) => (e.stopPropagation(), avancer())} tabIndex={ouverte ? 0 : -1}>

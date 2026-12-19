@@ -5,7 +5,8 @@ import type { Consigne, EvenementMoteur } from "./types";
 
 export type EvenementDecidable = EvenementType & Pick<EvenementMoteur, "euros_en_jeu">;
 
-async function evenementsOuRien(lire: () => Promise<{ evenements: EvenementDecidable[] }>): Promise<EvenementDecidable[]> {
+/** The events of an engine file, or none when the file is not built yet. */
+export async function evenementsOuRien<T>(lire: () => Promise<{ evenements: T[] }>): Promise<T[]> {
   try {
     return (await lire()).evenements;
   } catch (e) {
@@ -15,7 +16,7 @@ async function evenementsOuRien(lire: () => Promise<{ evenements: EvenementDecid
 }
 
 export async function evenementsDecidables(): Promise<EvenementDecidable[]> {
-  const [rattrapage, croissance] = await Promise.all([evenementsOuRien(lireRattrapage), evenementsOuRien(lireCroissance)]);
+  const [rattrapage, croissance] = await Promise.all([evenementsOuRien<EvenementDecidable>(lireRattrapage), evenementsOuRien<EvenementDecidable>(lireCroissance)]);
   return [...rattrapage, ...croissance];
 }
 

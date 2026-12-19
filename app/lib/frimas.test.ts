@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { decouper, delaiApres, PAGE_MAX, sceneBriefing } from "./frimas.ts";
+import { decouper, delaiApres, montantBase, oublisDuJour, PAGE_MAX, sceneBriefing, sceneOublis, sceneValide, versOubli } from "./frimas.ts";
+import type { Rappel } from "./types.ts";
+
+const rappel = (id: string, date: string, action: string, montant: number, base: "HT" | "TTC", client: string) =>
+  ({ id: `${action}@${date}`, date, action, montant, montant_base: base, client: { id: id, nom: client }, texte: `Tu as oublié : ${client}.` }) as Rappel;
 
 test("pages keep whole sentences and never exceed the box", () => {
   const texte = "Quatre signatures ce matin. 290 k€ en jeu. Le contrat de la Brasserie du Canal arrive à échéance dans six jours, la relance est rédigée.";
@@ -27,4 +31,47 @@ test("the brief scene greets, tells, then offers the way out", () => {
 
 test("punctuation slows the typewriter", () => {
   assert.ok(delaiApres(".") > delaiApres(",") && delaiApres(",") > delaiApres("a"));
+});
+
+test("forgotten items: the week up to the reference day, still open, newest first", () => {
+  const rappels = [
+    rappel("c1", "2026-11-30", "REL-1", 58437.77, "TTC", "Primeur Express Bis 92"),
+    rappel("c2", "2026-11-27", "REN-2", 2000, "HT", "Le Diplomate Nord 41"),
+    rappel("c3", "2026-11-26", "BON-3", 300, "HT", "Fermé depuis"),
+    rappel("c4", "2026-11-24", "REN-4", 900, "HT", "Trop ancien"),
+    rappel("c5", "2026-12-02", "REN-5", 900, "HT", "Pas encore"),
+  ];
+  const ouvertes = [{ id: "REL-1" }, { id: "REN-2" }, { id: "REN-4" }, { id: "REN-5" }];
+  const oublis = oublisDuJour(rappels, ouvertes, "2026-12-01");
+  assert.deepEqual(oublis.map((r) => r.action), ["REL-1", "REN-2"]);
+});
+
+test("the worried scene keeps each amount with its own base, never a sum of HT and TTC", () => {
+  const oublis = [
+    versOubli(rappel("c1", "2026-11-30", "REL-1", 58437.77, "TTC", "Primeur Express Bis 92")),
+    versOubli(rappel("c2", "2026-11-27", "REN-2", 2000, "HT", "Le Diplomate Nord 41")),
+  ];
+  const scene = sceneOublis(oublis);
+  assert.equal(scene.length, 3);
+  assert.ok(scene.every((p) => p.humeur === "inquiet"));
+  assert.match(scene[0].texte, /deux oublis/);
+  assert.equal(scene[1].texte, "Tu as oublié : Primeur Express Bis 92.");
+  assert.equal(scene[1].choix?.[0].libelle, `Ouvrir Primeur Express Bis 92 · ${montantBase(58437.77, "TTC")}`);
+  assert.equal(scene[1].choix?.[0].href, "/action/REL-1");
+  assert.equal(scene[1].choix?.[1].suite, true);
+  assert.equal(scene[2].choix?.[0].libelle, `Ouvrir Le Diplomate Nord 41 · ${montantBase(2000, "HT")}`);
+  assert.equal(scene[2].choix?.[1].suite, false);
+  assert.equal(montantBase(58437.77, "TTC").replace(/\s/g, " "), "58 437,77 € TTC");
+  assert.equal(montantBase(2000, "HT").replace(/\s/g, " "), "2 000,00 € HT");
+  assert.ok(!scene.some((p) => /60 437/.test(p.texte.replace(/\s/g, " "))));
+  assert.deepEqual(sceneOublis([]), []);
+});
+
+test("after a Valider: the amount with its base and the customer, or no amount when none is proven", () => {
+  const [page] = sceneValide({ client: "Le Diplomate Nord 41", montant: 2000, base: "HT" });
+  assert.equal(page.humeur, "joie");
+  assert.equal(page.texte.replace(/\s/g, " "), "Et voilà, 2 000,00 € HT pour Le Diplomate Nord 41, inscrit au journal.");
+  assert.equal(sceneValide({ client: null, montant: 120, base: "HT" })[0].texte.replace(/\s/g, " "), "Et voilà, 120,00 € HT, inscrit au journal.");
+  const [sans] = sceneValide({ client: "Primeur Express Bis 92", montant: null, base: "HT" });
+  assert.equal(sans.texte, "Et voilà, validé pour Primeur Express Bis 92, inscrit au journal (aucun montant prouvé).");
 });
