@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
+import { clePoste, equipesDe, lienFile, lireParametres, paginer, TAILLE_PAGE } from "./file.ts";
 import type { Action, Equipe } from "./types.ts";
 
 const lire = <T>(f: string): T => JSON.parse(readFileSync(new URL(`../../data/out/recette/${f}`, import.meta.url), "utf8")) as T;
@@ -38,12 +38,12 @@ test("the count next to each post follows the site filter, like the list", () =>
     const p = paginer(actions, { onglet: "courantes", site: s, equipe: null, poste: null }, 1);
     for (const e of table) {
       const vue = paginer(actions, { onglet: "courantes", site: s, equipe: e.equipe, poste: e.poste }, 1);
-      assert.equal(p.parPoste[e.poste] ?? 0, vue.totaux.nb, `${e.poste} (${s})`);
+      assert.equal(p.parPoste[clePoste(e.equipe, e.poste)] ?? 0, vue.totaux.nb, `${e.equipe} · ${e.poste} (${s})`);
     }
   }
   // Lyon report entry has no Paris action: its count on Paris must be 0, not the all-sites figure.
   const paris = paginer(actions, { onglet: "courantes", site: "Paris", equipe: null, poste: null }, 1);
-  assert.equal(paris.parPoste["Assistante d'exploitation (saisie des rapports)"] ?? 0, 0);
+  for (const equipe of ["Cash", "Données"]) assert.equal(paris.parPoste[clePoste(equipe, "Assistante d'exploitation (saisie des rapports)")] ?? 0, 0);
 });
 
 test("team and post survive the URL, pagination included", () => {
@@ -59,4 +59,14 @@ test("a post alone finds its team; unknown or mismatched values fall back to eve
   assert.deepEqual([mixte.equipe, mixte.poste], [b.equipe, null]);
   const inconnu = lireParametres({ equipe: "Nope", poste: "Nope" }, equipes);
   assert.deepEqual([inconnu.equipe, inconnu.poste], [null, null]);
+});
+
+test("a post that serves two teams keeps one count per team", () => {
+  const partages = table.filter((e) => table.some((x) => x.poste === e.poste && x.equipe !== e.equipe));
+  assert.ok(partages.length > 0);
+  const p = paginer(actions, { onglet: "courantes", site: "tous", equipe: null, poste: null }, 1);
+  for (const e of partages) {
+    const vue = paginer(actions, { onglet: "courantes", site: "tous", equipe: e.equipe, poste: e.poste }, 1);
+    assert.equal(p.parPoste[clePoste(e.equipe, e.poste)] ?? 0, vue.totaux.nb, `${e.equipe} · ${e.poste}`);
+  }
 });

@@ -35,7 +35,7 @@ export interface PageFile extends Filtre {
   comptes: Record<Onglet, number>;
   /** All the actions of the team or post on this site, every tab included. */
   totaux: TotauxFile;
-  /** Actions per post on the selected site, every tab included: the picker counts. */
+  /** Actions per team and post (clePoste) on the selected site, every tab included: the picker counts. */
   parPoste: Record<string, number>;
   lignes: ActionLegere[];
   /** Ids of the exportable actions (bons) inside the filter, so the export only offers what is shown. */
@@ -45,6 +45,9 @@ export interface PageFile extends Filtre {
 /** Team and post picker, built from equipes.json. */
 /** Structure only: the counts shown next to each post come from paginer (PageFile.parPoste), on the same site filter as the list. */
 export type Equipes = { equipe: string; postes: { poste: string }[] }[];
+
+/** One post can serve two teams (the Lyon report entry does bons for Cash and data fixes for Données): counts are kept per pair. */
+export const clePoste = (equipe: string, poste: string) => `${equipe}|${poste}`;
 
 export function equipesDe(table: Equipe[]): Equipes {
   const out: Equipes = [];
@@ -112,7 +115,7 @@ export function paginer(actions: Action[], filtre: Filtre, page: number): PageFi
   const duSite = actions.filter((a) => site(filtre.site, a));
   const vues = duSite.filter((a) => pourDestinataire(a, filtre));
   const parPoste: Record<string, number> = {};
-  for (const a of duSite) parPoste[a.poste] = (parPoste[a.poste] ?? 0) + 1;
+  for (const a of duSite) parPoste[clePoste(a.equipe, a.poste)] = (parPoste[clePoste(a.equipe, a.poste)] ?? 0) + 1;
   const comptes = Object.fromEntries(ONGLETS.map((o) => [o, vues.filter((a) => dansOnglet(a, o)).length])) as Record<Onglet, number>;
   const tri = trierFile(vues.filter((a) => dansOnglet(a, filtre.onglet)));
   const pages = Math.max(1, Math.ceil(tri.length / TAILLE_PAGE));

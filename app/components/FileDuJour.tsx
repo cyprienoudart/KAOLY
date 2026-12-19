@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { dansFiltre, lienFile, ONGLETS, SITES, type Equipes, type Onglet, type PageFile } from "@/lib/file";
+import { clePoste, dansFiltre, lienFile, ONGLETS, SITES, type Equipes, type Onglet, type PageFile } from "@/lib/file";
 import { dateFr, euros, LIBELLE_TYPE, nombre } from "@/lib/format";
 import type { Action, ActionLegere, Constat, Evenement } from "@/lib/types";
 import { Gestes } from "./Gestes";
@@ -84,10 +84,10 @@ export function FileDuJour({ donnees, equipes, paiementApres180j }: { donnees: P
               <Link
                 key={p.poste}
                 href={lienFile({ onglet, site, equipe: g.equipe, poste: p.poste })}
-                aria-current={poste === p.poste ? "page" : undefined}
-                className={`${bouton(poste === p.poste)} text-xs`}
+                aria-current={equipe === g.equipe && poste === p.poste ? "page" : undefined}
+                className={`${bouton(equipe === g.equipe && poste === p.poste)} text-xs`}
               >
-                {p.poste} <span className="chiffre">{parPoste[p.poste] ?? 0}</span>
+                {p.poste} <span className="chiffre">{parPoste[clePoste(g.equipe, p.poste)] ?? 0}</span>
               </Link>
             ))}
           </div>
