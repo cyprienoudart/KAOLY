@@ -6,7 +6,7 @@
 |---|---|
 | **Team Name** | `KAOLY` |
 | **Builders (2)** | Cyprien Oudart — [@cyprienoudart](https://github.com/cyprienoudart) · Amar Idinarene — [@Amaridi](https://github.com/Amaridi) |
-| **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-ruby.vercel.app](https://kaoly-ruby.vercel.app)** |
+| **Live Frontend / App URL (1-Click Testable)** | **[https://kaoly-recette-rho.vercel.app](https://kaoly-recette-rho.vercel.app)** |
 | **Demo Link** | Video: *coming before 17:15* |
 | **AI Agent Orchestration Chart** | Section 5 below, [`pitch/orchestration.md`](pitch/orchestration.md) and [`agent.md`](agent.md) |
 
@@ -37,9 +37,9 @@
 
 ## 3. Test it in 60 Seconds
 
-1. Open **[Ce matin](https://kaoly-ruby.vercel.app)**: cash due vs probable sales, the 3 actions to sign first, the detected → validated → billed → collected funnel, the replay.
-2. Open **[File du jour](https://kaoly-ruby.vercel.app/file)** and filter by team, job or type (bon, relance, devis, renouvellement, garantie, contentieux); click any action: amount, source file and line, contract, draft. Try *Valider*, then see it in **[Journal](https://kaoly-ruby.vercel.app/journal)** and click *Vérifier l'intégrité*.
-3. Open **[Rejeu](https://kaoly-ruby.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-ruby.vercel.app/terrain)** on a phone: *Exemple* loads a real Lyon report and prices it without any LLM; live dictation needs a working LLM key (an explicit error is shown if it is unavailable, no bon is created).
+1. Open **[Ce matin](https://kaoly-recette-rho.vercel.app)**: cash due vs probable sales, the 3 actions to sign first, the detected → validated → billed → collected funnel, the replay.
+2. Open **[File du jour](https://kaoly-recette-rho.vercel.app/file)** and filter by team, job or type (bon, relance, devis, renouvellement, garantie, contentieux); click any action: amount, source file and line, contract, draft. Try *Valider*, then see it in **[Journal](https://kaoly-recette-rho.vercel.app/journal)** and click *Vérifier l'intégrité*.
+3. Open **[Rejeu](https://kaoly-recette-rho.vercel.app/rejeu)** (measured volumes, labelled estimates) and **[Terrain](https://kaoly-recette-rho.vercel.app/terrain)** on a phone: *Exemple* loads a real Lyon report and prices it without any LLM; live dictation needs a working LLM key (an explicit error is shown if it is unavailable, no bon is created).
 
 **Precomputed data, not hard-coded results:** the JSON files in `data/out/` are pre-processed indexes served by the app. They are regenerated from `data/raw/` by `python3 data/recette/build.py` (about 30 s on a laptop, Python stdlib only); the app footer shows the generation time and the source files (`meta.json`). Tests: `python3 -m pytest data` and `cd app && npm test`.
 
