@@ -33,6 +33,9 @@ function Titre({ actions }: { actions: Action[] }) {
           Ventes probables : {ventes.actions} devis et renouvellements, {euros(ventes.euros)} {ventes.base} attendus.
         </span>
       </h1>
+      <p className="mt-2 text-xs text-gris">
+        <span className="tampon text-vermillon">Estimation</span> ces deux montants sont attendus, pas encaissés : taux mesurés sur l’historique (voir Hypothèses).
+      </p>
       {suite.length > 0 && <p className="mt-2 max-w-4xl text-gris">{suite.join(" ")}</p>}
     </>
   );
