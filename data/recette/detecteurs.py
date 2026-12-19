@@ -1,4 +1,4 @@
-"""Detectors of the daily queue (R-BON, R-REL, R-CTX, R-REN, R-DEV, R-GAR) and the shared measures they rest on.
+"""Detectors of the daily queue (R-BON, R-REL, R-CTX, R-REN, R-DEV, R-GAR, R-DON) and the shared measures they rest on.
 
 Reference date: the exports stop on 2026-12-01 ("today" of the data).
 """
@@ -343,6 +343,35 @@ def acceptation_garanties(demandes):
     return (acc / (acc + ref) if acc + ref else 0.0), acc + ref
 
 
+# ---------------------------------------------------------------- data team (R-DON)
+
+def comptes_en_double(comptes, correspondance, renvois):
+    """R-DON-1: customer accounts the clean layer merged into another one (charge.correspondance_clients),
+    still open twice in the source CRMs: a human closes the duplicate. One item per duplicate account:
+    dict(double=account, garde=account kept, raison, renvois=export rows still citing the duplicate).
+    Sorted by renvois (decreasing), then id."""
+    par_id = {c["id"]: c for c in comptes}
+    out = [dict(double=par_id[i], garde=par_id[m["garde"]], raison=m["raison"], renvois=renvois.get(i, 0))
+           for i, m in correspondance.items()]
+    return sorted(out, key=lambda x: (-x["renvois"], x["double"]["id"]))
+
+
+def initiales_ambigues(visites):
+    """R-DON-2: Lyon slips whose technician initials fit several field people employed that day
+    (charge.Initiales.candidats), grouped by initials: a human tells who did the visit.
+    Returns [dict(initiales, candidats=sorted staff ids, visites=slips by date, most recent first)]."""
+    groupes = {}
+    for v in visites:
+        if v["site"] == "Lyon" and v["technicien"] is None and len(v["candidats"] or []) > 1:
+            g = groupes.setdefault(v["initiales"], dict(initiales=v["initiales"], candidats=set(), visites=[]))
+            g["candidats"].update(v["candidats"])
+            g["visites"].append(v)
+    for g in groupes.values():
+        g["candidats"] = sorted(g["candidats"])
+        g["visites"].sort(key=lambda v: (v["date"], v["id"]), reverse=True)
+    return sorted(groupes.values(), key=lambda g: (-len(g["visites"]), g["initiales"]))
+
+
 # ---------------------------------------------------------------- priority (one euro scale)
 
 def euros_attendus(action, r):
@@ -358,9 +387,12 @@ def euros_attendus(action, r):
     - devis to send: amount HT x (1 + VAT) x acceptance rate of quotes sent with the same delay since the
       request (a quote never sent is never accepted); devis to follow up: 0, no follow-up is recorded
       in the history so its gain cannot be measured;
-    - garantie: claim HT x acceptance rate of claims filed in time (a credit note: VAT-neutral, HT).
+    - garantie: claim HT x acceptance rate of claims filed in time (a credit note: VAT-neutral, HT);
+    - donnees: 0, a data fix brings no cash by itself.
     """
     t, m = action["type"], action["montant"]
+    if t == "donnees":
+        return 0.0
     if t == "bon":
         return m * (1 + r["tva"]) * r["paiement_bons"][action["site"]]
     if t == "renouvellement":
