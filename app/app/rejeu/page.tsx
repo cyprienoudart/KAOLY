@@ -24,7 +24,7 @@ export default async function PageRejeu() {
       <Rappels donnees={rappels} dateReference={meta.date_reference} actionsOuvertes={actionsOuvertes(rappels.rappels, actions)} />
       <section>
         <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Mois par mois</h2>
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Mois par mois, tableau défilable">
           <table className="chiffre mt-2 w-full border-collapse text-xs">
             <thead className="text-left uppercase text-gris">
               <tr className="border-b border-encre">

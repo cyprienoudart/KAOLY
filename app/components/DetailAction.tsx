@@ -55,7 +55,7 @@ export function DetailAction({ action: a }: { action: Action }) {
             <tbody>
               {a.calcul.map((l, i) => (
                 <tr key={i} className="border-b border-filet">
-                  <td className="py-1 pr-2">{l.libelle}<div className="chiffre text-xs text-gris md:hidden">{l.source}</div></td>
+                  <td className="py-1 pr-2 [overflow-wrap:anywhere]">{l.libelle}<div className="chiffre text-xs text-gris md:hidden">{l.source}</div></td>
                   <td className="chiffre py-1 pr-2 text-right">{nombre(l.quantite)}</td>
                   <td className="chiffre py-1 pr-2 text-right">{euros(l.prix_unitaire)}</td>
                   <td className="chiffre py-1 pr-2 text-right">{euros(l.total)}</td>
@@ -82,7 +82,7 @@ export function DetailAction({ action: a }: { action: Action }) {
         <ul className="mt-2 space-y-3">
           {a.preuves.map((p, i) => (
             <li key={i} className="border border-filet bg-white p-3">
-              <p className="chiffre text-xs">
+              <p className="chiffre text-xs [overflow-wrap:anywhere]">
                 <span className="font-semibold">{p.fichier}</span> · ligne {p.ligne} · {p.id}
               </p>
               <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
@@ -106,7 +106,7 @@ export function DetailAction({ action: a }: { action: Action }) {
       {TYPES_EXPORTABLES.has(a.type) && a.export && (
       <section>
         <h2 className="font-titre text-lg font-bold uppercase">Ligne d’export {a.export.format}</h2>
-        <div className="mt-2 overflow-x-auto">
+        <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={`Ligne d’export ${a.export.format}, défilable`}>
           <table className="chiffre border-collapse text-xs">
             <tbody>
               <tr>{a.export.colonnes.map((c) => <th key={c} className="border border-filet px-2 py-1 text-left font-semibold">{c}</th>)}</tr>
