@@ -3,11 +3,17 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import pseudo as P  # noqa: E402
 
 CHAMPS = {"type": str, "urgence": int, "equipement": str, "demande": str, "brouillon": str, "action_preparee": str}
 URGENCES = (1, 2, 3)
@@ -105,6 +111,7 @@ def _delai_quota(entetes, detail):
 
 
 def _poster(url, corps, entetes):
+    P.controler(P.detecteur(), json.dumps(corps, ensure_ascii=False))
     requete = urllib.request.Request(url, data=json.dumps(corps).encode("utf-8"),
                                      headers={"Content-Type": "application/json", "User-Agent": "kaoly-moteur/1", **entetes})
     for _ in range(TOURS_QUOTA):
@@ -142,6 +149,8 @@ def gemini(modele, systeme, texte, schema_sortie):
 
 
 def claude_cli(modele, systeme, texte, schema_sortie):
+    P.controler(P.detecteur(), systeme)
+    P.controler(P.detecteur(), texte)
     commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema_sortie),
                 "--output-format", "json", "--no-session-persistence", "--tools", "", "--strict-mcp-config"]
     with tempfile.TemporaryDirectory() as neutre:
@@ -213,7 +222,14 @@ def fournisseur():
     if not modele:
         raise ErreurFournisseur(f"MOTEUR_MODELE absente, obligatoire pour MOTEUR_LLM={nom}")
     source = dict(zip(SOURCE, (nom_fournisseur(nom), modele)))
-    return source, lambda systeme, texte, schema_sortie: appel(modele, systeme, texte, schema_sortie)
+    return source, sortie_unique(appel, modele)
+
+
+def sortie_unique(appel, modele):
+    def appeler(systeme, texte, schema_sortie):
+        table = P.Table(P.detecteur())
+        return table.reidentifier_json(appel(modele, table.masquer(systeme), table.masquer(texte), schema_sortie))
+    return appeler
 
 
 def extraire(playbook, evenement, appel):

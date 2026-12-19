@@ -14,6 +14,7 @@ import croissance as K  # noqa: E402
 import dossier as DO  # noqa: E402
 import evenements as E  # noqa: E402
 import llm as L  # noqa: E402
+import pseudo as P  # noqa: E402
 
 C = E.C
 _spec = importlib.util.spec_from_file_location("recette_build", ICI.parent / "recette" / "build.py")
@@ -145,6 +146,7 @@ def main():
     ecrire("playbook.json", publie)
     ecrire("rattrapage.json", rattrapage)
     ecrire("croissance.json", croissance, indent=None)
+    ecrire("repertoire.json", P.repertoire())
     v = rattrapage["volumes"]
     print(f"{v['evenements']} événements lus ; stock au {rattrapage['date_reference']} : "
           f"{len(rattrapage['evenements'])} sur {rattrapage['fenetre_jours']} jours")
