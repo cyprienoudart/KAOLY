@@ -188,7 +188,11 @@ def valeurs():
         "perte_sans_txt": pct(perte_sans), "perte_avec_txt": pct(perte_avec),
         "cumul_6m": euros(cumul_6m), "mois_plafond": mois_plafond,
         "papier_n": papier["titre"].split(":")[1].strip(), "app_n": app["titre"].split(":")[1].strip(),
-        "s1_net": euros(s1_total / (1 + tva) - fixe_6m - sum(variable_mois)),
+        # Client's net gain on the clause's own base: renewals and reminder gap are already incremental
+        # in tresorerie.json; bons count only for the share the replay shows would never have been invoiced.
+        "s1_attrib": euros((s1["renouvellements"] + s1["relances"] + s1["bons"] * part_bons) / (1 + tva)),
+        "s1_net": euros((s1["renouvellements"] + s1["relances"] + s1["bons"] * part_bons) / (1 + tva)
+                        - fixe_6m - sum(variable_mois)),
         # replay (rejeu.json)
         "rj_bons_n": entier(tot["bons_jamais_factures"]), "rj_bons_ht": euros(tot["bons_jamais_factures_ht"]),
         "rj_bons_e": euros(imp["bons facturés à temps"]["valeur_ht"]),

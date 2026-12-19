@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import type { Repertoire } from "./pseudo.ts";
-import type { Action, Brief, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rattrapage, Rejeu, Tresorerie } from "./types";
+import type { Action, Brief, ClientIndex, Equipe, Fuites, Grille, Meta, Playbook, Rappels, Rattrapage, Rejeu, Tresorerie } from "./types";
 
 // Repo layout: app/ (this Next project) next to data/out/ (the data contract).
 export const REPO_ROOT = path.join(process.cwd(), "..");
@@ -53,6 +53,7 @@ export const lireGrille = () => lire<Grille>(RECETTE, "grille.json");
 export const lireClients = () => lire<ClientIndex[]>(RECETTE, "clients.json");
 export const lireBrief = () => lire<Brief>(RECETTE, "brief.json");
 export const lireRejeu = () => lire<Rejeu>(RECETTE, "rejeu.json");
+export const lireRappels = () => lire<Rappels>(RECETTE, "rappels.json");
 export const lirePlaybook = () => lire<Playbook>(MOTEUR, "playbook.json");
 export const lireRattrapage = () => lire<Rattrapage>(MOTEUR, "rattrapage.json");
 export const lireRepertoire = () => lire<Repertoire>(MOTEUR, "repertoire.json");
