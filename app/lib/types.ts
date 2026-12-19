@@ -3,8 +3,8 @@ import type { Decision } from "./journal-chain";
 // Types of the data contract data/out/recette/*.json (written by data/recette/build.py).
 
 export type Site = "Paris" | "Lyon";
-export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie";
-export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer";
+export type ActionType = "bon" | "relance" | "renouvellement" | "contentieux" | "devis" | "garantie" | "donnees";
+export type Nature = "a_facturer" | "a_encaisser" | "a_renouveler" | "a_decider" | "a_vendre" | "a_reclamer" | "a_corriger";
 
 export interface Source {
   fichier: string;
@@ -56,8 +56,14 @@ export interface Action {
   calcul: LigneCalcul[];
   preuves: Preuve[];
   brouillon: { objet: string; corps: string };
-  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] };
+  /** Accounting export line; null for a data fix (R-DON), which moves no money. */
+  export: { format: "EBP" | "Sage"; colonnes: string[]; ligne: string[] } | null;
 }
+
+/** An action that carries an accounting export line (every type but « donnees »). */
+export type ActionExportable = Action & { export: NonNullable<Action["export"]> };
+
+export const aUnExport = (a: Action | undefined): a is ActionExportable => a?.export != null;
 
 export interface Equipe {
   equipe: string;
@@ -75,7 +81,7 @@ export interface Constat {
   id: string;
   titre: string;
   chiffre: number;
-  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours";
+  unite: "€ HT" | "€ TTC" | "visites" | "%" | "jours" | "comptes";
   definition: string;
   commande: string;
   exemples: string[];
@@ -225,4 +231,97 @@ export interface Rejeu {
     nature: "mesure";
   };
   impact: ImpactRejeu[];
+}
+
+// Types of the engine contract data/out/moteur/*.json (written by data/moteur/build.py and lot.py).
+
+export interface TypePlaybook {
+  id: string;
+  description: string;
+  mots_cles: string[];
+  poste: Record<Site, string>;
+  equipe: Record<Site, string>;
+  a_preparer: string;
+}
+
+export interface PostePlaybook {
+  poste: string;
+  service: string;
+  site: string;
+  effectif: number;
+}
+
+export interface Playbook {
+  version: string;
+  prompt_systeme: string;
+  types: TypePlaybook[];
+  postes: PostePlaybook[];
+}
+
+export interface SortieLlm {
+  type: string;
+  urgence: number;
+  equipement: string;
+  demande: string;
+  brouillon: string;
+  action_preparee: string;
+}
+
+export interface Verification {
+  ok: boolean;
+  rejets: string[];
+}
+
+export interface Dossier {
+  contrat: Record<string, unknown> | null;
+  interventions: Record<string, unknown>[];
+  facture: Record<string, unknown> | null;
+  devis: Record<string, unknown> | null;
+  fil: Record<string, unknown>[];
+}
+
+export interface EvenementMoteur {
+  id: string;
+  source: "mail" | "teams" | "appel";
+  date: string;
+  site: Site;
+  fil: string | null;
+  client_id: string | null;
+  client_nom: string | null;
+  texte: string;
+  ids_cites: string[];
+  /** null for a pasted mail: no rule ran on it. */
+  type_regle: string | null;
+  poste: string;
+  equipe: string;
+  dossier: Dossier;
+  /** EUR excl. VAT, computed by code from the dossier, never by the LLM; null when nothing proves an amount. */
+  euros_en_jeu: number | null;
+  euros_detail: { formule: string; sources: { fichier: string; ligne: number }[] } | null;
+  /** Source line of the message itself; null for a pasted mail. */
+  preuve: { fichier: string; ligne: number } | null;
+  /** The LLM output with who produced it (data/moteur/lot.py writes the same two fields). */
+  llm: (SortieLlm & { fournisseur: string; modele: string }) | null;
+  /** null until the batch or a live run has checked the draft: shown as "non vérifié". */
+  verification: Verification | null;
+  pre_calcule: boolean;
+}
+
+export interface TotalPoste {
+  poste: string;
+  site: Site;
+  nb: number;
+  nb_chiffres: number;
+  euros_en_jeu: number;
+}
+
+export interface Rattrapage {
+  genere_le: string;
+  date_reference: string;
+  commande: string;
+  fournisseur: string | null;
+  modele: string | null;
+  prompt_hash: string | null;
+  totaux: { par_poste: TotalPoste[]; par_type: { type_regle: string; nb: number; nb_chiffres: number; euros_en_jeu: number }[] };
+  evenements: EvenementMoteur[];
 }

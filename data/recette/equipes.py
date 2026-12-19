@@ -1,6 +1,6 @@
 import charge as C
 
-SALARIES = C.BRUT / "rh" / "salaries.csv"
+SALARIES = C.F["salaries"]
 
 EQUIPES = {
     "Cash": ("R-BON", "R-REL", "R-CTX", "R-TROP"),
@@ -16,7 +16,7 @@ POSTES = {
     "R-REN": "Gestionnaire contrats de maintenance",
     "R-DEV": "Assistante administration des ventes (devis)",
     "R-GAR": "Acheteuse pièces et garanties",
-    "R-DON": "Contrôleur de gestion",
+    "R-DON": {"Paris": "Contrôleur de gestion", "Lyon": "Assistante d'exploitation (saisie des rapports)"},
 }
 
 
@@ -38,22 +38,22 @@ def poste_de(fam, site):
     return p[site] if isinstance(p, dict) else p
 
 
-def postes_en_poste(salaries=SALARIES):
+def postes_en_poste():
     sites = {}
-    for _, r in C.lire_csv(salaries):
-        if not r["date_sortie"]:
-            sites.setdefault(r["poste"], set()).add(r["site"])
+    for s in C.salaries():
+        if s["sortie"] is None:
+            sites.setdefault(s["poste"], set()).add(s["agence"])
     return sites
 
 
-def table(salaries=SALARIES):
-    existants = postes_en_poste(salaries)
+def table():
+    existants = postes_en_poste()
     lignes = []
     for fam, p in POSTES.items():
         equipe = equipe_de(fam)
         for site, poste in (p.items() if isinstance(p, dict) else [(None, p)]):
             if poste not in existants:
-                raise ValueError(f"poste « {poste} » ({fam}) absent de {C.rel(salaries)}")
+                raise ValueError(f"poste « {poste} » ({fam}) absent de {C.rel(SALARIES)}")
             lignes.append(dict(regle=fam, site_action=site, equipe=equipe, poste=poste,
                                site=", ".join(sorted(existants[poste]))))
     sans_poste = [fam for regles in EQUIPES.values() for fam in regles if fam not in POSTES]
@@ -70,9 +70,9 @@ def router(actions):
     return actions
 
 
-def equipes_json(actions, salaries=SALARIES):
+def equipes_json(actions):
     out = {}
-    for l in table(salaries):
+    for l in table():
         out.setdefault((l["equipe"], l["poste"]), dict(
             equipe=l["equipe"], poste=l["poste"], site=l["site"], regles=[], nb_actions=0, montant=0.0,
             montant_base=None, euros_attendus=0.0, actions=[]))

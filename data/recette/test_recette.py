@@ -1,5 +1,6 @@
 """Tests of the Recette pipeline (pytest only, standard library otherwise)."""
 import csv
+import json
 import sys
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,6 +10,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import actions as A  # noqa: E402
+import brief as BR  # noqa: E402
 import build  # noqa: E402
 import charge as C  # noqa: E402
 import detecteurs as D  # noqa: E402
@@ -177,12 +179,12 @@ def test_bon_client_sous_contrat_par_visite_ou_jumeau(file):
     assert "BON-INT-IDF-2026-16611" not in acts
 
 
-def test_couverture_contrat_visite_et_jumeau_siret():
+def test_couverture_contrat_client_ou_visite():
     from chiffrage import Couverture
     ct = dict(id="CT-1", client="A", debut=date(2026, 1, 1), fin=None)
-    couv = Couverture([ct], {}, [dict(id="A", siret="123"), dict(id="B", siret="123"), dict(id="Z", siret="9")])
+    couv = Couverture([ct], {})
     d = date(2026, 6, 1)
-    assert couv.contrat_client("B", d) is ct                 # same SIRET as the contract holder
+    assert couv.contrat_client("A", d) is ct
     assert couv.contrat_client("Z", d) is None
     assert couv.contrat_client("Z", d, "CT-1") is ct         # contract written on the visit
 
@@ -310,3 +312,223 @@ def test_equipes_somme_les_actions(file):
         assert e["nb_actions"] == len(e["actions"])
         assert e["montant"] == pytest.approx(sum(acts[i]["montant"] for i in e["actions"]), abs=0.01)
         assert all(acts[i]["poste"] == e["poste"] for i in e["actions"])
+
+
+# ---------------------------------------------------------------- R-DON (data team)
+
+def _salarie(mat, ini, entree, sortie=None):
+    return dict(matricule=mat, initiales=ini, site="Lyon", service="Technique", entree=entree, sortie=sortie)
+
+
+def test_initiales_candidats_selon_presence():
+    ini = C.Initiales([_salarie("E1", "LMA", date(2020, 1, 1)), _salarie("E2", "LMA", date(2024, 6, 1)),
+                       _salarie("E3", "DDE", date(2020, 1, 1), date(2024, 1, 1))], {"Technique"})
+    assert ini.candidats("LMA", "Lyon", date(2025, 1, 1)) == ["E1", "E2"]
+    assert ini.matricule("LMA", "Lyon", date(2025, 1, 1)) is None
+    assert ini.matricule("LMA", "Lyon", date(2024, 1, 1)) == "E1"
+    assert ini.candidats("DDE", "Lyon", date(2025, 1, 1)) == []
+
+
+def test_initiales_ambigues_groupees():
+    def v(i, ini, cands, tech=None, site="Lyon"):
+        return dict(id=i, site=site, date=date(2025, 1, int(i[-1])), initiales=ini, candidats=cands, technicien=tech)
+    vis = [v("B1", "LMA", ["E1", "E2"]), v("B2", "LMA", ["E2", "E1"]), v("B3", "LMA", ["E1"], tech="E1"),
+           v("B4", "DDE", []), v("B5", "XYZ", None, site="Paris")]
+    g = D.initiales_ambigues(vis)
+    assert [(x["initiales"], x["candidats"], [y["id"] for y in x["visites"]]) for x in g] == [
+        ("LMA", ["E1", "E2"], ["B2", "B1"])]
+
+
+def test_rdon_une_action_par_compte_double_sans_montant(file):
+    X, acts, ctx = file
+    corr = C.correspondance_clients()
+    don = [a for a in acts.values() if a["regle"] == "R-DON-1"]
+    assert len(don) == len(corr) > 0
+    for a in don:
+        double = a["id"].removeprefix("DON-")
+        assert corr[double]["garde"] == a["client"]["id"]
+        assert [p["id"] for p in a["preuves"]] == [double, a["client"]["id"]]
+        assert all(p["fichier"].startswith("data/raw/data/crm/") for p in a["preuves"])
+        assert a["montant"] == 0 and a["euros_attendus"] == 0 and a["export"] is None and a["calcul"] == []
+        assert (a["equipe"], a["poste"]) == ("Données", "Contrôleur de gestion")
+
+
+def test_rdon_initiales_routees_vers_lyon(file):
+    X, acts, ctx = file
+    don = [a for a in acts.values() if a["regle"] == "R-DON-2"]
+    assert len(don) == len(ctx["ambigues"]) > 0
+    for a, g in zip(sorted(don, key=lambda a: a["id"]), sorted(ctx["ambigues"], key=lambda g: g["initiales"])):
+        assert a["id"] == f"DON-INITIALES-{g['initiales']}" and f"{len(g['visites'])} bons" in a["titre"]
+        assert [p["id"] for p in a["preuves"][:len(g["candidats"])]] == g["candidats"]
+        assert a["poste"] == "Assistante d'exploitation (saisie des rapports)" and a["site"] == "Lyon"
+        assert a["montant"] == 0 and a["export"] is None
+
+
+def test_fuites_compte_les_doublons(file):
+    X, _, ctx = file
+    import fuites as FU
+    c = {x["id"]: x for x in FU.fuites(X, ctx)["constats"]}
+    assert c["clients_en_double"]["chiffre"] == len(C.correspondance_clients())
+    assert c["clients_en_double"]["exemples"] and c["clients_en_double"]["commande"].endswith("clients_en_double")
+    assert c["bons_lyon_initiales_ambigues"]["chiffre"] == sum(len(g["visites"]) for g in ctx["ambigues"])
+
+
+# ---------------------------------------------------------------- rappels.json
+
+import rappels as RP  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def rappels(file):
+    X, _, ctx = file
+    return X, RP.rappels(X, ctx["taux"])
+
+
+def test_rappel_bon_a_j35_seulement_sans_facture():
+    cloture = 42
+    d = date(2025, 3, 3)
+    v = dict(site="Paris", id="INT-T", client="C", statut="terminee", attendu=200.0, date=d, contrat_client=None,
+             rapport="papier", connu_le=d)
+    X = dict(visites=[v], facts=[], cond=dict(cloture_jours=cloture))
+    j = d + timedelta(days=cloture - RP.PREAVIS_BON)
+    assert RP.bons_oublies(X, d, d + timedelta(days=60)) == [(j, v)]
+    assert RP.bons_oublies(X, j + timedelta(days=1), d + timedelta(days=60)) == []
+    facture = dict(site="Paris", numero="F1", ref="INT-T", client="C", nature="intervention",
+                   date=j - timedelta(days=1))
+    assert RP.bons_oublies(dict(X, facts=[facture]), d, d + timedelta(days=60)) == []
+    tard = dict(v, site="Lyon", connu_le=j + timedelta(days=1))        # slip typed after J+35: unknown that day
+    assert RP.bons_oublies(dict(X, visites=[tard]), d, d + timedelta(days=60)) == []
+
+
+def test_rappel_relance_a_j31_seulement_sans_relance():
+    ech = date(2025, 6, 1)
+    j = ech + timedelta(days=D.SEUIL_RELANCE + 1)
+    f = _facture(numero="A", date=date(2025, 5, 1), echeance=ech, ref=None)
+    X = dict(visites=[], facts=[f, _facture(numero="B", date=date(2025, 5, 1), echeance=ech, relances=1.0, ref=None),
+                                _facture(numero="C", date=date(2025, 5, 1), echeance=ech, reglement=j - timedelta(days=1), ref=None)])
+    assert RP.relances_oubliees(X, ech, ech + timedelta(days=90)) == [(j, f)]
+    assert RP.relances_oubliees(X, ech, j - timedelta(days=1)) == []
+
+
+def test_rappel_contrat_a_j30_seulement_sans_proposition():
+    c = dict(id="CT-IDF-9999", reconduction="expresse", debut=date(2024, 7, 1), fin=None)
+    t = date(2025, 6, 30)
+    j = t - timedelta(days=RP.PREAVIS_REN)
+    X = dict(ctrs=[c], mails=[])
+    assert RP.renouvellements_oublies(X, date(2025, 1, 1), date(2025, 12, 31)) == [(j, c, t)]
+    mail = dict(date=(t - timedelta(days=100)).isoformat() + "T09:00", objet="Proposition de renouvellement",
+                corps="Contrat CT-IDF-9999")
+    assert RP.renouvellements_oublies(dict(X, mails=[mail]), date(2025, 1, 1), date(2025, 12, 31)) == []
+
+
+def test_rappels_coherents_avec_rejeu(file, rappels):
+    X, out = rappels
+    fins = RJ.fins_de_mois()
+    assert [m["date_rejeu"] for m in out["mois"]] == [d.isoformat() for d in fins]
+    assert out["periode"] == dict(debut=RJ.DEBUT.isoformat(), fin=fins[-1].isoformat())
+    assert out["seuils"]["cloture_jours"] == X["cond"]["cloture_jours"]
+    assert out["seuils"]["bon_jours_apres_intervention"] == X["cond"]["cloture_jours"] - RP.PREAVIS_BON
+    rj = RJ.rejouer(X, fins)
+    contrats = {(c["id"], t) for m in rj for c, t in m["ren"]}
+    for r, c, t in RP.renouvellements_oublies(X, *RP.periode()):
+        if t > fins[0]:      # a contract without proposal at J-30 had none at its J-90 month end either
+            assert (c["id"], t) in contrats
+    assert len({x["id"] for x in out["rappels"]}) == len(out["rappels"])
+    bons = [x["action"] for x in out["rappels"] if x["type"] == "bon"]
+    assert len(set(bons)) == len(bons)       # a forgotten bon is reminded once, never again
+    file_jour = {}
+    for x in out["rappels"]:
+        assert x["mois"] == x["date"][:7] and x["equipe"] and x["poste"] and x["preuves"][0]["ligne"] > 1
+        if x["type"] == "bon":       # the very detector of the daily queue, run on the reminder's day
+            if x["date"] not in file_jour:
+                f_, _ = D.bons_a_facturer(X["visites"], X["facts"], X["cond"]["cloture_jours"],
+                                          date.fromisoformat(x["date"]))
+                file_jour[x["date"]] = {f"BON-{v['id']}" for v in f_}
+            assert x["action"] in file_jour[x["date"]]
+
+
+def test_rappels_bornes_par_mois(rappels):
+    _, out = rappels
+    par = {}
+    for x in out["rappels"]:
+        par.setdefault((x["mois"], x["type"]), []).append(x)
+    for m in out["mois"]:
+        for t, s in m["types"].items():
+            gardes = par.get((m["mois"], t), [])
+            assert len(gardes) == s["affiches"] == min(s["rappels"], RP.MAX_PAR_TYPE)
+    assert sum(t["rappels"] for t in out["totaux"].values()) > len(out["rappels"])
+
+
+def test_borner_garde_les_plus_gros():
+    xs = [dict(mois="2025-01", type="bon", euros_attendus=e, date="2025-01-0%d" % (i + 1), action=f"BON-{i}")
+          for i, e in enumerate([5, 50, 1, 30, 20, 40, 10])]
+    assert sorted(x["euros_attendus"] for x in RP.borner(xs, 3)) == [30, 40, 50]
+
+
+# ---------------------------------------------------------------- brief.json (CEO)
+
+@pytest.fixture(scope="module")
+def le_brief(file):
+    X, acts, ctx = file
+    liste = list(acts.values())
+    eq = EQ.equipes_json(liste)
+    return BR.brief(X, liste, eq, build.FU.fuites(X, ctx), build.COMMANDE), eq
+
+
+def _dec(id_, enjeu, n=1):
+    return dict(id=id_, enjeu_ht=enjeu, nb_actions=n)
+
+
+def test_decisions_triees_par_enjeu_et_limitees_a_3():
+    cands = [_dec("a", 10.0), _dec("b", 500.0), _dec("vide", 9999.0, n=0), _dec("c", 50.0), _dec("d", 500.0),
+             _dec("e", 1.0)]
+    assert [d["id"] for d in BR.trier_decisions(cands)] == ["b", "d", "c"]
+    assert BR.MAX_DECISIONS == 3 and len(BR.trier_decisions(cands, n=10)) == 5
+
+
+def test_seuil_devis_lu_dans_entretien_presidente():
+    s = BR.SEUIL_DEVIS_CEO
+    assert s["valeur"] == 20000 and s["base"] == "HT"
+    with open(C.RACINE / s["fichier"], encoding="utf-8") as f:
+        assert "signer les devis > 20 k€" in f.read().split("\n")[s["ligne"] - 1]
+
+
+def test_delai_proposition_et_mois_avant():
+    texte = open(C.F["conditions"], encoding="utf-8").read()
+    assert BR.delai_proposition_mois(texte) == 1
+    assert BR.mois_avant(date(2027, 3, 31), 1) == date(2027, 2, 28)
+    assert BR.mois_avant(date(2027, 1, 15), 1) == date(2026, 12, 15)
+
+
+def test_brief_decisions(le_brief, file):
+    _, acts, _ = file
+    b, _ = le_brief
+    dec = b["decisions"]
+    assert 0 < len(dec) <= BR.MAX_DECISIONS
+    assert [d["enjeu_ht"] for d in dec] == sorted((d["enjeu_ht"] for d in dec), reverse=True)
+    for d in dec:
+        assert d["montant"] == pytest.approx(sum(a["montant"] for a in d["actions"]), abs=0.01)
+        for a in d["actions"]:
+            src = acts[a["id"]]
+            assert a["montant"] == src["montant"] and a["montant_base"] == d["montant_base"] == src["montant_base"]
+            assert a["raison"] and a["source"]["ligne"] > 1
+            assert (C.RACINE / a["source"]["fichier"]).exists()
+    par_id = {d["id"]: d for d in dec}
+    ctx = max((a for a in acts.values() if a["type"] == "contentieux"), key=lambda a: a["montant"])
+    assert [a["id"] for a in par_id["plus_gros_contentieux"]["actions"]] == [ctx["id"]]
+    assert all(acts[a["id"]]["type"] == "devis" and a["montant"] > 20000 for a in par_id["devis_a_signer"]["actions"])
+    assert all(acts[a["id"]]["jours_restants"] < 31 for a in par_id["renouvellements_en_retard"]["actions"])
+
+
+def test_brief_equipes_reprend_equipes_json(le_brief):
+    b, eq = le_brief
+    for t in b["equipes"]:
+        lignes = [e for e in eq if e["equipe"] == t["equipe"]]
+        assert t["nb_actions"] == sum(e["nb_actions"] for e in lignes)
+        assert t["montant_ht"] == pytest.approx(sum(e["montant"] for e in lignes if e["montant_base"] == "HT"), abs=0.01)
+        assert t["montant_ttc"] == pytest.approx(sum(e["montant"] for e in lignes if e["montant_base"] == "TTC"), abs=0.01)
+
+
+def test_brief_regenere_par_build():
+    b = json.load(open(build.SORTIE / "brief.json", encoding="utf-8"))
+    assert b["commande"] == build.COMMANDE and len(b["decisions"]) <= BR.MAX_DECISIONS
