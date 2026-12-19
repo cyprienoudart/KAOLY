@@ -1,11 +1,8 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo";
-import "@fontsource/atkinson-hyperlegible/latin-400.css";
-import "@fontsource/atkinson-hyperlegible/latin-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource-variable/archivo/wdth.css";
 import Link from "next/link";
+import { Frimas } from "@/components/Frimas";
 import { BandeauJournal, RegistreProvider } from "@/components/Registre";
 import { DonneesAbsentes, lireMeta } from "@/lib/data";
 import { dateFr } from "@/lib/format";
@@ -57,28 +54,29 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="fr" className="h-full">
       <body className="flex min-h-full flex-col antialiased">
         <RegistreProvider>
-          <header className="border-b border-encre bg-papier">
-            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-              <Link href="/" className="font-titre text-xl font-extrabold uppercase tracking-tight">
+          <header className="border-b-2 border-encre bg-papier">
+            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-9 gap-y-2 px-4 py-4">
+              <Link href="/" className="font-titre text-[1.35rem] font-extrabold uppercase">
                 Recette
               </Link>
-              <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <Link href="/" className="hover:underline">Ce matin</Link>
-                <Link href="/bras-droit" className="hover:underline">Bras droit</Link>
-                <Link href="/file" className="hover:underline">File du jour</Link>
-                <Link href="/rattrapage" className="hover:underline">Rattrapage</Link>
-                <Link href="/regles" className="hover:underline">Règles</Link>
-                <Link href="/croissance" className="hover:underline">Croissance</Link>
-                <Link href="/terrain" className="hover:underline">Terrain</Link>
-                <Link href="/rejeu" className="hover:underline">Rejeu</Link>
-                <Link href="/journal" className="hover:underline">Journal</Link>
+              <nav className="flex flex-wrap gap-x-6 gap-y-1 font-semibold text-gris">
+                <Link href="/" className="hover:text-encre">Ce matin</Link>
+                <Link href="/bras-droit" className="hover:text-encre">Bras droit</Link>
+                <Link href="/file" className="hover:text-encre">File du jour</Link>
+                <Link href="/rattrapage" className="hover:text-encre">Rattrapage</Link>
+                <Link href="/regles" className="hover:text-encre">Règles</Link>
+                <Link href="/croissance" className="hover:text-encre">Croissance</Link>
+                <Link href="/terrain" className="hover:text-encre">Terrain</Link>
+                <Link href="/rejeu" className="hover:text-encre">Rejeu</Link>
+                <Link href="/journal" className="hover:text-encre">Journal</Link>
               </nav>
-              <span className="chiffre ml-auto text-xs text-gris">{arrete}</span>
+              <span className="ml-auto text-sm font-semibold text-gris">{arrete}</span>
             </div>
           </header>
           <BandeauJournal />
           <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6">{children}</main>
           {"meta" in donnees && <Provenance meta={donnees.meta} />}
+          <Frimas />
         </RegistreProvider>
       </body>
     </html>
