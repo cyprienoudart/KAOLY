@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import type { ActionLegere, Etat } from "@/lib/types";
+import type { Etat } from "@/lib/types";
 import { useRegistre } from "./Registre";
 
 export const LIBELLE_ETAT: Record<Etat, string> = {
@@ -36,7 +36,13 @@ const GESTES = {
   contentieux: { oui: "injonction", ouiLibelle: "Injonction de payer", non: "perte", nonLibelle: "Passer en perte" },
 } as const;
 
-export function Gestes({ action, compact = false }: { action: ActionLegere; compact?: boolean }) {
+export interface Decidable {
+  id: string;
+  type: string;
+  montant: number | null;
+}
+
+export function Gestes({ action, compact = false }: { action: Decidable; compact?: boolean }) {
   const { etats, noter, pret } = useRegistre();
   const etat = etats.get(action.id) ?? "detecte";
   const [ecart, setEcart] = useState(false);

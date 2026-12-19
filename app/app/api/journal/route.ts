@@ -1,7 +1,7 @@
 import { z } from "zod";
-import { indexActions } from "@/lib/data";
+import { DonneesAbsentes, indexActions, lireRattrapage } from "@/lib/data";
 import { ajouter, ConflitChaine, JOURNAL_NON_CONNECTE, lister, redisOuNull } from "@/lib/journal";
-import { ACTEUR_MAX, controler, TEXTE_MAX } from "@/lib/journal-regles";
+import { ACTEUR_MAX, controler, TEXTE_MAX, type ActionConnue } from "@/lib/journal-regles";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,17 @@ const demandeSchema = z.object({
   motif: z.string().max(TEXTE_MAX).optional(),
   payload: z.unknown().optional(),
 });
+
+// Catch-up events (data/out/moteur/rattrapage.json) are decided in the same journal, worth their euros_en_jeu.
+async function evenementsRattrapage(): Promise<Map<string, ActionConnue>> {
+  try {
+    const r = await lireRattrapage();
+    return new Map(r.evenements.map((e) => [e.id, { id: e.id, type: "evenement", montant: e.euros_en_jeu }]));
+  } catch (e) {
+    if (e instanceof DonneesAbsentes) return new Map();
+    throw e;
+  }
+}
 
 export async function GET() {
   const redis = redisOuNull();
@@ -32,9 +43,9 @@ export async function POST(req: Request) {
   }
   const parse = demandeSchema.safeParse(corps);
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
-  const index = await indexActions();
+  const [index, evenements] = await Promise.all([indexActions(), evenementsRattrapage()]);
   try {
-    const r = await ajouter(redis, (entrees) => controler(parse.data, (id) => index.get(id), entrees));
+    const r = await ajouter(redis, (entrees) => controler(parse.data, (id) => index.get(id) ?? evenements.get(id), entrees));
     if (!r.ok) return Response.json({ erreur: r.erreur }, { status: r.statut });
     return Response.json({ entree: r.entree }, { status: 201 });
   } catch (e) {
