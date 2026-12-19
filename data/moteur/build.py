@@ -7,7 +7,9 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI))
+sys.path.insert(0, str(ICI.parent / "cerveau"))
 
+import contexte as CX  # noqa: E402
 import croissance as K  # noqa: E402
 import dossier as DO  # noqa: E402
 import evenements as E  # noqa: E402
@@ -52,8 +54,10 @@ def playbook_publie(pb, salaries):
         entreprise=pb["entreprise"], effectif=len(salaries.actifs()), site_paris=pb["sites"]["Paris"],
         site_lyon=pb["sites"]["Lyon"], date_reference=E.REF.date().isoformat(), omis=", ".join(pb["postes_omis"]), organisation=organisation, types=types,
         sortie=json.dumps(dict.fromkeys(pb["sortie"], "…"), ensure_ascii=False))
+    cv = CX.Cerveau(pb["cerveau"])
+    tri = cv.systeme("tri", cv.budget, reserve=CX.tokens(prompt) + pb["cerveau"]["reserve_dossier_tokens"])
     return dict(
-        version=pb["version"], prompt_systeme=prompt, sortie=pb["sortie"],
+        version=pb["version"], prompt_systeme=tri["texte"] + "\n" + prompt, sources=tri["sources"], sortie=pb["sortie"],
         types=[dict(id=t["id"], description=t["description"], mots_cles=mots_cles(t), poste=postes[t["id"]],
                     equipe=equipes[t["id"]], a_preparer=t["a_preparer"]) for t in pb["types"]],
         postes=liste)

@@ -127,10 +127,9 @@
     }
   ],
   "prompt": [
-    "Tu es le moteur de tri de {entreprise}, {effectif} salariés.",
-    "Deux sites : Paris ({site_paris}) et Lyon ({site_lyon}).",
+    "## TÂCHE : tri des messages entrants",
     "Date de référence (aujourd'hui pour les données) : {date_reference}.",
-    "Ton rôle : lire un message entrant et dire de quoi il s'agit, qui doit le traiter et ce qu'il faut préparer. Tu ne décides rien, tu ne calcules aucun montant, tu n'inventes aucun identifiant : tu ne recopies que ceux écrits dans le message ou dans le dossier.",
+    "Tu lis un message entrant et tu dis de quoi il s'agit, qui doit le traiter et ce qu'il faut préparer.",
     "",
     "Organisation (service · poste · site (effectif)), {omis} omis :",
     "{organisation}",
@@ -138,13 +137,26 @@
     "Types d'événement :",
     "{types}",
     "",
-    "Règles :",
+    "Règles du tri :",
     "1. Le poste destinataire est un intitulé exact de la liste ; un message de sav-lyon@ ou une facture LY-F va au poste du site de Vénissieux quand il existe.",
     "2. urgence : 3 si froid ou production à l'arrêt, marchandise en danger ou client qui menace de partir ; 2 si gêne réelle ; 1 sinon.",
-    "3. Dans tous les champs (demande, action_preparee, brouillon…), n'écris aucun nombre, aucune date ni aucun identifiant absent du message ou du dossier : ne compte rien toi-même, n'écris pas la date du jour.",
-    "4. brouillon : réponse au client au ton de Brévane (« Bonjour, … Cdt, <prénom> - SAV Brévane »).",
-    "5. Réponds uniquement par un objet JSON :",
+    "3. demande, action_preparee et brouillon suivent tes règles ; n'écris pas la date du jour. brouillon : la réponse au client, au ton des EXEMPLES.",
+    "4. Réponds uniquement par un objet JSON :",
     "{sortie}"
   ],
+  "cerveau": {
+    "budget_tokens": 6000,
+    "reserve_dossier_tokens": 1500,
+    "taches": {
+      "tri": {"documents": ["procedure_depannage_2019", "conditions_contrats_2026"], "exemples": ["sav@brevane-fc.fr", "accuse"]},
+      "reponse_sav": {"documents": ["procedure_depannage_2019", "conditions_contrats_2026", "garanties_fabricants"], "exemples": ["sav@brevane-fc.fr", "accuse"]},
+      "reponse_devis": {"documents": ["grille_tarifaire_2026", "conditions_contrats_2026"], "exemples": ["devis@brevane-fc.fr", "proposition"]},
+      "proposition_contrat": {"documents": ["conditions_contrats_2026", "grille_tarifaire_2026", "memo_fluides_frigorigenes_2026"], "exemples": ["contrats@brevane-fc.fr", "renouvellement"]},
+      "renouvellement": {"documents": ["conditions_contrats_2026", "grille_tarifaire_2026"], "exemples": ["contrats@brevane-fc.fr", "renouvellement"]},
+      "relance": {"documents": ["conditions_contrats_2026", "note_daf_tresorerie_2026-10"], "exemples": ["compta@brevane-fc.fr", "relance"]},
+      "fiche_technicien": {"documents": ["procedure_depannage_2019", "kit_vehicule_2019", "garanties_fabricants", "memo_fluides_frigorigenes_2026", "deploiement_app_terrain_2025-10"], "exemples": null},
+      "synthese_direction": {"documents": ["procedure_sauvegarde_2026-10", "cr_codir_2026-11-19", "cr_codir_2026-09-17", "note_daf_tresorerie_2026-10", "comptes_simplifies_2024-2026", "organigramme"], "exemples": null, "entretiens": true}
+    }
+  },
   "sortie": ["type", "urgence", "equipement", "demande", "brouillon", "action_preparee"]
 }
