@@ -80,3 +80,9 @@ export function prendre(p: Prise, g: GestePrise): Prise {
 
 /** The toast stays while the pointer or the focus is on it, and closes by itself only when neither is. */
 export const retenu = (p: Prise) => p.survol || p.focus;
+
+/** Reminded actions still in today's queue (actions.json), the only ones with an action page to open. */
+export function actionsOuvertes(rappels: Pick<Rappel, "action">[], actions: { id: string }[]): string[] {
+  const ouvertes = new Set(actions.map((a) => a.id));
+  return [...new Set(rappels.map((r) => r.action))].filter((id) => ouvertes.has(id));
+}

@@ -2,6 +2,7 @@ import { Absent } from "@/components/Absent";
 import { BlocRejeu } from "@/components/BlocRejeu";
 import { Rappels } from "@/components/Rappels";
 import { lireActions, lireGrille, lireMeta, lireRappels, lireRejeu } from "@/lib/data";
+import { actionsOuvertes } from "@/lib/rappels";
 import type { Action, Grille, Meta, Rappels as DonneesRappels, Rejeu } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -17,12 +18,10 @@ export default async function PageRejeu() {
   } catch (e) {
     return <Absent erreur={e} />;
   }
-  const ouvertes = new Set(actions.map((a) => a.id));
-  const actionsOuvertes = [...new Set(rappels.rappels.map((r) => r.action))].filter((id) => ouvertes.has(id));
   return (
     <div className="space-y-6">
       <BlocRejeu rejeu={rejeu} complet clotureJours={grille.regles_contrat.cloture_jours} />
-      <Rappels donnees={rappels} dateReference={meta.date_reference} actionsOuvertes={actionsOuvertes} />
+      <Rappels donnees={rappels} dateReference={meta.date_reference} actionsOuvertes={actionsOuvertes(rappels.rappels, actions)} />
       <section>
         <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Mois par mois</h2>
         <div className="overflow-x-auto">

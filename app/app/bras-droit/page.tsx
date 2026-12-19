@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { BarreEtats } from "@/components/BarreEtats";
-import { lireActions, lireBrief } from "@/lib/data";
+import { Rappels } from "@/components/Rappels";
+import { lireActions, lireBrief, lireRappels } from "@/lib/data";
 import { contenuCarte, postesActifs } from "@/lib/bras-droit";
 import { lienFile } from "@/lib/file";
+import { actionsOuvertes } from "@/lib/rappels";
 import { euros, jourFr, nombre } from "@/lib/format";
 import { montantsRecuperables } from "@/lib/titre";
-import type { Action, Brief, DecisionBrief, EquipeBrief } from "@/lib/types";
+import type { Action, Brief, DecisionBrief, EquipeBrief, Rappels as DonneesRappels } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -121,8 +123,9 @@ function CarteEquipe({ e }: { e: EquipeBrief }) {
 export default async function BrasDroit() {
   let brief: Brief;
   let actions: Action[];
+  let rappels: DonneesRappels;
   try {
-    [brief, actions] = await Promise.all([lireBrief(), lireActions()]);
+    [brief, actions, rappels] = await Promise.all([lireBrief(), lireActions(), lireRappels()]);
   } catch (e) {
     return <Absent erreur={e} />;
   }
@@ -173,6 +176,8 @@ export default async function BrasDroit() {
           actions={montantsRecuperables(actions)}
         />
       </section>
+
+      <Rappels donnees={rappels} dateReference={brief.date_reference} actionsOuvertes={actionsOuvertes(rappels.rappels, actions)} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { cleRappel, debut, declenches, joursDuMois, lendemain, LIBRE, nouveaux, prendre, rappelsDuMois, retenu, type GestePrise } from "./rappels.ts";
+import { actionsOuvertes, cleRappel, debut, declenches, joursDuMois, lendemain, LIBRE, nouveaux, prendre, rappelsDuMois, retenu, type GestePrise } from "./rappels.ts";
 import type { Rappel } from "./types.ts";
 
 const rappel = (action: string, date: string, euros_attendus: number) =>
@@ -53,4 +53,8 @@ test("the toast is held while the pointer or the focus is on it, released only w
   assert.equal(retenu(suite("survol", "focus", "blur")), true, "focus leaves, pointer still over it");
   assert.equal(retenu(suite("focus", "survol", "sortie", "blur")), false);
   assert.equal(retenu(suite("focus", "survol", "vide")), false, "the last toast left");
+});
+
+test("only reminded actions still in today's queue get a link, each once", () => {
+  assert.deepEqual(actionsOuvertes([...tous, rappel("BON-A", "2025-02-10", 1)], [{ id: "BON-A" }, { id: "DEV-1" }]), ["BON-A"]);
 });
