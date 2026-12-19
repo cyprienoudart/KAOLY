@@ -3,7 +3,7 @@
  "date_reference": "2026-12-01",
  "commande": "python3 data/moteur/build.py",
  "modele": null,
- "prompt_hash": "066062fd94063ece",
+ "prompt_hash": "940db7cd2b664671",
  "fenetre_jours": 30,
  "volumes": {
   "evenements": 111686,
