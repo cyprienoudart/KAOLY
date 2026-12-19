@@ -179,12 +179,12 @@ def test_bon_client_sous_contrat_par_visite_ou_jumeau(file):
     assert "BON-INT-IDF-2026-16611" not in acts
 
 
-def test_couverture_contrat_visite_et_jumeau_siret():
+def test_couverture_contrat_client_ou_visite():
     from chiffrage import Couverture
     ct = dict(id="CT-1", client="A", debut=date(2026, 1, 1), fin=None)
-    couv = Couverture([ct], {}, [dict(id="A", siret="123"), dict(id="B", siret="123"), dict(id="Z", siret="9")])
+    couv = Couverture([ct], {})
     d = date(2026, 6, 1)
-    assert couv.contrat_client("B", d) is ct                 # same SIRET as the contract holder
+    assert couv.contrat_client("A", d) is ct
     assert couv.contrat_client("Z", d) is None
     assert couv.contrat_client("Z", d, "CT-1") is ct         # contract written on the visit
 

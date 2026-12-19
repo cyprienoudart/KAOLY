@@ -27,14 +27,14 @@ SORTIE = C.RACINE / "data" / "out" / "recette"
 COMMANDE = "python3 data/recette/build.py"
 
 
-def ecrire(nom, obj):
+def ecrire(nom, obj, dossier=SORTIE):
     """Write through a temporary file then rename (shared tree)."""
-    SORTIE.mkdir(parents=True, exist_ok=True)
-    fd, tmp = tempfile.mkstemp(dir=SORTIE, suffix=".tmp")
+    dossier.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=dossier, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump(obj, f, ensure_ascii=False, separators=(",", ":"), default=C.iso)
     os.chmod(tmp, 0o644)
-    os.replace(tmp, SORTIE / nom)
+    os.replace(tmp, dossier / nom)
 
 
 def charger():
@@ -47,7 +47,7 @@ def charger():
     gr = G.grille_tarifaire()
     cond = G.conditions_contrats()
     clients = C.clients()
-    couv = Couverture(ctrs, parc, clients)
+    couv = Couverture(ctrs, parc)
     visites = D.preparer_visites(C.interventions(), couv, gr, cond, pieces, cat)
     gdoc = G.garanties_fabricants()
     demandes = C.garanties()
@@ -134,6 +134,7 @@ def main():
     ecrire("rejeu.json", RJ.rejeu(X, ctx["taux"]))
     ecrire("grille.json", G.grille_json(X["cat"]))
     ecrire("clients.json", clients_json(X))
+    ecrire("qualite.json", C.qualite(), SORTIE.parent)
     ecrire("meta.json", dict(
         genere_le=datetime.now().isoformat(timespec="seconds"), date_reference=D.REF.isoformat(),
         commande=COMMANDE, export_note=export.A_VALIDER,
