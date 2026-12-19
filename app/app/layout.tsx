@@ -1,12 +1,11 @@
 import type React from "react";
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/archivo";
-import "@fontsource/atkinson-hyperlegible/latin-400.css";
-import "@fontsource/atkinson-hyperlegible/latin-700.css";
-import "@fontsource/ibm-plex-mono/latin-400.css";
-import "@fontsource/ibm-plex-mono/latin-600.css";
+import "@fontsource-variable/archivo/wdth.css";
 import Link from "next/link";
-import { BandeauJournal, RegistreProvider } from "@/components/Registre";
+import { Frimas } from "@/components/Frimas";
+import { BarreBas } from "@/components/BarreBas";
+import { NavPrincipale } from "@/components/MenuPlus";
+import { PastilleJournal, RegistreProvider } from "@/components/Registre";
 import { DonneesAbsentes, lireMeta } from "@/lib/data";
 import { dateFr } from "@/lib/format";
 import type { Meta } from "@/lib/types";
@@ -29,23 +28,15 @@ async function metaOuAbsence(): Promise<{ meta: Meta } | { absence: string }> {
   }
 }
 
-function Provenance({ meta }: { meta: Meta }) {
-  const [jour, heure] = meta.genere_le.split("T");
+/** Discreet footer: one link to where the figures come from (the full provenance lives on /preuves#sources). */
+function Provenance() {
   return (
-    <footer className="border-t border-encre/20 bg-papier text-xs text-gris">
-      <details className="mx-auto max-w-[1360px] px-4 py-3">
-        <summary className="cursor-pointer">
-          Figures computed on {dateFr(jour)} at {heure.slice(0, 5)} by <code className="chiffre">{meta.commande}</code>, from{" "}
-          {meta.sources.length} raw Brévane files, with no manual input. See the sources.
-        </summary>
-        <ul className="chiffre mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
-          {meta.sources.map((s) => (
-            <li key={s.fichier}>
-              {s.fichier} · {s.lignes.toLocaleString("en-GB")} rows
-            </li>
-          ))}
-        </ul>
-      </details>
+    <footer className="bg-papier text-sm text-gris">
+      <div className="mx-auto max-w-[1360px] px-4 py-4">
+        <Link href="/preuves#sources" className="underline decoration-filet underline-offset-4 hover:text-encre">
+          Where do these figures come from?
+        </Link>
+      </div>
     </footer>
   );
 }
@@ -57,29 +48,24 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en" className="h-full">
       <body className="flex min-h-full flex-col antialiased">
         <RegistreProvider>
-          <header className="border-b border-encre bg-papier">
-            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-              <Link href="/" className="font-titre text-xl font-extrabold uppercase tracking-tight">
+          <header className="border-b-2 border-encre bg-papier">
+            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center gap-x-9 gap-y-2 px-4 py-4">
+              <Link href="/" className="font-titre text-[1.35rem] font-extrabold uppercase">
                 Weaver
               </Link>
-              <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                <Link href="/" className="hover:underline">This morning</Link>
-                <Link href="/bras-droit" className="hover:underline">Right hand</Link>
-                <Link href="/file" className="hover:underline">Daily queue</Link>
-                <Link href="/rattrapage" className="hover:underline">Catch-up</Link>
-                <Link href="/regles" className="hover:underline">Rules</Link>
-                <Link href="/croissance" className="hover:underline">Growth</Link>
-                <Link href="/documents" className="hover:underline">Documents</Link>
-                <Link href="/terrain" className="hover:underline">Field</Link>
-                <Link href="/rejeu" className="hover:underline">Replay</Link>
-                <Link href="/journal" className="hover:underline">Journal</Link>
-              </nav>
-              <span className="chiffre ml-auto text-xs text-gris">{arrete}</span>
+              <NavPrincipale />
+              <span className="ml-auto flex items-center gap-3">
+                <PastilleJournal />
+                <span className="hidden text-sm font-semibold text-gris sm:inline">{arrete}</span>
+              </span>
             </div>
           </header>
-          <BandeauJournal />
           <main className="mx-auto w-full max-w-[1360px] flex-1 px-4 py-6">{children}</main>
-          {"meta" in donnees && <Provenance meta={donnees.meta} />}
+          <div className="pb-20 md:pb-0">
+            <Provenance />
+          </div>
+          <BarreBas />
+          <Frimas />
         </RegistreProvider>
       </body>
     </html>

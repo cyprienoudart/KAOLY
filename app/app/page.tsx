@@ -1,237 +1,182 @@
+import type React from "react";
 import Link from "next/link";
 import { Absent } from "@/components/Absent";
 import { EtapeSuivante } from "@/components/EtapeSuivante";
-import { BarreEtats } from "@/components/BarreEtats";
-import { Courbe } from "@/components/Courbe";
-import { Gestes } from "@/components/Gestes";
-import { BlocRejeu } from "@/components/BlocRejeu";
-import { BriefingVocal } from "@/components/BriefingVocal";
-import { lireActions, lireFuites, lireGrille, lireMeta, lireRejeu, lireTresorerie } from "@/lib/data";
+import { Estime } from "@/components/Estime";
+import { lireActions, lireEquipes, lireMeta } from "@/lib/data";
 import { aRecuperer } from "@/lib/file";
-import { BASE, euros, jourFr, LIBELLE_TYPE, nombre } from "@/lib/format";
-import { construireTitre, montantsRecuperables } from "@/lib/titre";
+import { BASE, eurosRonds, jourFr, nombre } from "@/lib/format";
+import { construireTitre } from "@/lib/titre";
 import { trierFile } from "@/lib/tri";
-import { alleger, type Action, type Constat, type Verdict, type Fuites, type Grille, type Meta, type Rejeu, type Tresorerie } from "@/lib/types";
+import { type Action, type Equipe, type Meta } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-function Titre({ actions }: { actions: Action[] }) {
-  const { du, ventes, garanties, contentieux } = construireTitre(actions);
-  const urgents = actions.filter((a) => a.nature !== "a_decider" && a.jours_restants !== null && a.jours_restants <= 7).length;
-  const suite: string[] = [];
-  if (garanties.actions > 0) suite.push(`${garanties.actions} manufacturer warranties to claim (${euros(garanties.euros)} ${BASE[garanties.base]}, credit notes carry no VAT).`);
-  if (urgents > 0) suite.push(`${urgents} action${urgents > 1 ? "s expire" : " expires"} within 7 days.`);
-  if (contentieux.actions > 0) {
-    suite.push(`${contentieux.actions} debts over 180 days old (${euros(contentieux.euros)} ${BASE[contentieux.base]}) to settle: court order or write-off, no payment expected.`);
-  }
+/** HT and TTC are never added together: one amount per base, joined. */
+function totalParBase(actions: Action[]): React.ReactNode {
+  const par = { HT: 0, TTC: 0 };
+  for (const a of actions) par[a.montant_base] += a.montant;
+  const parts = (["HT", "TTC"] as const).filter((b) => par[b] > 0);
+  if (parts.length === 0) return eurosRonds(0);
+  return parts.map((b, i) => (
+    <span key={b} className="whitespace-nowrap">
+      {i > 0 && " + "}
+      {eurosRonds(par[b])} <Base>{BASE[b]}</Base>
+    </span>
+  ));
+}
+
+const Base = ({ children }: { children: React.ReactNode }) => (
+  <i className="font-texte text-base font-semibold not-italic text-gris" style={{ fontStretch: "100%" }}>{children}</i>
+);
+
+const ESTIME = "Expected amount, not collected: rates measured on the history (details in Proofs).";
+
+// Up to ten, a count reads better in words and never leaves a lone digit at the end of a title line.
+const LETTRES = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+function enLettres(n: number): string {
+  return LETTRES[n] ?? nombre(n);
+}
+
+/** The CEO's opening, as decided in the v7 mock-up: a greeting, one sentence, four figures. */
+function Ouverture({ date, top, lot, actions }: { date: string; top: Action[]; lot: Action[]; actions: Action[] }) {
+  const { du, ventes } = construireTitre(actions);
+  const signatures = top.length + (lot.length > 0 ? 1 : 0);
+  const releve: { libelle: string; valeur: React.ReactNode; signal?: boolean; vert?: boolean; estime?: string }[] = [
+    { libelle: "To sign", valeur: nombre(signatures), signal: true },
+    { libelle: "At stake this morning", valeur: totalParBase([...top, ...lot]) },
+    { libelle: "Recoverable money owed", valeur: <>{eurosRonds(du.euros)} <Base>{BASE[du.base]}</Base></>, vert: true, estime: ESTIME },
+    { libelle: "Likely sales", valeur: <>{eurosRonds(ventes.euros)} <Base>{BASE[ventes.base]}</Base></>, estime: ESTIME },
+  ];
   return (
-    <>
-      <h1 className="font-titre mt-1 max-w-4xl text-3xl font-extrabold leading-tight sm:text-4xl">
-        <span className="block">
-          Money owed: {du.actions} jobs and reminders that bring in {euros(du.euros)} {BASE[du.base]} more than doing nothing.
-        </span>
-        <span className="mt-1 block text-2xl sm:text-3xl">
-          Likely sales: {ventes.actions} quotes and renewals, {euros(ventes.euros)} {BASE[ventes.base]} expected.
-        </span>
+    <section>
+      <p className="font-semibold text-gris">{date}</p>
+      <h1 className="font-titre mt-3 max-w-[15ch] text-[2.1rem] font-extrabold leading-[1.04] sm:text-[3.9rem]">
+        Good morning Marion. {signatures > 1 ? `${enLettres(signatures)} signatures` : "One signature"} this morning.
       </h1>
-      <p className="mt-2 text-xs text-gris">
-        <span className="tampon text-vermillon">Estimate</span> both amounts are expected, not collected: rates measured on the history (see Assumptions).
+      <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-gris sm:text-xl">
+        Everything is drafted. The rest is shared out between your teams, a little each day.
       </p>
-      {suite.length > 0 && <p className="mt-2 max-w-4xl text-gris">{suite.join(" ")}</p>}
-    </>
+      <dl className="mt-10 grid grid-cols-2 gap-y-5 border-t-2 border-encre lg:grid-cols-4">
+        {releve.map((c, i) => (
+          <div key={c.libelle} className={`pt-4 pr-4 ${i % 2 === 0 ? "border-r border-filet" : ""} lg:border-r lg:last:border-r-0 lg:mr-5`}>
+            <dt className="flex items-center gap-2 text-[0.9rem] font-semibold text-gris">
+              {c.signal && <span className="inline-block size-2.5 rounded-full bg-[#f2a900]" />}
+              {c.libelle}
+              {c.estime && <Estime explication={c.estime} />}
+            </dt>
+            <dd className={`font-titre mt-1 text-[1.7rem] font-extrabold sm:text-[2.3rem] ${c.vert ? "text-billet" : ""}`}>{c.valeur}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4">
+        <Link href="/preuves" className="font-semibold text-froid underline decoration-filet underline-offset-4 hover:text-encre">
+          How do we know? →
+        </Link>
+      </p>
+    </section>
   );
 }
 
-function valeurConstat(c: Constat): string {
-  if (c.unite === "€ HT" || c.unite === "€ TTC") return `${euros(c.chiffre)} ${c.unite.slice(2)}`;
-  if (c.unite === "%") return `${nombre(c.chiffre)} %`;
-  return `${nombre(c.chiffre)} ${c.unite}`;
+/** « Pour vous » : the few decisions, one line each, each opening its draft to review before anything leaves. */
+function PourVous({ top, lot }: { top: Action[]; lot: Action[] }) {
+  const ligne = "grid grid-cols-[12px_1fr_auto] items-center gap-4 border-b border-filet py-5 sm:grid-cols-[12px_1fr_auto_auto] sm:gap-6";
+  const bouton = "inline-flex h-12 min-w-[9rem] items-center justify-center rounded-xl bg-encre px-5 font-bold text-white hover:bg-[#1e4357]";
+  const temoin = <span className="size-3 rounded-full bg-[#f2a900] shadow-[0_0_0_5px_rgba(242,169,0,.18)]" />;
+  return (
+    <section>
+      <h2 className="font-titre text-[1.65rem] font-extrabold">For you</h2>
+      <p className="mt-1 text-gris">Nothing goes out without your approval. Every send is reviewed first.</p>
+      <ol className="mt-4 border-t-2 border-encre">
+        {top.map((a) => (
+          <li key={a.id} className={ligne}>
+            {temoin}
+            <div className="min-w-0">
+              <b className="block text-[1.2rem]">{a.client.nom}</b>
+              <span className="block text-gris">{a.titre}</span>
+            </div>
+            <span className="font-titre hidden text-[1.75rem] font-extrabold sm:block">
+              {eurosRonds(a.montant)} <i className="text-base font-semibold not-italic text-gris">{BASE[a.montant_base]}</i>
+            </span>
+            <Link href={`/action/${encodeURIComponent(a.id)}`} className={bouton}>Review</Link>
+          </li>
+        ))}
+        {lot.length > 0 && (
+          <li className={ligne}>
+            {temoin}
+            <div className="min-w-0">
+              <b className="block text-[1.2rem]">{nombre(lot.length)} actions expiring within 7 days</b>
+              <span className="block text-gris">Batch already drafted: remove what is wrong, approve the rest</span>
+            </div>
+            <span className="font-titre hidden text-[1.75rem] font-extrabold sm:block">{totalParBase(lot)}</span>
+            <Link href="/file" className={bouton}>Browse</Link>
+          </li>
+        )}
+      </ol>
+    </section>
+  );
 }
 
-const VERDICT: Record<Verdict, { couleur: string; libelle: string }> = {
-  vrai: { couleur: "text-billet", libelle: "true" },
-  faux: { couleur: "text-vermillon", libelle: "false" },
-  "à moitié": { couleur: "text-froid", libelle: "half true" },
-};
+/** The stock split by team: nobody gets everything at once. */
+function Equipes({ equipes }: { equipes: Equipe[] }) {
+  const parEquipe = new Map<string, { postes: Set<string>; actions: number; euros: number }>();
+  for (const e of equipes) {
+    const g = parEquipe.get(e.equipe) ?? { postes: new Set<string>(), actions: 0, euros: 0 };
+    g.postes.add(e.poste);
+    g.actions += e.nb_actions;
+    g.euros += e.euros_attendus;
+    parEquipe.set(e.equipe, g);
+  }
+  const total = [...parEquipe.values()].reduce((t, g) => t + g.actions, 0) || 1;
+  return (
+    <section>
+      <h2 className="font-titre text-[1.65rem] font-extrabold">Your teams</h2>
+      <p className="mt-1 text-gris">The rest of the stock is split by team. Nobody gets everything at once.</p>
+      <div className="mt-5 grid gap-5 md:grid-cols-3">
+        {[...parEquipe.entries()].map(([nom, g]) => (
+          <div key={nom} className="rounded-2xl border border-filet bg-white p-5">
+            <h3 className="font-titre text-xl font-extrabold">{nom}</h3>
+            <p className="mt-1 mb-4 text-[0.9rem] leading-snug text-gris">{[...g.postes].join(", ")}</p>
+            <div className="h-2.5 overflow-hidden rounded bg-[#dde9ef]">
+              <i className="block h-full rounded bg-encre" style={{ width: `${Math.max(3, (g.actions / total) * 100)}%` }} />
+            </div>
+            <div className="mt-3 flex items-baseline justify-between text-[0.9rem] text-gris">
+              <span><b className="font-titre text-2xl font-extrabold text-encre">{nombre(g.actions)}</b> actions</span>
+              <span>{eurosRonds(g.euros)} expected</span>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default async function Accueil() {
   let actions: Action[];
   let meta: Meta;
-  let grille: Grille;
-  let fuites: Fuites | null = null;
-  let tresorerie: Tresorerie | null = null;
-  let erreurFuites: unknown = null;
-  let erreurTreso: unknown = null;
-  let rejeu: Rejeu | null = null;
-  let erreurRejeu: unknown = null;
+  let equipes: Equipe[] | null = null;
+  let erreurEquipes: unknown = null;
   try {
-    [actions, meta, grille] = await Promise.all([lireActions(), lireMeta(), lireGrille()]);
+    [actions, meta] = await Promise.all([lireActions(), lireMeta()]);
   } catch (e) {
     return <Absent erreur={e} />;
   }
   try {
-    fuites = await lireFuites();
+    equipes = await lireEquipes();
   } catch (e) {
-    erreurFuites = e;
-  }
-  try {
-    tresorerie = await lireTresorerie();
-  } catch (e) {
-    erreurTreso = e;
-  }
-  try {
-    rejeu = await lireRejeu();
-  } catch (e) {
-    erreurRejeu = e;
+    erreurEquipes = e;
   }
   const recuperation = aRecuperer(actions);
-  const top = trierFile(recuperation).slice(0, 3);
+  const triees = trierFile(recuperation);
+  const top = triees.slice(0, 3);
+  const lot = triees.slice(3).filter((a) => a.jours_restants !== null && a.jours_restants <= 7);
 
   return (
-    <div className="space-y-8">
-      <section>
-        <p className="text-sm uppercase tracking-wide text-gris">{jourFr(meta.date_reference)}, 8 am · Marion, CEO · data as of that date</p>
-        <Titre actions={actions} />
-      </section>
-
-      <BriefingVocal />
-
-      <BarreEtats
-        actions={montantsRecuperables(actions)}
-      />
-
-      <section>
-        <div className="flex items-baseline justify-between border-b border-encre pb-1">
-          <h2 className="font-titre text-lg font-bold uppercase">The 3 to sign first</h2>
-          <Link href="/file" className="text-sm font-bold text-froid underline">
-            Open the daily queue ({recuperation.length}) →
-          </Link>
-        </div>
-        <ol className="divide-y divide-filet">
-          {top.map((a) => (
-            <li key={a.id} className="grid grid-cols-1 gap-2 py-3 md:grid-cols-[1fr_auto_auto] md:items-center md:gap-6">
-              <div>
-                <div className="flex flex-wrap items-baseline gap-2">
-                  <span className="text-xs uppercase text-gris">{LIBELLE_TYPE[a.type]} · {a.site}</span>
-                  {a.jours_restants !== null && (
-                    <span className={`chiffre text-xs ${a.jours_restants <= 7 ? "font-bold text-vermillon" : "text-gris"}`}>
-                      D-{a.jours_restants}
-                    </span>
-                  )}
-                </div>
-                <Link href={`/action/${encodeURIComponent(a.id)}`} className="font-bold hover:underline">
-                  {a.titre}
-                </Link>
-                <p className="text-sm text-gris">{a.raison}</p>
-              </div>
-              <div className="chiffre text-lg font-semibold md:text-right">
-                {euros(a.montant)} <span className="text-xs">{BASE[a.montant_base]}</span>
-              </div>
-              <Gestes action={alleger(a)} />
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <section>
-          <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">What your data proves</h2>
-          {fuites ? (
-            <>
-              <p className="mt-1 text-xs text-gris">{fuites.avertissement ?? "Measured history, not actionable."}</p>
-              <Lecons constats={fuites.constats} />
-              <ul className="divide-y divide-filet">
-                {fuites.constats.map((c) => (
-                  <li key={c.id} className="py-2">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <span className="font-bold">{c.titre}</span>
-                      <span className="chiffre whitespace-nowrap font-semibold">{valeurConstat(c)}</span>
-                    </div>
-                    <p className="text-sm text-gris">{c.definition}</p>
-                    <details className="text-xs">
-                      <summary className="cursor-pointer text-froid">Reproduce this figure</summary>
-                      <code className="chiffre block break-all bg-white p-2">{c.commande}</code>
-                      {c.exemples.length > 0 && <p className="chiffre mt-1">Examples: {c.exemples.join(", ")}</p>}
-                    </details>
-                  </li>
-                ))}
-              </ul>
-              <h3 className="font-titre mt-4 text-sm font-bold uppercase">What we were told, checked</h3>
-              <ul className="divide-y divide-filet">
-                {fuites.entretiens.map((e, i) => (
-                  <li key={i} className="grid grid-cols-[auto_1fr] gap-3 py-2 text-sm">
-                    <span className={`tampon ${VERDICT[e.verdict].couleur}`}>{VERDICT[e.verdict].libelle}</span>
-                    <div>
-                      <p>
-                        <span className="font-bold">{e.qui}</span>: “{e.affirmation}”
-                      </p>
-                      <p className="text-xs text-gris">{e.preuve}</p>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <Absent erreur={erreurFuites} />
-          )}
-        </section>
-
-        <section>
-          <div className="flex items-baseline justify-between border-b border-encre pb-1">
-            <h2 className="font-titre text-lg font-bold uppercase">Expected collections from the queue</h2>
-            <span className="tampon text-vermillon">Estimate</span>
-          </div>
-          {tresorerie ? (
-            <>
-              <Courbe tresorerie={tresorerie} />
-              <h3 className="font-titre mt-3 text-sm font-bold uppercase">Assumptions</h3>
-              <ul className="text-sm">
-                {tresorerie.hypotheses.map((h, i) => (
-                  <li key={i} className="border-b border-filet py-1">
-                    <span className="font-bold">{h.levier}</span>:{" "}
-                    <span className="chiffre">{nombre(h.taux * 100)} %</span> — {h.justification}
-                  </li>
-                ))}
-              </ul>
-            </>
-          ) : (
-            <Absent erreur={erreurTreso} />
-          )}
-        </section>
-      </div>
-      {rejeu ? <BlocRejeu rejeu={rejeu} complet={false} clotureJours={grille.regles_contrat.cloture_jours} /> : <Absent erreur={erreurRejeu} />}
+    <div className="space-y-16 pb-10">
+      <Ouverture date={jourFr(meta.date_reference)} top={top} lot={lot} actions={actions} />
+      <PourVous top={top} lot={lot} />
+      {equipes ? <Equipes equipes={equipes} /> : <Absent erreur={erreurEquipes} />}
       <EtapeSuivante depuis="/" />
     </div>
-  );
-}
-
-// The two lessons the history teaches, read from the measured constats (no figure typed here).
-const PAIRES: { a: string; b: string; texte: (a: string, b: string) => string }[] = [
-  {
-    a: "paiement_30j_relancees",
-    b: "paiement_30j_non_relancees",
-    texte: (a, b) => `Chasing alone changes nothing: ${a} of chased invoices paid within 6 months, against ${b} without a reminder.`,
-  },
-  {
-    a: "contrats_perdus_sans_proposition",
-    b: "contrats_perdus_avec_proposition",
-    texte: (a, b) => `A contract with no renewal offer is lost ${a} of the time, against ${b} with an offer.`,
-  },
-];
-
-function Lecons({ constats }: { constats: Constat[] }) {
-  const par = new Map(constats.map((c) => [c.id, c]));
-  const lecons = PAIRES.flatMap((p) => {
-    const a = par.get(p.a);
-    const b = par.get(p.b);
-    return a && b ? [{ cle: p.a, texte: p.texte(valeurConstat(a), valeurConstat(b)) }] : [];
-  });
-  if (lecons.length === 0) return null;
-  return (
-    <ul className="mt-2 space-y-2">
-      {lecons.map((l) => (
-        <li key={l.cle} className="border-l-4 border-vermillon bg-white px-3 py-2 font-bold">{l.texte}</li>
-      ))}
-    </ul>
   );
 }

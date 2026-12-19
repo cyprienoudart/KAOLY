@@ -3,120 +3,136 @@
 import { TYPES_EXPORTABLES } from "@/lib/journal-regles";
 import Link from "next/link";
 import type { Action } from "@/lib/types";
-import { BASE, dateFr, euros, LIBELLE_NATURE, LIBELLE_TYPE, nombre } from "@/lib/format";
+import { libelleChamp } from "@/lib/file";
+import { dateFr, euros, LIBELLE_NATURE, LIBELLE_TYPE, nombre } from "@/lib/format";
 import { Brouillon } from "./FileDuJour";
 import { Gestes } from "./Gestes";
 import { useRegistre } from "./Registre";
+import { Repli } from "./Repli";
 
-// "Why this amount?" — every euro traced to its computation and its source lines.
+// The decision first: who, how much, the draft that would leave, then Valider / Écarter.
+// "Pourquoi ce montant ?" and the proofs stay one click away, folded.
 export function DetailAction({ action: a }: { action: Action }) {
   const totalCalcul = a.calcul.reduce((s, l) => s + l.total, 0);
   const ecartCalcul = a.calcul.length > 0 && Math.abs(totalCalcul - a.montant) > 0.005;
   return (
-    <article className="space-y-6">
-      <Link href="/file" className="text-sm text-froid underline">← Daily queue</Link>
-      <header className="grid gap-4 border-b border-encre pb-4 md:grid-cols-[1fr_auto]">
-        <div>
-          <p className="chiffre text-xs text-gris">{a.id} · rule {a.regle}</p>
-          <h1 className="font-titre text-2xl font-extrabold sm:text-3xl">{a.titre}</h1>
-          <p className="mt-1">{a.raison}</p>
-          <p className="mt-1 text-sm text-gris">
-            {LIBELLE_TYPE[a.type]} · {a.site} · {a.client.nom} <span className="chiffre">({a.client.id})</span>
-            {a.date_limite && (
-              <>
-                {" "}· due <span className="chiffre">{dateFr(a.date_limite)}</span>
-                {a.jours_restants !== null && <span className={`chiffre ${a.jours_restants <= 7 ? "font-bold text-vermillon" : ""}`}> (D-{a.jours_restants})</span>}
-              </>
-            )}
-          </p>
+    <article className="mx-auto max-w-3xl space-y-6 pb-28 md:pb-0">
+      <Link href="/file" className="inline-flex min-h-11 items-center text-sm text-froid underline md:min-h-0">← Daily queue</Link>
+      <header className="border-b border-encre pb-4">
+        <h1 className="font-titre text-2xl font-extrabold [overflow-wrap:anywhere] sm:text-3xl">
+          {LIBELLE_TYPE[a.type]} — {a.client.nom}
+        </h1>
+        <p className="mt-1 text-sm text-gris">{a.titre}</p>
+        <div className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+          <span className="chiffre text-3xl font-semibold sm:text-4xl">
+            {euros(a.montant)} <span className="text-base font-normal">{a.montant_base}</span>
+          </span>
+          {a.jours_restants !== null && a.date_limite && (
+            <span className={`chiffre text-sm ${a.jours_restants <= 7 ? "font-bold text-vermillon" : "text-gris"}`}>
+              D-{a.jours_restants} · {dateFr(a.date_limite)}
+            </span>
+          )}
         </div>
-        <div className="md:text-right">
-          <div className="chiffre text-3xl font-semibold">{euros(a.montant)} <span className="text-sm">{BASE[a.montant_base]}</span></div>
-          <div className="text-sm text-gris">{LIBELLE_NATURE[a.nature]} · priority <span className="chiffre">{a.priorite}</span>/100</div>
-          <div className="mt-2 md:flex md:justify-end"><Gestes action={a} /></div>
-        </div>
-      </header>
-
-      <section>
-        <h2 className="font-titre text-lg font-bold uppercase">Why this amount?</h2>
-        {a.calcul.length === 0 ? (
-          <p className="text-sm text-gris">Amount taken as is from the source document (see proofs).</p>
-        ) : (
-          <table className="mt-2 w-full border-collapse text-sm">
-            <thead className="text-left text-xs uppercase text-gris">
-              <tr className="border-b border-encre">
-                <th className="py-1 pr-2 font-normal">Line</th>
-                <th className="py-1 pr-2 text-right font-normal">Qty</th>
-                <th className="py-1 pr-2 text-right font-normal">Unit price</th>
-                <th className="py-1 pr-2 text-right font-normal">Total</th>
-                <th className="hidden py-1 font-normal md:table-cell">Source</th>
-              </tr>
-            </thead>
-            <tbody>
-              {a.calcul.map((l, i) => (
-                <tr key={i} className="border-b border-filet">
-                  <td className="py-1 pr-2 [overflow-wrap:anywhere]">{l.libelle}<div className="chiffre text-xs text-gris md:hidden">{l.source}</div></td>
-                  <td className="chiffre py-1 pr-2 text-right">{nombre(l.quantite)}</td>
-                  <td className="chiffre py-1 pr-2 text-right">{euros(l.prix_unitaire)}</td>
-                  <td className="chiffre py-1 pr-2 text-right">{euros(l.total)}</td>
-                  <td className="chiffre hidden py-1 text-xs text-gris md:table-cell">{l.source}</td>
-                </tr>
-              ))}
-              <tr className="font-bold">
-                <td className="py-1 pr-2" colSpan={3}>Computed total</td>
-                <td className="chiffre py-1 pr-2 text-right">{euros(totalCalcul)}</td>
-                <td className="hidden md:table-cell" />
-              </tr>
-            </tbody>
-          </table>
-        )}
         {ecartCalcul && (
-          <p className="mt-1 text-sm font-bold text-vermillon">
+          <p className="mt-2 text-sm font-bold text-vermillon">
             Gap between the calculation ({euros(totalCalcul)}) and the amount ({euros(a.montant)}): check before approving.
           </p>
         )}
-      </section>
-
-      <section>
-        <h2 className="font-titre text-lg font-bold uppercase">Proofs ({a.preuves.length})</h2>
-        <ul className="mt-2 space-y-3">
-          {a.preuves.map((p, i) => (
-            <li key={i} className="border border-filet bg-white p-3">
-              <p className="chiffre text-xs [overflow-wrap:anywhere]">
-                <span className="font-semibold">{p.fichier}</span> · row {p.ligne} · {p.id}
-              </p>
-              <dl className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[max-content_1fr]">
-                {Object.entries(p.champs).map(([k, v]) => (
-                  <div key={k} className="contents">
-                    <dt className="chiffre text-xs text-gris">{k}</dt>
-                    <dd className="chiffre break-words">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      </section>
+      </header>
 
       <section id="brouillon">
-        <h2 className="font-titre text-lg font-bold uppercase">Draft</h2>
+        <h2 className="font-titre text-lg font-bold uppercase">Ce qui partira</h2>
         <div className="mt-2 border border-filet bg-white p-3"><Brouillon action={a} /></div>
       </section>
 
-      {TYPES_EXPORTABLES.has(a.type) && a.export && (
-      <section>
-        <h2 className="font-titre text-lg font-bold uppercase">{a.export.format} export line</h2>
-        <div className="mt-2 overflow-x-auto" tabIndex={0} role="region" aria-label={`${a.export.format} export line, scrollable`}>
-          <table className="chiffre border-collapse text-xs">
-            <tbody>
-              <tr>{a.export.colonnes.map((c) => <th key={c} className="border border-filet px-2 py-1 text-left font-semibold">{c}</th>)}</tr>
-              <tr>{a.export.ligne.map((c, i) => <td key={i} className="border border-filet bg-white px-2 py-1">{c}</td>)}</tr>
-            </tbody>
-          </table>
-        </div>
-      </section>
-      )}
+      <BarreDecision action={a} />
+
+      <div>
+        <Repli titre="Why this amount?">
+          <p className="text-encre">{a.raison}</p>
+          {a.calcul.length === 0 ? (
+            <p className="mt-2">Amount taken as is from the source document (see proofs).</p>
+          ) : (
+            <table className="mt-2 w-full border-collapse">
+              <thead className="text-left text-xs uppercase">
+                <tr className="border-b border-encre">
+                  <th className="py-1 pr-2 font-normal">Line</th>
+                  <th className="py-1 pr-2 text-right font-normal">Qty</th>
+                  <th className="py-1 pr-2 text-right font-normal">Unit price</th>
+                  <th className="py-1 text-right font-normal">Total</th>
+                </tr>
+              </thead>
+              <tbody className="text-encre">
+                {a.calcul.map((l, i) => (
+                  <tr key={i} className="border-b border-filet">
+                    <td className="py-1 pr-2 [overflow-wrap:anywhere]">
+                      {l.libelle}
+                      <div className="chiffre text-xs text-gris">{l.source}</div>
+                    </td>
+                    <td className="chiffre py-1 pr-2 text-right">{nombre(l.quantite)}</td>
+                    <td className="chiffre py-1 pr-2 text-right">{euros(l.prix_unitaire)}</td>
+                    <td className="chiffre py-1 text-right">{euros(l.total)}</td>
+                  </tr>
+                ))}
+                <tr className="font-bold">
+                  <td className="py-1 pr-2" colSpan={3}>Computed total</td>
+                  <td className="chiffre py-1 text-right">{euros(totalCalcul)}</td>
+                </tr>
+              </tbody>
+            </table>
+          )}
+          <p className="mt-3 text-xs">
+            {LIBELLE_TYPE[a.type]} · {LIBELLE_NATURE[a.nature]} · {a.site} · customer <span className="chiffre">{a.client.id}</span> · priority{" "}
+            <span className="chiffre">{a.priorite}</span>/100
+          </p>
+          <p className="chiffre mt-1 text-xs">{a.id} · rule {a.regle}</p>
+        </Repli>
+
+        <Repli titre={`Proofs (${a.preuves.length})`}>
+          <ul className="space-y-3">
+            {a.preuves.map((p, i) => (
+              <li key={i} className="border border-filet bg-white p-3">
+                <dl className="grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-[max-content_1fr]">
+                  {Object.entries(p.champs)
+                    .filter(([, v]) => v !== "")
+                    .map(([k, v]) => (
+                      <div key={k} className="contents">
+                        <dt className="text-xs text-gris" title={k}>{libelleChamp(k)}</dt>
+                        <dd className="break-words text-encre">{v}</dd>
+                      </div>
+                    ))}
+                </dl>
+                <p className="chiffre mt-2 text-xs [overflow-wrap:anywhere]">
+                  {p.fichier} · row {p.ligne} · {p.id}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Repli>
+
+        {TYPES_EXPORTABLES.has(a.type) && a.export && (
+          <Repli titre={`${a.export.format} export line`}>
+            <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={`${a.export.format} export line, scrollable`}>
+              <table className="chiffre border-collapse text-xs text-encre">
+                <tbody>
+                  <tr>{a.export.colonnes.map((c) => <th key={c} className="border border-filet px-2 py-1 text-left font-semibold">{c}</th>)}</tr>
+                  <tr>{a.export.ligne.map((c, i) => <td key={i} className="border border-filet bg-white px-2 py-1">{c}</td>)}</tr>
+                </tbody>
+              </table>
+            </div>
+          </Repli>
+        )}
+      </div>
     </article>
+  );
+}
+
+/** Valider / Écarter: inline on desktop, stuck to the bottom of the screen on a phone. */
+function BarreDecision({ action }: { action: Action }) {
+  return (
+    <div className="z-20 border-t-2 border-encre bg-papier max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:p-3 max-md:shadow-[0_-4px_12px_rgba(0,0,0,0.08)] md:border-t-0 max-md:[&>div>button]:min-h-11 max-md:[&>div>button]:flex-1 max-md:[&>div>form]:w-full max-md:[&>div]:w-full">
+      <Gestes action={action} />
+    </div>
   );
 }
 
