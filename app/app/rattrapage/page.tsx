@@ -24,7 +24,7 @@ function lien(poste: TotalPoste, page = 1): string {
 
 function provenance(r: Rattrapage): string {
   return r.modele
-    ? `pré-calculé le ${dateFr(r.genere_le)} par ${r.modele}`
+    ? `pré-calculé le ${dateFr(r.genere_le)} par ${r.fournisseur} · ${r.modele}`
     : `classé par règles le ${dateFr(r.genere_le)}, passe LLM pas encore lancée`;
 }
 

@@ -10,9 +10,10 @@ const URGENCE: Record<number, string> = { 1: "normale", 2: "gêne réelle", 3: "
 
 export interface Execution {
   evenement: EvenementMoteur;
-  modele: string;
   duree_ms: number;
 }
+
+const enDirect = (x: Execution) => `en direct · ${(x.duree_ms / 1000).toFixed(1)} s`;
 
 async function lancer(corps: { id: string } | { texte: string; site: Site }): Promise<Execution> {
   const r = await fetch("/api/moteur", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(corps) });
@@ -96,6 +97,7 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
 
       {llm ? (
         <section className="mt-3 space-y-2">
+          <p className="chiffre text-xs text-gris">Lu et rédigé par {llm.fournisseur} · {llm.modele}</p>
           <p className="text-sm"><span className="text-gris">Demande :</span> {llm.demande}</p>
           {llm.equipement && <p className="text-sm"><span className="text-gris">Équipement :</span> {llm.equipement}</p>}
           <p className="text-sm"><span className="text-gris">À préparer :</span> {llm.action_preparee}</p>
@@ -119,7 +121,7 @@ export function CarteEvenement({ evenement, provenance }: { evenement: Evenement
 
       <footer className="mt-3 flex flex-wrap items-center gap-3 border-t border-filet pt-3">
         <span className={`chiffre text-xs ${direct ? "font-bold text-froid" : "text-gris"}`}>
-          {direct ? `en direct · ${direct.modele} · ${(direct.duree_ms / 1000).toFixed(1)} s` : provenance}
+          {direct ? enDirect(direct) : provenance}
         </span>
         {evenement.pre_calcule && (
           <button type="button" disabled={envoi} onClick={relancer} className="border border-encre px-3 py-1 text-sm hover:bg-filet disabled:opacity-50">
@@ -188,7 +190,7 @@ export function CollerMail() {
       </form>
       {resultat && (
         <div className="mt-3">
-          <CarteEvenement key={resultat.evenement.id} evenement={resultat.evenement} provenance={`en direct · ${resultat.modele} · ${(resultat.duree_ms / 1000).toFixed(1)} s`} />
+          <CarteEvenement key={resultat.evenement.id} evenement={resultat.evenement} provenance={enDirect(resultat)} />
         </div>
       )}
     </section>

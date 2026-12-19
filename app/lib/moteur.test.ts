@@ -100,7 +100,7 @@ test("the output schema limits the types and the urgency", () => {
 });
 
 test("the message carries the dossier, not the computed fields", () => {
-  const envoye = JSON.parse(message({ ...EVENEMENT, llm: sortie(), verification: { ok: true, rejets: [] } }));
+  const envoye = JSON.parse(message({ ...EVENEMENT, llm: { ...sortie(), fournisseur: "groq", modele: "m" }, verification: { ok: true, rejets: [] } }));
   assert.equal(envoye.dossier.facture.numero, "LY-F2026-01412");
   assert.ok(!("llm" in envoye) && !("verification" in envoye) && !("euros_en_jeu" in envoye));
 });

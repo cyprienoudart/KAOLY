@@ -16,7 +16,7 @@ import { contratActifLe, controlerDateFenetre, controlerExtraction, eurosAttendu
 import { ajouter, ConflitChaine, redisOuNull } from "@/lib/journal";
 import { ACTEUR_DICTEE_SUFFIXE } from "@/lib/journal-regles";
 import { euros } from "@/lib/format";
-import { ErreurLlm, genererJson } from "@/lib/llm";
+import { ErreurLlm, genererJson, type SourceLlm } from "@/lib/llm";
 import type { Action } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -58,9 +58,9 @@ export async function POST(req: Request) {
   if (!parse.success) return Response.json({ erreur: z.prettifyError(parse.error) }, { status: 400 });
 
   let extraction: Extraction;
-  let modele: string;
+  let source: SourceLlm;
   try {
-    ({ sortie: extraction, modele } = await genererJson(
+    ({ sortie: extraction, source } = await genererJson(
       "Tu lis le compte rendu dicté d'un technicien frigoriste (Brévane Froid & Cuisine, Paris et Lyon). " +
         "Extrais uniquement ce qui est dit, sans rien inventer. Tu ne calcules aucun prix ni montant.",
       parse.data.texte,
@@ -160,7 +160,7 @@ export async function POST(req: Request) {
         id,
         champs: {
           texte_dicte: parse.data.texte,
-          modele_extraction: modele,
+          modele_extraction: `${source.fournisseur} · ${source.modele}`,
           client_dicte: extraction.client,
           client_rapproche: `${client.nom} (${client.id}), score ${rc.score.toFixed(2)}`,
           equipement: extraction.equipement,

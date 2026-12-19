@@ -9,7 +9,7 @@ export class ErreurLlm extends Error {}
 // Reasoning models spend part of the budget before answering (too small: a 400 or a cut answer), while
 // free tiers cap tokens per minute (too large: a 429). MOTEUR_JETONS_MAX sets it per provider.
 function jetonsMax(): number {
-  const n = Number(process.env.MOTEUR_JETONS_MAX ?? 3000);
+  const n = Number(process.env.MOTEUR_JETONS_MAX ?? 4000);
   if (!Number.isInteger(n) || n <= 0) throw new ErreurLlm(`MOTEUR_JETONS_MAX=${process.env.MOTEUR_JETONS_MAX} : entier positif attendu.`);
   return n;
 }
@@ -93,13 +93,26 @@ const FOURNISSEURS: Record<string, { appel: Appel; defaut: string | null }> = {
   anthropic: { appel: anthropic, defaut: "claude-haiku-5-5" },
 };
 
+/** Who produced an output, written next to it (same fields as data/moteur/llm.py). */
+export interface SourceLlm {
+  fournisseur: string;
+  modele: string;
+}
+
+// For an OpenAI-compatible endpoint the provider is named after its host (api.groq.com → groq).
+function nomFournisseur(nom: string): string {
+  if (nom !== "openai") return nom;
+  const hote = new URL(variable("MOTEUR_BASE_URL")).hostname;
+  return hote.split(".").find((p) => p !== "api" && p !== "www") ?? hote;
+}
+
 function fournisseur() {
   const nom = process.env.MOTEUR_LLM ?? "gemini";
   const f = FOURNISSEURS[nom];
   if (!f) throw new ErreurLlm(`MOTEUR_LLM=${nom} inconnu ; connus : ${Object.keys(FOURNISSEURS).join(", ")}`);
   const modele = process.env.MOTEUR_MODELE ?? f.defaut;
   if (!modele) throw new ErreurLlm(`MOTEUR_MODELE requis pour MOTEUR_LLM=${nom}.`);
-  return { nom, appel: f.appel, modele };
+  return { appel: f.appel, source: { fournisseur: nomFournisseur(nom), modele } };
 }
 
 export function schemaJson(schema: z.ZodType): object {
@@ -108,21 +121,15 @@ export function schemaJson(schema: z.ZodType): object {
   return json;
 }
 
-/** "gemini/gemini-2.5-flash", or what MOTEUR_LLM / MOTEUR_MODELE ask for: shown next to every output. */
-export function libelleModele(): string {
-  const nom = process.env.MOTEUR_LLM ?? "gemini";
-  return `${nom}/${process.env.MOTEUR_MODELE ?? FOURNISSEURS[nom]?.defaut ?? "modèle non réglé"}`;
-}
-
 /**
- * One call, JSON output constrained by the schema and parsed by it. Any failure (configuration,
- * provider, off-schema answer) is an ErreurLlm naming the model.
+ * One call, JSON output constrained by the schema and parsed by it, returned with its source. Any failure
+ * (configuration, provider, quota, off-schema answer) is an ErreurLlm naming the provider setting.
  */
-export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; modele: string }> {
-  const modele = libelleModele();
+export async function genererJson<T>(systeme: string, texte: string, schema: z.ZodType<T>): Promise<{ sortie: T; source: SourceLlm }> {
+  const reglage = `${process.env.MOTEUR_LLM ?? "gemini"}${process.env.MOTEUR_MODELE ? `/${process.env.MOTEUR_MODELE}` : ""}`;
   try {
-    const f = fournisseur();
-    const brut = await f.appel(f.modele, systeme, texte, schemaJson(schema));
+    const { appel, source } = fournisseur();
+    const brut = await appel(source.modele, systeme, texte, schemaJson(schema));
     let valeur: unknown;
     try {
       valeur = JSON.parse(brut);
@@ -131,10 +138,10 @@ export async function genererJson<T>(systeme: string, texte: string, schema: z.Z
     }
     const p = schema.safeParse(valeur);
     if (!p.success) throw new ErreurLlm(`sortie hors schéma : ${z.prettifyError(p.error)}`);
-    return { sortie: p.data, modele };
+    return { sortie: p.data, source };
   } catch (e) {
-    if (e instanceof ErreurLlm) throw new ErreurLlm(`${modele} : ${e.message}`);
-    if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${modele} injoignable ou réponse illisible : ${e.message}`);
+    if (e instanceof ErreurLlm) throw new ErreurLlm(`${reglage} : ${e.message}`);
+    if (e instanceof TypeError || e instanceof SyntaxError) throw new ErreurLlm(`${reglage} injoignable ou réponse illisible : ${e.message}`);
     throw e;
   }
 }

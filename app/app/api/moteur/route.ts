@@ -82,15 +82,15 @@ async function executer(req: Request): Promise<Response> {
   }
 
   const debut = Date.now();
-  let llm, modele;
+  let sortie, source;
   try {
-    ({ sortie: llm, modele } = await genererJson(playbook.prompt_systeme, message(evenement), schemaSortie(typesDu(playbook))));
+    ({ sortie, source } = await genererJson(playbook.prompt_systeme, message(evenement), schemaSortie(typesDu(playbook))));
   } catch (e) {
     if (!(e instanceof ErreurLlm)) throw e;
     return Response.json({ erreur: `Moteur en direct indisponible, rien n'est préparé : ${e.message}` }, { status: 502 });
   }
   const duree_ms = Date.now() - debut;
-  const route = router(evenement, llm.type, playbook);
-  const verification = verifier(route, llm, postesDu(playbook));
-  return Response.json({ evenement: { ...route, llm, verification, pre_calcule: false }, modele, duree_ms });
+  const route = router(evenement, sortie.type, playbook);
+  const verification = verifier(route, sortie, postesDu(playbook));
+  return Response.json({ evenement: { ...route, llm: { ...sortie, ...source }, verification, pre_calcule: false }, duree_ms });
 }
