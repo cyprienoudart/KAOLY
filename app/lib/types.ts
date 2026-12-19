@@ -444,12 +444,19 @@ export interface Consigne {
 
 // croissance.json (data/moteur/croissance.py): one contract proposal per active client without a contract.
 
+export interface ControlesObligatoires {
+  equipements_soumis: number;
+  par_an: number;
+  valeur_hors_contrat_ht: number;
+  fluide_ou_charge_inconnus: number;
+}
+
 export interface PropositionContrat {
   formule: string;
   prix_annuel_ht: number;
   equipements: number;
-  controles_obligatoires: number;
-  calcul: LigneCalcul[];
+  controles_obligatoires: ControlesObligatoires;
+  calcul: Omit<LigneCalcul, "source">[];
   raison: string;
 }
 
@@ -468,6 +475,7 @@ export interface Croissance {
   date_reference: string;
   commande: string;
   taux_conversion: { valeur: number; source: string };
+  sources: { prix: string; controles: string };
   totaux: { clients: number; equipements: number; potentiel_ht: number; attendu_ht: number; base: "chiffre_affaires" };
   compteur: { objectif_ht: number; base: "resultat"; lignes: LigneCompteur[] };
   evenements: EvenementCroissance[];

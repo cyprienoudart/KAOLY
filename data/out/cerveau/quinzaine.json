@@ -1,0 +1,144 @@
+{
+ "modele": "claude-cli/claude-haiku-5-5",
+ "commande": "MOTEUR_LLM=claude-cli python3 data/cerveau/quinzaine.py",
+ "tache": "synthese_direction",
+ "date_reference": "2026-12-01",
+ "prompt_hash": "e83e8928083d03ee",
+ "sources_contexte": [
+  "data/raw/data/documents/procedure_sauvegarde_2026-10.md",
+  "data/raw/data/documents/cr_codir_2026-11-19.md",
+  "data/raw/data/documents/cr_codir_2026-09-17.md",
+  "data/raw/data/documents/note_daf_tresorerie_2026-10.md",
+  "data/raw/data/documents/comptes_simplifies_2024-2026.md",
+  "data/raw/data/entretiens/01_presidente.md"
+ ],
+ "lignes": [
+  {
+   "id": "decision_devis_a_signer",
+   "libelle": "11 devis au-dessus de 20 000 € HT à signer ou à relancer",
+   "valeur": 498552.79,
+   "unite": "€ HT",
+   "affiche": "498 552,79 € HT",
+   "base": "chiffre_affaires",
+   "base_libelle": "chiffre d'affaires",
+   "source": {
+    "fichier": "data/out/recette/brief.json",
+    "chemin": "/decisions/0/montant"
+   }
+  },
+  {
+   "id": "decision_plus_gros_contentieux",
+   "libelle": "Plus grosse créance de plus de 180 jours : injonction de payer ou perte",
+   "valeur": 59266.93,
+   "unite": "€ TTC",
+   "affiche": "59 266,93 € TTC",
+   "base": "creance",
+   "base_libelle": "créance, 0 € de cash attendu",
+   "source": {
+    "fichier": "data/out/recette/brief.json",
+    "chemin": "/decisions/1/montant"
+   }
+  },
+  {
+   "id": "decision_renouvellements_en_retard",
+   "libelle": "16 contrats à échéance dans moins de 1 mois, sans proposition de renouvellement",
+   "valeur": 20600.0,
+   "unite": "€ HT",
+   "affiche": "20 600,00 € HT",
+   "base": "chiffre_affaires",
+   "base_libelle": "chiffre d'affaires",
+   "source": {
+    "fichier": "data/out/recette/brief.json",
+    "chemin": "/decisions/2/montant"
+   }
+  },
+  {
+   "id": "cash_Cash",
+   "libelle": "Encaissements attendus si l'équipe Cash traite sa file (estimation)",
+   "valeur": 21939.59,
+   "unite": "€",
+   "affiche": "21 939,59 €",
+   "base": "cash",
+   "base_libelle": "cash attendu",
+   "source": {
+    "fichier": "data/out/recette/brief.json",
+    "chemin": "/equipes/0/euros_attendus"
+   }
+  },
+  {
+   "id": "cash_Contrats et clients",
+   "libelle": "Encaissements attendus si l'équipe Contrats et clients traite sa file (estimation)",
+   "valeur": 291982.27,
+   "unite": "€",
+   "affiche": "291 982,27 €",
+   "base": "cash",
+   "base_libelle": "cash attendu",
+   "source": {
+    "fichier": "data/out/recette/brief.json",
+    "chemin": "/equipes/1/euros_attendus"
+   }
+  },
+  {
+   "id": "historique_lyon_non_facturees",
+   "libelle": "Lyon : 613 visites jamais facturées",
+   "valeur": 129942.94,
+   "unite": "€ HT",
+   "affiche": "129 942,94 € HT",
+   "base": "historique",
+   "base_libelle": "historique mesuré, jamais additionné à la trésorerie",
+   "source": {
+    "fichier": "data/out/recette/fuites.json",
+    "chemin": "/constats/0/chiffre"
+   }
+  },
+  {
+   "id": "historique_creances_90j_nettes",
+   "libelle": "1009 factures échues depuis plus de 90 jours",
+   "valeur": 870193.0,
+   "unite": "€ TTC",
+   "affiche": "870 193,00 € TTC",
+   "base": "historique",
+   "base_libelle": "historique mesuré, jamais additionné à la trésorerie",
+   "source": {
+    "fichier": "data/out/recette/fuites.json",
+    "chemin": "/constats/3/chiffre"
+   }
+  },
+  {
+   "id": "historique_factures_lyon_a_tort",
+   "libelle": "Lyon : 339 factures au-dessus du contrat du client",
+   "valeur": 49323.7,
+   "unite": "€ HT",
+   "affiche": "49 323,70 € HT",
+   "base": "historique",
+   "base_libelle": "historique mesuré, jamais additionné à la trésorerie",
+   "source": {
+    "fichier": "data/out/recette/fuites.json",
+    "chemin": "/constats/5/chiffre"
+   }
+  },
+  {
+   "id": "historique_garanties_non_reclamees",
+   "libelle": "155 remplacements sous garantie jamais réclamés sur 224",
+   "valeur": 36573.75,
+   "unite": "€ HT",
+   "affiche": "36 573,75 € HT",
+   "base": "historique",
+   "base_libelle": "historique mesuré, jamais additionné à la trésorerie",
+   "source": {
+    "fichier": "data/out/recette/fuites.json",
+    "chemin": "/constats/12/chiffre"
+   }
+  }
+ ],
+ "point": "Bonjour Maître Dorval,\n\nVoici le point de quinzaine, à la date de référence du 1er décembre 2026. Les montants sont repris tels quels du dossier, sans calcul ni addition.\n\nDevis au-dessus de 20 000 € HT : 498 552,79 € HT de chiffre d'affaires sur 11 devis. Ils attendent la signature de la présidente s'ils n'ont jamais été envoyés, ou sa relance s'ils ont été envoyés sans réponse.\n\nContrats : 20 600,00 € HT de chiffre d'affaires sur 16 contrats à échéance dans moins d'un mois, sans proposition de renouvellement. Le délai de proposition d'un mois est dépassé. Sans signature, le contrat s'arrête à son échéance.\n\nPlus grosse créance de plus de 180 jours : 59 266,93 € TTC. Base : créance, 0 € de cash attendu. Aucune facture de cet historique n'a été payée au-delà de 180 jours de retard. Il faut donc une décision (injonction de payer ou perte), pas une relance.\n\nEncaissements attendus si les équipes traitent leur file (estimations, à ne pas additionner) :\nCash : 21 939,59 € de cash attendu.\nContrats et clients : 291 982,27 € de cash attendu.\n\nHistorique mesuré, à ne jamais additionner à la trésorerie :\nLyon : 613 visites jamais facturées, 129 942,94 € HT.\n1009 factures échues depuis plus de 90 jours, 870 193,00 € TTC.\nLyon : 339 factures au-dessus du contrat du client, 49 323,70 € HT.\n155 remplacements sous garantie jamais réclamés sur 224, 36 573,75 € HT.",
+ "decisions": [
+  "Faut-il que la présidente signe les 11 devis au-dessus de 20 000 € HT jamais envoyés, et relance ceux restés sans réponse, pour 498 552,79 € HT de chiffre d'affaires ?",
+  "Faut-il engager une injonction de payer ou acter la perte sur la plus grosse créance de plus de 180 jours, soit 59 266,93 € TTC, sans cash attendu ?",
+  "Faut-il laisser les 16 contrats s'arrêter à leur échéance faute de signature, ou leur proposer malgré le délai d'un mois dépassé, pour 20 600,00 € HT de chiffre d'affaires ?"
+ ],
+ "verification": {
+  "ok": true,
+  "rejets": []
+ }
+}

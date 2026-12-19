@@ -84,7 +84,7 @@ def _delai_quota(detail):
     raise ErreurFournisseur(f"HTTP 429 sans délai indiqué : {detail[:300]}")
 
 
-def gemini(modele, systeme, texte, types):
+def gemini(modele, systeme, texte, schema_sortie):
     cle = os.environ.get("GEMINI_API_KEY")
     if not cle:
         raise ErreurFournisseur("GEMINI_API_KEY absente (vercel env pull dans un dossier ignoré par git)")
@@ -92,7 +92,7 @@ def gemini(modele, systeme, texte, types):
         f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
         {"systemInstruction": {"parts": [{"text": systeme}]},
          "contents": [{"role": "user", "parts": [{"text": texte}]}],
-         "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema(types),
+         "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema_sortie,
                               "temperature": 0.2}},
         {"x-goog-api-key": cle})
     try:
@@ -101,8 +101,8 @@ def gemini(modele, systeme, texte, types):
         raise SortieInvalide(f"réponse Gemini sans texte : {json.dumps(reponse)[:300]}") from e
 
 
-def claude_cli(modele, systeme, texte, types):
-    commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema(types)),
+def claude_cli(modele, systeme, texte, schema_sortie):
+    commande = ["claude", "-p", "--model", modele, "--system-prompt", systeme, "--json-schema", json.dumps(schema_sortie),
                 "--output-format", "json", "--no-session-persistence", "--tools", "", "--strict-mcp-config"]
     with tempfile.TemporaryDirectory() as neutre:
         fini = subprocess.run(commande, input=texte, capture_output=True, text=True, cwd=neutre, timeout=300)
@@ -125,9 +125,9 @@ def fournisseur():
         raise ErreurFournisseur(f"MOTEUR_LLM={nom} inconnu ; connus : {', '.join(FOURNISSEURS)}")
     appel, defaut = FOURNISSEURS[nom]
     modele = os.environ.get("MOTEUR_MODELE", defaut)
-    return f"{nom}/{modele}", lambda systeme, texte, types: appel(modele, systeme, texte, types)
+    return f"{nom}/{modele}", lambda systeme, texte, schema_sortie: appel(modele, systeme, texte, schema_sortie)
 
 
 def extraire(playbook, evenement, appel):
     types = types_du(playbook)
-    return valider(appel(playbook["prompt_systeme"], message(evenement), types), types)
+    return valider(appel(playbook["prompt_systeme"], message(evenement), schema(types)), types)

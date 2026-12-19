@@ -70,7 +70,7 @@ function Compteur({ c }: { c: Croissance }) {
   );
 }
 
-function Proposition({ e }: { e: EvenementCroissance }) {
+function Proposition({ e, sourcePrix }: { e: EvenementCroissance; sourcePrix: string }) {
   const p = e.proposition;
   return (
     <article className="border border-filet bg-white p-4">
@@ -86,7 +86,7 @@ function Proposition({ e }: { e: EvenementCroissance }) {
           <p className="chiffre text-xl font-semibold">{euros(p.prix_annuel_ht)} HT/an</p>
           <p className="text-sm">
             Formule {p.formule} · {p.equipements} équipements
-            {p.controles_obligatoires > 0 && ` · ${p.controles_obligatoires} contrôles d’étanchéité obligatoires/an`}
+            {p.controles_obligatoires.par_an > 0 && ` · ${p.controles_obligatoires.par_an} contrôles d’étanchéité obligatoires/an`}
           </p>
           {e.euros_en_jeu !== null && <p className="chiffre text-xs text-gris">attendu {euros(e.euros_en_jeu)} HT/an</p>}
         </div>
@@ -102,11 +102,11 @@ function Proposition({ e }: { e: EvenementCroissance }) {
                   {l.quantite} × {euros(l.prix_unitaire)}
                 </td>
                 <td className="py-1 pr-2 text-right">{euros(l.total)}</td>
-                <td className="py-1 text-gris">{l.source}</td>
               </tr>
             ))}
           </tbody>
         </table>
+        <p className="chiffre mt-1 text-xs text-gris">prix : {sourcePrix}</p>
         {e.preuve && (
           <p className="chiffre mt-1 text-xs text-gris">
             {e.preuve.fichier}, ligne {e.preuve.ligne}
@@ -166,7 +166,7 @@ export default async function PageCroissance({ searchParams }: { searchParams: P
           Propositions par client <span className="chiffre text-sm font-normal text-gris">· {c.evenements.length.toLocaleString("fr-FR")}</span>
         </h2>
         {cartes.map((e) => (
-          <Proposition key={e.id} e={e} />
+          <Proposition key={e.id} e={e} sourcePrix={c.sources.prix} />
         ))}
         {pages > 1 && (
           <nav aria-label="Pages" className="flex items-center gap-3 text-sm">
