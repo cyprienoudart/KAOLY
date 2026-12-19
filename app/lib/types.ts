@@ -319,3 +319,54 @@ export interface Rattrapage {
   totaux: { par_poste: TotalPoste[]; par_type: { type_regle: string; nb: number; nb_chiffres: number; euros_en_jeu: number }[] };
   evenements: EvenementMoteur[];
 }
+
+// Dated "you forgot" reminders of the replay, data/out/recette/rappels.json (data/recette/rappels.py).
+
+export type TypeRappel = "bon" | "relance" | "renouvellement";
+
+export interface Rappel {
+  date: string;
+  mois: string;
+  type: TypeRappel;
+  regle: string;
+  site: Site;
+  client: { id: string; nom: string };
+  montant: number;
+  montant_base: "HT" | "TTC";
+  euros_attendus: number;
+  euros_attendus_nature: "estimation";
+  action: string;
+  texte: string;
+  seuil: string;
+  issue_code: string;
+  issue: string;
+  preuves: Preuve[];
+  equipe: string;
+  poste: string;
+  nature: "mesure";
+}
+
+export interface TotalRappelsMois {
+  rappels: number;
+  affiches: number;
+  montant: number;
+  montant_base: "HT" | "TTC";
+  euros_attendus: number;
+}
+
+export interface MoisRappels {
+  mois: string;
+  date_rejeu: string;
+  types: Partial<Record<TypeRappel, TotalRappelsMois>>;
+}
+
+export interface Rappels {
+  titre: string;
+  methode: string;
+  commande: string;
+  periode: { debut: string; fin: string };
+  seuils: Record<string, number>;
+  mois: MoisRappels[];
+  totaux: Partial<Record<TypeRappel, { rappels: number; montant: number; montant_base: "HT" | "TTC"; euros_attendus: number; issues: Record<string, number> }>>;
+  rappels: Rappel[];
+}

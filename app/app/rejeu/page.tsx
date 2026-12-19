@@ -1,21 +1,28 @@
 import { Absent } from "@/components/Absent";
 import { BlocRejeu } from "@/components/BlocRejeu";
-import { lireGrille, lireRejeu } from "@/lib/data";
-import type { Grille, Rejeu } from "@/lib/types";
+import { Rappels } from "@/components/Rappels";
+import { lireActions, lireGrille, lireMeta, lireRappels, lireRejeu } from "@/lib/data";
+import type { Action, Grille, Meta, Rappels as DonneesRappels, Rejeu } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
 export default async function PageRejeu() {
   let rejeu: Rejeu;
   let grille: Grille;
+  let rappels: DonneesRappels;
+  let meta: Meta;
+  let actions: Action[];
   try {
-    [rejeu, grille] = await Promise.all([lireRejeu(), lireGrille()]);
+    [rejeu, grille, rappels, meta, actions] = await Promise.all([lireRejeu(), lireGrille(), lireRappels(), lireMeta(), lireActions()]);
   } catch (e) {
     return <Absent erreur={e} />;
   }
+  const ouvertes = new Set(actions.map((a) => a.id));
+  const actionsOuvertes = [...new Set(rappels.rappels.map((r) => r.action))].filter((id) => ouvertes.has(id));
   return (
     <div className="space-y-6">
       <BlocRejeu rejeu={rejeu} complet clotureJours={grille.regles_contrat.cloture_jours} />
+      <Rappels donnees={rappels} dateReference={meta.date_reference} actionsOuvertes={actionsOuvertes} />
       <section>
         <h2 className="font-titre border-b border-encre pb-1 text-lg font-bold uppercase">Mois par mois</h2>
         <div className="overflow-x-auto">
